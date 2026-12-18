@@ -34,7 +34,7 @@ UPLOADED → PROCESSING → PROCESSED
 3. Create document record in MongoDB
 4. Set status = PROCESSING
 5. Send file to FastAPI processor
-6. Extract text (PyMuPDF / python-docx / Tesseract OCR)
+6. Extract text (mixed PDFs: PyMuPDF digital text/tables plus Tesseract OCR for scanned pages and embedded scanned images; python-docx for DOCX paragraphs/tables)
 7. Clean text (whitespace, line breaks, noise)
 8. Extract metadata (file type, pages, words, lines, dates, method, timestamp)
 9. Generate structured JSON (document info, summary, key excerpts, relevant terms, metadata)
