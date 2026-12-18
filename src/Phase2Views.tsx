@@ -7,6 +7,7 @@ import {
 import {
   CLAIM_STATUS_LABELS,
   analyseHotel,
+  fetchAuditorHotels,
   fetchAuditorQueue,
   fetchClaims,
   fetchPublicProfile,
@@ -16,12 +17,14 @@ import {
   issueCredential,
   reviewClaim,
   revokeCredential,
+  type AuditorHotelRow,
   type Claim,
   type Credential,
   type Hotel,
   type PublicProfile,
   type Score,
   type ScoreFlag,
+  isAuditorAccount,
 } from '@/api';
 
 type Phase2State = {
@@ -30,6 +33,7 @@ type Phase2State = {
   flags: ScoreFlag[];
   credential: Credential | null;
   queue: Claim[];
+  auditorHotels: AuditorHotelRow[];
 };
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -44,7 +48,7 @@ export function ClaimStatusPill({ status }: { status: Claim['status'] }) {
   return <span className={`claim-pill ${statusClass(status)}`}><i />{CLAIM_STATUS_LABELS[status]}</span>;
 }
 
-export function usePhase2(hotel: Hotel, backendOnline: boolean) {
+export function usePhase2(account: Hotel, backendOnline: boolean, targetHotelId?: string) {
   const mock = useMemo(() => getMockPhase2(), []);
   const [state, setState] = useState<Phase2State>({
     claims: mock.claims,
@@ -52,7 +56,10 @@ export function usePhase2(hotel: Hotel, backendOnline: boolean) {
     flags: mock.score.flags || [],
     credential: mock.credential,
     queue: mock.claims.filter((c) => c.status !== 'VERIFIED' || c.ai_routing === 'auditor_review' || (c.flags || []).length > 0),
+    auditorHotels: [],
   });
+  const auditor = isAuditorAccount(account);
+  const hotelId = targetHotelId || account._id;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -60,20 +67,25 @@ export function usePhase2(hotel: Hotel, backendOnline: boolean) {
   const refresh = useCallback(async () => {
     if (!backendOnline) return;
     try {
-      const [claims, scoreData] = await Promise.all([fetchClaims(hotel._id), fetchScore(hotel._id)]);
+      const [claims, scoreData] = await Promise.all([fetchClaims(hotelId), fetchScore(hotelId)]);
       let queue: Claim[] = [];
-      try { queue = await fetchAuditorQueue(); } catch { queue = []; }
+      let auditorHotels: AuditorHotelRow[] = [];
+      if (auditor) {
+        try { queue = await fetchAuditorQueue(); } catch { queue = []; }
+        try { auditorHotels = await fetchAuditorHotels(); } catch { auditorHotels = []; }
+      }
       setState((cur) => ({
-        claims: claims.length ? claims : cur.claims,
+        claims,
         score: scoreData.score || cur.score,
-        flags: scoreData.score?.flags || cur.flags,
-        credential: scoreData.credential || cur.credential,
-        queue: queue.length ? queue : cur.queue,
+        flags: scoreData.score?.flags || [],
+        credential: scoreData.credential,
+        queue,
+        auditorHotels,
       }));
     } catch {
       // Keep demo data visible; actions below surface real errors.
     }
-  }, [backendOnline, hotel._id]);
+  }, [auditor, backendOnline, hotelId]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -85,14 +97,14 @@ export function usePhase2(hotel: Hotel, backendOnline: boolean) {
     }
     setBusy(true);
     try {
-      const result = await analyseHotel(hotel._id);
+      const result = await analyseHotel(hotelId);
       setState((cur) => ({ ...cur, claims: result.claims, score: result.score, flags: result.flags }));
       setMessage('Analysis complete. Claims, flags and scores were recalculated from processed documents.');
       await refresh();
     } catch (err) {
       setError(errorMessage(err, 'Analysis failed'));
     } finally { setBusy(false); }
-  }, [backendOnline, hotel._id, refresh]);
+  }, [backendOnline, hotelId, refresh]);
 
   const review = useCallback(async (claim: Claim, decision: 'approve' | 'reject' | 'downgrade') => {
     setError(null); setMessage(null);
@@ -122,10 +134,11 @@ export function usePhase2(hotel: Hotel, backendOnline: boolean) {
         queue: cur.queue.filter((item) => item.claim_id !== claim.claim_id),
       }));
       setMessage(`Auditor decision saved: ${decision}. Score recalculated.`);
+      await refresh();
     } catch (err) {
       setError(errorMessage(err, 'Review failed. Auditor access may be required.'));
     } finally { setBusy(false); }
-  }, [backendOnline]);
+  }, [backendOnline, refresh]);
 
   const issue = useCallback(async () => {
     setError(null); setMessage(null);
@@ -135,13 +148,13 @@ export function usePhase2(hotel: Hotel, backendOnline: boolean) {
     }
     setBusy(true);
     try {
-      const result = await issueCredential(hotel._id);
+      const result = await issueCredential(hotelId);
       setState((cur) => ({ ...cur, credential: result.credential }));
       setMessage(`Credential issued. Guest page: ${result.verify_url}`);
     } catch (err) {
       setError(errorMessage(err, 'Credential issuance failed. Auditor access and Bronze gates are required.'));
     } finally { setBusy(false); }
-  }, [backendOnline, hotel._id]);
+  }, [backendOnline, hotelId]);
 
   const revoke = useCallback(async () => {
     if (!state.credential) return;
@@ -161,7 +174,7 @@ export function usePhase2(hotel: Hotel, backendOnline: boolean) {
     } finally { setBusy(false); }
   }, [backendOnline, state.credential]);
 
-  return { ...state, busy, message, error, analyse, review, issue, revoke, refresh };
+  return { ...state, auditor, targetHotelId: hotelId, busy, message, error, analyse, review, issue, revoke, refresh };
 }
 
 function Phase2Header({ eyebrow, title, sub, action }: { eyebrow: string; title: string; sub: string; action?: React.ReactNode }) {
@@ -292,7 +305,7 @@ export function AuditorView({ phase2, backendOnline }: { phase2: ReturnType<type
     <Phase2Header
       eyebrow="PHASE 2 · HUMAN-IN-THE-LOOP"
       title="Auditor review"
-      sub={backendOnline ? 'Live auditor actions need auditor role or AUDITOR_EMAILS allowlist.' : 'Demo mode: review actions update sample claims locally.'}
+      sub={backendOnline ? 'Only separate auditor accounts can approve, downgrade or reject hotel claims.' : 'Demo mode: review actions update sample claims locally.'}
     />
     <Notices message={phase2.message} error={phase2.error} />
     {queue.length ? <div className="claim-list">{queue.map((claim) => (
@@ -317,7 +330,43 @@ export function AuditorView({ phase2, backendOnline }: { phase2: ReturnType<type
   </>;
 }
 
-export function CredentialView({ phase2, hotelName }: { phase2: ReturnType<typeof usePhase2>; hotelName: string }) {
+export function AuditorHotelsView({ phase2, selectedHotelId, onSelectHotel }: {
+  phase2: ReturnType<typeof usePhase2>;
+  selectedHotelId?: string;
+  onSelectHotel: (hotel: Hotel) => void;
+}) {
+  return <>
+    <Phase2Header
+      eyebrow="PHASE 2 · AUDITOR WORKSPACE"
+      title="Hotels & credentials"
+      sub="Select a hotel to view its score and claims, then issue or revoke its credential. Hotels cannot do this themselves."
+    />
+    <Notices message={phase2.message} error={phase2.error} />
+    {phase2.auditorHotels.length ? (
+      <div className="auditor-hotel-list">
+        {phase2.auditorHotels.map((row) => (
+          <article className={`auditor-hotel-card ${selectedHotelId === row.hotel._id ? 'selected' : ''}`} key={row.hotel._id}>
+            <div>
+              <span className="claim-category">{row.hotel.city || 'Hotel'}{row.hotel.state ? `, ${row.hotel.state}` : ''}</span>
+              <h3>{row.hotel.hotel_name}</h3>
+              <p>
+                {row.score
+                  ? `${row.score.credential_level} · Index ${row.score.green_trust_index} · Performance ${row.score.performance_score}/100 · Trust ${row.score.trust_score}/100 · Coverage ${row.score.coverage_percent}%`
+                  : 'No analysis yet. Ask the hotel to upload documents and analyse.'}
+              </p>
+              <small>{row.pending_claims} pending claim{row.pending_claims === 1 ? '' : 's'} · {row.total_claims} total claims · Credential: {row.credential?.status || 'not issued'}</small>
+            </div>
+            <button className="primary-button" onClick={() => onSelectHotel(row.hotel)}>
+              {selectedHotelId === row.hotel._id ? 'Selected' : 'Select hotel'}
+            </button>
+          </article>
+        ))}
+      </div>
+    ) : <div className="empty-state">No hotel accounts found yet.</div>}
+  </>;
+}
+
+export function CredentialView({ phase2, hotelName, canManage = false }: { phase2: ReturnType<typeof usePhase2>; hotelName: string; canManage?: boolean }) {
   const credential = phase2.credential;
   const verifyPath = credential ? `/verify/${credential.public_slug}` : '/verify/azure-mornings-demo';
   const verifyUrl = `${window.location.origin}${verifyPath}`;
@@ -331,8 +380,10 @@ export function CredentialView({ phase2, hotelName }: { phase2: ReturnType<typeo
     <Phase2Header
       eyebrow="PHASE 2 · LIVING CREDENTIAL"
       title="Credential & QR"
-      sub="Only the credential hash, scores and status are anchored. Hotel documents stay private off-chain."
-      action={<button className="primary-button" onClick={phase2.issue} disabled={phase2.busy}><Award size={17} /> Issue credential</button>}
+      sub={canManage
+        ? 'Auditor action: issue or revoke this hotel credential. Only the credential hash, scores and status are anchored.'
+        : 'Your credential is issued by an auditor. You can view and share the QR code here.'}
+      action={canManage ? <button className="primary-button" onClick={phase2.issue} disabled={phase2.busy}><Award size={17} /> Issue credential</button> : undefined}
     />
     <Notices message={phase2.message} error={phase2.error} />
     <section className="credential-layout">
@@ -352,7 +403,7 @@ export function CredentialView({ phase2, hotelName }: { phase2: ReturnType<typeo
           <div><dt>Chain mode</dt><dd>{credential?.chain?.mode || 'local-mock'}</dd></div>
           <div><dt>Transaction</dt><dd className="mono">{credential?.chain?.tx_hash || '—'}</dd></div>
         </dl>
-        {credential?.status === 'active' && <button className="danger-button" onClick={phase2.revoke} disabled={phase2.busy}>Revoke credential</button>}
+        {canManage && credential?.status === 'active' && <button className="danger-button" onClick={phase2.revoke} disabled={phase2.busy}>Revoke credential</button>}
       </div>
       <div className="qr-card">
         <QrCode size={24} />

@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { config, connectMongo, isAllowedFile, detectExtension } from './config.js';
 import { Hotel, Document, ExtractedData, EvidencePackage } from './models.js';
 import { processDocument, ensurePackage } from './processor.js';
-import { requireAuth, signToken, sanitizeHotel, isAuditor } from './auth.js';
+import { requireAuth, signToken, sanitizeHotel, isAuditor, requireHotelAccount, accountType } from './auth.js';
 import { registerPhase2Routes } from './phase2/routes.js';
 import bcrypt from 'bcryptjs';
 
@@ -34,12 +34,26 @@ app.get('/api/health', (_req, res) => {
 });
 
 const HOTEL_TYPES = ['Resort', 'Hotel', 'Boutique Hotel', 'Homestay', 'Villa', 'Lodge', 'Guest House', 'Hostel', 'Serviced Apartment', 'Eco Lodge'];
-const REQUIRED_REGISTER = ['hotel_name', 'registration_number', 'email', 'password', 'contact_person', 'phone', 'street_address', 'city', 'state', 'pin_zip', 'country'];
+const REQUIRED_HOTEL_REGISTER = ['hotel_name', 'registration_number', 'email', 'password', 'contact_person', 'phone', 'street_address', 'city', 'state', 'pin_zip', 'country'];
+const REQUIRED_AUDITOR_REGISTER = ['hotel_name', 'registration_number', 'email', 'password', 'contact_person', 'phone', 'city', 'state', 'country'];
 
 app.post('/api/auth/register', async (req, res) => {
   try {
     const body = req.body || {};
-    const missing = REQUIRED_REGISTER.filter((f) => !body[f] || !String(body[f]).trim());
+    const accountType = String(body.account_type || 'hotel').trim().toLowerCase();
+    if (!['hotel', 'auditor'].includes(accountType)) {
+      return res.status(400).json({ error: 'Account type must be hotel or auditor' });
+    }
+    if (accountType === 'auditor') {
+      if (!config.auditorRegistrationCode) {
+        return res.status(403).json({ error: 'Auditor registration is disabled. Set AUDITOR_REGISTRATION_CODE in backend/.env first.' });
+      }
+      if (String(body.auditor_code || '') !== config.auditorRegistrationCode) {
+        return res.status(403).json({ error: 'Invalid auditor invite code' });
+      }
+    }
+    const required = accountType === 'auditor' ? REQUIRED_AUDITOR_REGISTER : REQUIRED_HOTEL_REGISTER;
+    const missing = required.filter((f) => !body[f] || !String(body[f]).trim());
     if (missing.length) return res.status(400).json({ error: `Missing required fields: ${missing.join(', ')}` });
 
     const email = String(body.email).toLowerCase().trim();
@@ -49,7 +63,7 @@ app.post('/api/auth/register', async (req, res) => {
     if (body.confirm_password !== undefined && String(body.confirm_password) !== password) {
       return res.status(400).json({ error: 'Passwords do not match' });
     }
-    if (body.hotel_type && !HOTEL_TYPES.includes(body.hotel_type)) {
+    if (accountType === 'hotel' && body.hotel_type && !HOTEL_TYPES.includes(body.hotel_type)) {
       return res.status(400).json({ error: 'Invalid hotel type' });
     }
 
@@ -70,12 +84,14 @@ app.post('/api/auth/register', async (req, res) => {
     const hotel = await Hotel.create({
       hotel_name: String(body.hotel_name).trim(),
       registration_number,
-      hotel_type: body.hotel_type ? String(body.hotel_type).trim() : undefined,
-      number_of_rooms: rooms,
-      street_address: String(body.street_address).trim(),
+      account_type: accountType,
+      role: accountType,
+      hotel_type: accountType === 'hotel' && body.hotel_type ? String(body.hotel_type).trim() : undefined,
+      number_of_rooms: accountType === 'hotel' ? rooms : undefined,
+      street_address: body.street_address ? String(body.street_address).trim() : undefined,
       city: String(body.city).trim(),
       state: String(body.state).trim(),
-      pin_zip: String(body.pin_zip).trim(),
+      pin_zip: body.pin_zip ? String(body.pin_zip).trim() : undefined,
       country: String(body.country).trim(),
       contact_person: String(body.contact_person).trim(),
       phone: String(body.phone).trim(),
@@ -99,11 +115,24 @@ app.post('/api/auth/register', async (req, res) => {
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body || {};
+    const requestedType = req.body?.account_type
+      ? String(req.body.account_type).trim().toLowerCase()
+      : null;
+    if (requestedType && !['hotel', 'auditor'].includes(requestedType)) {
+      return res.status(400).json({ error: 'Account type must be hotel or auditor' });
+    }
     if (!email || !password) return res.status(400).json({ error: 'Email and password are required' });
     const hotel = await Hotel.findOne({ email: String(email).toLowerCase().trim() }).select('+password_hash');
     if (!hotel) return res.status(401).json({ error: 'Invalid email or password' });
     const ok = await bcrypt.compare(String(password), hotel.password_hash);
     if (!ok) return res.status(401).json({ error: 'Invalid email or password' });
+    if (requestedType && accountType(hotel) !== requestedType) {
+      return res.status(403).json({
+        error: requestedType === 'auditor'
+          ? 'This is a hotel account. Use Hotel Login.'
+          : 'This is an auditor account. Use Auditor Login.',
+      });
+    }
     const token = signToken(hotel);
     res.json({ token, hotel: sanitizeHotel(hotel) });
   } catch (error) {
@@ -132,7 +161,7 @@ app.get('/api/hotels/:hotelId', requireAuth, async (req, res) => {
   }
 });
 
-app.post('/api/documents/upload', requireAuth, upload.single('file'), async (req, res) => {
+app.post('/api/documents/upload', requireAuth, requireHotelAccount, upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   const hotelId = req.hotel._id.toString();
   const packageType = req.body.package_type || 'Energy & Water';

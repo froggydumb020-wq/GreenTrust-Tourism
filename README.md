@@ -157,7 +157,7 @@ pip install -r requirements.txt
 | Method | Route | Description |
 |---|---|---|
 | GET | `/api/health` | Service health check |
-| POST | `/api/auth/register` | Register hotel account |
+| POST | `/api/auth/register` | Register hotel account, or auditor account with invite code |
 | POST | `/api/auth/login` | Hotel/auditor login |
 | GET | `/api/hotels/:hotelId` | Get own hotel details (auth) |
 | POST | `/api/documents/upload` | Upload & start processing a document |
@@ -391,15 +391,25 @@ only its best documents and hide the rest.
 | POST | `/api/hotels/:hotelId/analyse` | Hotel owner / auditor | Extract claims, flags and score snapshot |
 | GET | `/api/hotels/:hotelId/claims` | Hotel owner / auditor | Active claims |
 | GET | `/api/hotels/:hotelId/score` | Hotel owner / auditor | Latest score + credential |
+| GET | `/api/auditor/hotels` | Auditor | Hotel accounts with latest score/credential |
 | GET | `/api/auditor/queue` | Auditor | Flagged / unverified claims |
 | POST | `/api/claims/:claimId/review` | Auditor | `approve` / `reject` / `downgrade`, then rescore |
 | POST | `/api/hotels/:hotelId/credentials/issue` | Auditor | Issue credential (supersedes previous active) |
 | POST | `/api/credentials/:credentialId/revoke` | Auditor | Revoke credential |
 | GET | `/api/public/verify/:slugOrCredentialId` | Public | Safe guest summary only |
 
-Auditor access: set `role: "auditor"` on the account in MongoDB, or add
-the email to `AUDITOR_EMAILS` in `backend/.env`. Public registration can
-never create an auditor.
+Hotel and auditor accounts are separate. Hotels upload evidence, analyse
+their own score/claims and view/share their credential QR; they do not see
+Auditor Review and cannot approve claims or issue/revoke credentials.
+Auditors sign in to a separate workspace, review hotel claims, select a
+hotel from **Hotels & Credentials**, and issue/revoke that hotel's
+credential. Separate login pages are `/hotel/login` and `/auditor/login`; separate
+registration pages are `/hotel/register` and `/auditor/register`. A hotel
+account is rejected from Auditor Login and an auditor account is rejected
+from Hotel Login. Auditor registration requires
+`AUDITOR_REGISTRATION_CODE` in `backend/.env`; choose **Auditor** on the
+registration screen and enter the code. `AUDITOR_EMAILS` only supports legacy accounts already marked
+as auditor accounts — it never turns a hotel account into an auditor.
 
 The public profile never exposes document text, private document
 hashes or contact details — only scores, claim statuses in plain
@@ -426,9 +436,10 @@ Never commit secrets.
 2. Full stack: start processor, backend (with `MONGODB_URI`) and
    frontend; register a hotel, upload evidence, open
    **Sustainability Score → Analyse documents**.
-3. Add your email to `AUDITOR_EMAILS`, restart the backend, review
-   claims in **Auditor Review**, then **Credential & QR → Issue
-   credential** and scan the QR code.
+3. Set `AUDITOR_REGISTRATION_CODE` in `backend/.env`, restart the
+   backend, sign out, register a separate **Auditor** account with the
+   invite code, review claims in **Auditor Review**, select the hotel in
+   **Hotels & Credentials**, then issue its credential and scan the QR.
 4. Sample fixtures for tests/demo: `backend/src/phase2/fixtures.js`
    (good Gold hotel, average hotel, expired/duplicate/mismatch hotel).
 

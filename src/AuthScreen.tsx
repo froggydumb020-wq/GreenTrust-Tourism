@@ -17,6 +17,7 @@ import {
 import {
   loginHotel,
   registerHotel,
+  type AccountType,
   type Hotel,
 } from '@/api';
 
@@ -40,17 +41,20 @@ const FIELD_LABELS: Record<string, string> = {
   contact_person: 'Contact Person',
   phone: 'Phone',
   email: 'Official Email',
+  auditor_code: 'Auditor Invite Code',
   password: 'Password',
   confirm_password: 'Confirm Password',
 };
 
 type Props = {
   mode: Mode;
+  initialAccountType?: AccountType;
   onAuthed: (hotel: Hotel) => void;
-  onSwitchMode: (mode: Mode) => void;
+  onSwitchMode: (mode: Mode, accountType: AccountType) => void;
 };
 
-export default function AuthScreen({ mode, onAuthed, onSwitchMode }: Props) {
+export default function AuthScreen({ mode, initialAccountType = 'hotel', onAuthed, onSwitchMode }: Props) {
+  const [accountType, setAccountType] = useState<AccountType>(initialAccountType);
   const [form, setForm] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -70,10 +74,10 @@ export default function AuthScreen({ mode, onAuthed, onSwitchMode }: Props) {
           setLoading(false);
           return;
         }
-        const { hotel } = await registerHotel(form);
+        const { hotel } = await registerHotel({ ...form, account_type: accountType });
         onAuthed(hotel);
       } else {
-        const { hotel } = await loginHotel(form.email || '', form.password || '');
+        const { hotel } = await loginHotel(form.email || '', form.password || '', accountType);
         onAuthed(hotel);
       }
     } catch (err: any) {
@@ -122,20 +126,26 @@ export default function AuthScreen({ mode, onAuthed, onSwitchMode }: Props) {
             {isRegister ? (
               <>
                 <div className="auth-grid">
-                  <AuthField icon={Building2} label={FIELD_LABELS.hotel_name} value={form.hotel_name || ''} onChange={(v) => set('hotel_name', v)} required type="text" autoComplete="organization" />
-                  <AuthField icon={Lock} label={FIELD_LABELS.registration_number} value={form.registration_number || ''} onChange={(v) => set('registration_number', v)} required type="text" />
+                  <AuthField icon={Building2} label={accountType === 'auditor' ? 'Auditor Organisation Name' : FIELD_LABELS.hotel_name} value={form.hotel_name || ''} onChange={(v) => set('hotel_name', v)} required type="text" autoComplete="organization" />
+                  <AuthField icon={Lock} label={accountType === 'auditor' ? 'Auditor Registration No.' : FIELD_LABELS.registration_number} value={form.registration_number || ''} onChange={(v) => set('registration_number', v)} required type="text" />
                 </div>
-                <div className="auth-grid">
-                  <AuthSelect icon={Building2} label={FIELD_LABELS.hotel_type} value={form.hotel_type || ''} onChange={(v) => set('hotel_type', v)} options={HOTEL_TYPES} />
-                  <AuthField icon={Building2} label={FIELD_LABELS.number_of_rooms} value={form.number_of_rooms || ''} onChange={(v) => set('number_of_rooms', v)} type="number" min="0" />
-                </div>
-                <AuthField icon={MapPin} label={FIELD_LABELS.street_address} value={form.street_address || ''} onChange={(v) => set('street_address', v)} required type="text" autoComplete="address-line1" />
+                {accountType === 'hotel' ? (
+                  <>
+                    <div className="auth-grid">
+                      <AuthSelect icon={Building2} label={FIELD_LABELS.hotel_type} value={form.hotel_type || ''} onChange={(v) => set('hotel_type', v)} options={HOTEL_TYPES} />
+                      <AuthField icon={Building2} label={FIELD_LABELS.number_of_rooms} value={form.number_of_rooms || ''} onChange={(v) => set('number_of_rooms', v)} type="number" min="0" />
+                    </div>
+                    <AuthField icon={MapPin} label={FIELD_LABELS.street_address} value={form.street_address || ''} onChange={(v) => set('street_address', v)} required type="text" autoComplete="address-line1" />
+                  </>
+                ) : (
+                  <AuthField icon={Lock} label={FIELD_LABELS.auditor_code} value={form.auditor_code || ''} onChange={(v) => set('auditor_code', v)} required type="text" autoComplete="off" />
+                )}
                 <div className="auth-grid">
                   <AuthField icon={MapPin} label={FIELD_LABELS.city} value={form.city || ''} onChange={(v) => set('city', v)} required type="text" autoComplete="address-level2" />
                   <AuthField icon={MapPin} label={FIELD_LABELS.state} value={form.state || ''} onChange={(v) => set('state', v)} required type="text" autoComplete="address-level1" />
                 </div>
                 <div className="auth-grid">
-                  <AuthField icon={MapPin} label={FIELD_LABELS.pin_zip} value={form.pin_zip || ''} onChange={(v) => set('pin_zip', v)} required type="text" autoComplete="postal-code" />
+                  {accountType === 'hotel' && <AuthField icon={MapPin} label={FIELD_LABELS.pin_zip} value={form.pin_zip || ''} onChange={(v) => set('pin_zip', v)} required type="text" autoComplete="postal-code" />}
                   <AuthField icon={MapPin} label={FIELD_LABELS.country} value={form.country || ''} onChange={(v) => set('country', v)} required type="text" autoComplete="country-name" />
                 </div>
                 <div className="auth-grid">
@@ -163,7 +173,7 @@ export default function AuthScreen({ mode, onAuthed, onSwitchMode }: Props) {
 
             <button type="submit" className="auth-submit" disabled={loading}>
               {loading ? <Loader2 className="spin" size={17} /> : isRegister ? <UserPlus size={17} /> : <LogIn size={17} />}
-              <span>{isRegister ? 'Create hotel account' : 'Sign in'}</span>
+              <span>{isRegister ? (accountType === 'auditor' ? 'Create auditor account' : 'Create hotel account') : (accountType === 'auditor' ? 'Sign in as auditor' : 'Sign in as hotel')}</span>
             </button>
 
             {!isRegister && (
@@ -175,8 +185,8 @@ export default function AuthScreen({ mode, onAuthed, onSwitchMode }: Props) {
 
             <p className="auth-switch">
               {isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
-              <button type="button" className="auth-link" onClick={() => { setError(null); onSwitchMode(isRegister ? 'login' : 'register'); }}>
-                {isRegister ? 'Sign in' : 'Register your hotel'}
+              <button type="button" className="auth-link" onClick={() => { setError(null); onSwitchMode(isRegister ? 'login' : 'register', accountType); }}>
+                {isRegister ? 'Sign in' : 'Register'}
               </button>
             </p>
           </form>

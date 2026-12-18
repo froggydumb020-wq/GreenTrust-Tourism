@@ -53,9 +53,10 @@ import {
   getMockDocuments,
   createMockUpload,
   mockComplete,
+  isAuditorAccount,
 } from '@/api';
 import AuthScreen from '@/AuthScreen';
-import { AuditorView, ClaimsView, CredentialView, PublicVerifyPage, ScoreView, usePhase2 } from '@/Phase2Views';
+import { AuditorHotelsView, AuditorView, ClaimsView, CredentialView, PublicVerifyPage, ScoreView, usePhase2 } from '@/Phase2Views';
 
 function initials(name: string): string {
   const parts = (name || '').trim().split(/\s+/);
@@ -70,14 +71,21 @@ const packageMeta: Record<string, { description: string; icon: typeof ShieldChec
   'Environmental Practices': { description: 'Biodiversity and conservation evidence', icon: Sparkles, color: 'sky' },
 };
 
-const navItems: { label: string; view: View; icon: typeof Gauge }[] = [
+const hotelNavItems: { label: string; view: View; icon: typeof Gauge }[] = [
   { label: 'Dashboard', view: 'dashboard', icon: Gauge },
   { label: 'Evidence Packages', view: 'packages', icon: FolderOpen },
   { label: 'Upload Document', view: 'upload', icon: CloudUpload },
   { label: 'My Documents', view: 'documents', icon: FileText },
   { label: 'Sustainability Score', view: 'score', icon: Gauge },
   { label: 'Claims', view: 'claims', icon: ClipboardCheck },
+  { label: 'Credential & QR', view: 'credential', icon: QrCode },
+];
+
+const auditorNavItems: { label: string; view: View; icon: typeof Gauge }[] = [
   { label: 'Auditor Review', view: 'auditor', icon: ShieldCheck },
+  { label: 'Hotels & Credentials', view: 'auditor-hotels', icon: FolderOpen },
+  { label: 'Hotel Score', view: 'score', icon: Gauge },
+  { label: 'Hotel Claims', view: 'claims', icon: ClipboardCheck },
   { label: 'Credential & QR', view: 'credential', icon: QrCode },
 ];
 
@@ -95,9 +103,16 @@ function App() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [hotel, setHotel] = useState<Hotel | null>(null);
+  const [selectedAuditorHotel, setSelectedAuditorHotel] = useState<Hotel | null>(null);
   const [booting, setBooting] = useState(true);
   const hotelRef = useRef<string | null>(null);
-  const phase2 = usePhase2(hotel ?? { _id: 'demo', hotel_name: 'Azure Mornings' }, backendOnline);
+  const auditor = isAuditorAccount(hotel);
+  const phase2TargetId = auditor ? selectedAuditorHotel?._id : hotel?._id;
+  const phase2 = usePhase2(
+    hotel ?? { _id: 'demo', hotel_name: 'Azure Mornings', account_type: 'hotel' },
+    backendOnline,
+    phase2TargetId,
+  );
 
   useEffect(() => {
     const syncPathname = () => setPathname(window.location.pathname);
@@ -124,11 +139,14 @@ function App() {
         if (me) {
           setHotel(me);
           hotelRef.current = me._id;
-          try {
-            const docs = await fetchDocuments(me._id);
-            if (cancelled) return;
-            if (docs.length > 0) setDocuments(docs);
-          } catch { /* keep mock if fetch fails */
+          setView(isAuditorAccount(me) ? 'auditor' : 'dashboard');
+          if (!isAuditorAccount(me)) {
+            try {
+              const docs = await fetchDocuments(me._id);
+              if (cancelled) return;
+              if (docs.length > 0) setDocuments(docs);
+            } catch { /* keep mock if fetch fails */
+            }
           }
         }
       }
@@ -141,7 +159,8 @@ function App() {
   const handleAuthed = useCallback((h: Hotel) => {
     setHotel(h);
     hotelRef.current = h._id;
-    setView('dashboard');
+    setSelectedAuditorHotel(null);
+    setView(isAuditorAccount(h) ? 'auditor' : 'dashboard');
     setDocuments(getMockDocuments());
     setLoading(false);
   }, []);
@@ -149,6 +168,7 @@ function App() {
   const handleLogout = useCallback(() => {
     clearSession();
     setHotel(null);
+    setSelectedAuditorHotel(null);
     hotelRef.current = null;
     setDocuments(getMockDocuments());
     setView('dashboard');
@@ -173,6 +193,14 @@ function App() {
   }, [backendOnline, documents, refreshDocuments]);
 
   const packageStats = useMemo(() => computePackageStats(documents), [documents]);
+
+  useEffect(() => {
+    if (!hotel) return;
+    const allowed = auditor
+      ? ['auditor', 'auditor-hotels', 'score', 'claims', 'credential', 'profile']
+      : ['dashboard', 'packages', 'upload', 'documents', 'score', 'claims', 'credential', 'profile'];
+    if (!allowed.includes(view)) setView(auditor ? 'auditor' : 'dashboard');
+  }, [auditor, hotel, view]);
 
   const filteredDocuments = useMemo(
     () => documents.filter((d) => d.name.toLowerCase().includes(search.toLowerCase()) || d.package.toLowerCase().includes(search.toLowerCase())),
@@ -232,15 +260,24 @@ function App() {
     return <div className="loading-state" style={{ minHeight: '100vh' }}><Loader2 className="spin" size={28} /><p>Loading GreenTrust...</p></div>;
   }
 
-  if (!hotel && pathname !== '/login' && pathname !== '/register') {
-    return <LandingPage onNavigate={navigate} />;
-  }
+  const authRoutes: Record<string, { mode: 'login' | 'register'; accountType: 'hotel' | 'auditor' }> = {
+    '/login': { mode: 'login', accountType: 'hotel' },
+    '/register': { mode: 'register', accountType: 'hotel' },
+    '/hotel/login': { mode: 'login', accountType: 'hotel' },
+    '/hotel/register': { mode: 'register', accountType: 'hotel' },
+    '/auditor/login': { mode: 'login', accountType: 'auditor' },
+    '/auditor/register': { mode: 'register', accountType: 'auditor' },
+  };
+  const authRoute = authRoutes[pathname];
 
   if (!hotel) {
+    if (!authRoute) return <LandingPage onNavigate={navigate} />;
     return <AuthScreen
-      mode={pathname === '/register' ? 'register' : 'login'}
+      key={pathname}
+      mode={authRoute.mode}
+      initialAccountType={authRoute.accountType}
       onAuthed={handleAuthed}
-      onSwitchMode={(mode) => navigate(mode === 'register' ? '/register' : '/login')}
+      onSwitchMode={(mode, accountType) => navigate(`/${accountType}/${mode}`)}
     />;
   }
 
@@ -255,26 +292,26 @@ function App() {
           <div><strong>GreenTrust</strong><span>SUSTAINABLE TOURISM</span></div>
           <button className="icon-button mobile-close" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation"><X size={18} /></button>
         </div>
-        <div className="workspace-label">WORKSPACE</div>
+        <div className="workspace-label">{auditor ? 'AUDITOR WORKSPACE' : 'HOTEL WORKSPACE'}</div>
         <nav className="main-nav">
-          {navItems.map(({ label, view: navView, icon: Icon }) => <button key={navView} className={view === navView ? 'nav-item active' : 'nav-item'} onClick={() => { setView(navView); setMobileNavOpen(false); }}><Icon size={19} /><span>{label}</span>{navView === 'upload' && <span className="nav-badge">+</span>}</button>)}
+          {(auditor ? auditorNavItems : hotelNavItems).map(({ label, view: navView, icon: Icon }) => <button key={navView} className={view === navView ? 'nav-item active' : 'nav-item'} onClick={() => { setView(navView); setMobileNavOpen(false); }}><Icon size={19} /><span>{label}</span>{navView === 'upload' && <span className="nav-badge">+</span>}</button>)}
         </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-note"><Leaf size={17} /><p><strong>Phase 2</strong><br />Claim verification,<br />scoring & credential</p></div>
         <button className={view === 'profile' ? 'nav-item active' : 'nav-item'} onClick={() => setView('profile')}><Settings2 size={19} /><span>Profile & settings</span></button>
         <button className="nav-item" onClick={handleLogout}><LogOut size={19} /><span>Sign out</span></button>
-        <div className="account-chip"><div className="avatar">{hotelInitials}</div><div><strong>{hotelName}</strong><span>Hotel workspace</span></div><MoreHorizontal size={18} /></div>
+        <div className="account-chip"><div className="avatar">{hotelInitials}</div><div><strong>{hotelName}</strong><span>{auditor ? 'Auditor workspace' : 'Hotel workspace'}</span></div><MoreHorizontal size={18} /></div>
       </aside>
 
       <main className="main-content">
         <header className="topbar">
           <button className="icon-button menu-trigger" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation"><Menu size={21} /></button>
-          <div className="breadcrumb"><span>{hotelName}</span><ChevronRight size={14} /><strong>{view === 'dashboard' ? 'Dashboard' : view === 'packages' ? 'Evidence Packages' : view === 'upload' ? 'Upload Document' : view === 'documents' ? 'My Documents' : view === 'score' ? 'Sustainability Score' : view === 'claims' ? 'Claims' : view === 'auditor' ? 'Auditor Review' : view === 'credential' ? 'Credential & QR' : 'Profile'}</strong></div>
+          <div className="breadcrumb"><span>{hotelName}</span><ChevronRight size={14} /><strong>{view === 'dashboard' ? 'Dashboard' : view === 'packages' ? 'Evidence Packages' : view === 'upload' ? 'Upload Document' : view === 'documents' ? 'My Documents' : view === 'score' ? 'Sustainability Score' : view === 'claims' ? 'Claims' : view === 'auditor' ? 'Auditor Review' : view === 'auditor-hotels' ? 'Hotels & Credentials' : view === 'credential' ? 'Credential & QR' : 'Profile'}</strong></div>
           <div className="topbar-actions">
             <div className={`connection-badge ${backendOnline ? 'online' : 'offline'}`}>
               <i />{backendOnline ? 'Live' : 'Demo'}
             </div>
-            <label className="search-box"><Search size={17} /><input value={search} onChange={(event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value)} placeholder="Search documents" /></label>
+            <label className="search-box"><Search size={17} /><input value={search} onChange={(event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value)} placeholder={auditor ? "Search" : "Search documents"} /></label>
             <button className="notification-button" aria-label="Notifications"><Bell size={19} /><i /></button>
             <div className="top-avatar">{hotelInitials}</div>
           </div>
@@ -285,15 +322,28 @@ function App() {
             <div className="loading-state"><Loader2 className="spin" size={28} /><p>Connecting to GreenTrust backend...</p></div>
           ) : (
             <>
-              {view === 'dashboard' && <Dashboard documents={documents} packageStats={packageStats} onNavigate={setView} onOpen={openDocument} backendOnline={backendOnline} hotelName={hotelName} />}
-              {view === 'packages' && <Packages packageStats={packageStats} onNavigate={setView} />}
-              {view === 'upload' && <UploadView isDragging={isDragging} setDragging={setDragging} handleFiles={handleFiles} uploadingPackage={uploadingPackage} setUploadingPackage={setUploadingPackage} uploadError={uploadError} uploading={uploading} backendOnline={backendOnline} />}
-              {view === 'documents' && <Documents documents={filteredDocuments} onOpen={openDocument} onNavigate={setView} />}
+              {!auditor && view === 'dashboard' && <Dashboard documents={documents} packageStats={packageStats} onNavigate={setView} onOpen={openDocument} backendOnline={backendOnline} hotelName={hotelName} />}
+              {!auditor && view === 'packages' && <Packages packageStats={packageStats} onNavigate={setView} />}
+              {!auditor && view === 'upload' && <UploadView isDragging={isDragging} setDragging={setDragging} handleFiles={handleFiles} uploadingPackage={uploadingPackage} setUploadingPackage={setUploadingPackage} uploadError={uploadError} uploading={uploading} backendOnline={backendOnline} />}
+              {!auditor && view === 'documents' && <Documents documents={filteredDocuments} onOpen={openDocument} onNavigate={setView} />}
               {view === 'profile' && <Profile hotel={hotel} />}
               {view === 'score' && <ScoreView phase2={phase2} />}
               {view === 'claims' && <ClaimsView phase2={phase2} />}
-              {view === 'auditor' && <AuditorView phase2={phase2} backendOnline={backendOnline} />}
-              {view === 'credential' && <CredentialView phase2={phase2} hotelName={hotelName} />}
+              {auditor && view === 'auditor' && <AuditorView phase2={phase2} backendOnline={backendOnline} />}
+              {auditor && view === 'auditor-hotels' && (
+                <AuditorHotelsView
+                  phase2={phase2}
+                  selectedHotelId={selectedAuditorHotel?._id}
+                  onSelectHotel={(selected) => { setSelectedAuditorHotel(selected); setView('credential'); }}
+                />
+              )}
+              {view === 'credential' && (
+                <CredentialView
+                  phase2={phase2}
+                  hotelName={auditor ? (selectedAuditorHotel?.hotel_name || 'Select a hotel') : hotelName}
+                  canManage={auditor && Boolean(selectedAuditorHotel)}
+                />
+              )}
             </>
           )}
         </div>
@@ -322,8 +372,9 @@ function LandingPage({ onNavigate }: { onNavigate: (path: string) => void }) {
           <a href="#how-it-works">How It Works</a>
           <a href="#features">About</a>
           <a href="#contact">Contact</a>
-          <a className="gt-sign-in" href="/login" onClick={navigateTo('/login')}>Sign In</a>
-          <a className="gt-nav-register" href="/register" onClick={navigateTo('/register')}>Register Your Hotel</a>
+          <a className="gt-sign-in" href="/hotel/login" onClick={navigateTo('/hotel/login')}>Hotel Login</a>
+          <a className="gt-sign-in" href="/auditor/login" onClick={navigateTo('/auditor/login')}>Auditor Login</a>
+          <a className="gt-nav-register" href="/hotel/register" onClick={navigateTo('/hotel/register')}>Register Your Hotel</a>
         </nav>
       </header>
       <div className="gt-hero-content">
@@ -331,7 +382,7 @@ function LandingPage({ onNavigate }: { onNavigate: (path: string) => void }) {
         <h1>Build Trust Through <span>Sustainable Tourism</span></h1>
         <p className="gt-hero-copy">Transform your sustainability evidence into clear, verifiable information with AI and global standards.</p>
         <div className="gt-hero-actions">
-          <a className="gt-button gt-button-green" href="/register" onClick={navigateTo('/register')}>Register Your Hotel <ArrowRight size={17} /></a>
+          <a className="gt-button gt-button-green" href="/hotel/register" onClick={navigateTo('/hotel/register')}>Register Your Hotel <ArrowRight size={17} /></a>
           <a className="gt-button gt-button-outline" href="#how-it-works">Explore How It Works</a>
         </div>
       </div>
@@ -381,7 +432,7 @@ function LandingPage({ onNavigate }: { onNavigate: (path: string) => void }) {
       <div className="gt-contact-content">
         <h2>Ready to make your sustainability<br className="gt-desktop-break" /> efforts more transparent?</h2>
         <p>Join GreenTrust and be part of a more sustainable tourism industry.</p>
-        <a className="gt-button gt-button-green" href="/register" onClick={navigateTo('/register')}>Register Your Hotel <ArrowRight size={17} /></a>
+        <a className="gt-button gt-button-green" href="/hotel/register" onClick={navigateTo('/hotel/register')}>Register Your Hotel <ArrowRight size={17} /></a>
       </div>
     </section>
   </main>;
@@ -450,7 +501,7 @@ function Profile({ hotel }: { hotel: Hotel }) {
   const name = hotel.hotel_name || 'Hotel';
   const initialsVal = initials(name);
   const locationStr = [hotel.city, hotel.state, hotel.country].filter(Boolean).join(', ') || '—';
-  return <><section className="welcome-row compact"><div><p className="eyebrow">WORKSPACE SETTINGS</p><h1>Profile</h1><p className="subheading">Manage your hotel workspace details.</p></div></section><div className="profile-card"><div className="profile-banner" /><div className="profile-body"><div className="profile-avatar">{initialsVal}</div><h2>{name}</h2><p>Hotel workspace · {locationStr}</p><div className="profile-fields"><div><span>Contact email</span><strong>{hotel.email || '—'}</strong></div><div><span>Registration number</span><strong>{hotel.registration_number || '—'}</strong></div><div><span>Contact person</span><strong>{hotel.contact_person || '—'}</strong></div><div><span>Phone</span><strong>{hotel.phone || '—'}</strong></div><div><span>Hotel type</span><strong>{hotel.hotel_type || '—'}</strong></div><div><span>Number of rooms</span><strong>{hotel.number_of_rooms ?? '—'}</strong></div><div><span>Street address</span><strong>{hotel.street_address || '—'}</strong></div><div><span>PIN / ZIP</span><strong>{hotel.pin_zip || '—'}</strong></div></div></div></div></>;
+  return <><section className="welcome-row compact"><div><p className="eyebrow">WORKSPACE SETTINGS</p><h1>Profile</h1><p className="subheading">{isAuditorAccount(hotel) ? 'Manage your auditor workspace details.' : 'Manage your hotel workspace details.'}</p></div></section><div className="profile-card"><div className="profile-banner" /><div className="profile-body"><div className="profile-avatar">{initialsVal}</div><h2>{name}</h2><p>{isAuditorAccount(hotel) ? 'Auditor workspace' : 'Hotel workspace'} · {locationStr}</p><div className="profile-fields"><div><span>Contact email</span><strong>{hotel.email || '—'}</strong></div><div><span>Registration number</span><strong>{hotel.registration_number || '—'}</strong></div><div><span>Contact person</span><strong>{hotel.contact_person || '—'}</strong></div><div><span>Phone</span><strong>{hotel.phone || '—'}</strong></div>{isAuditorAccount(hotel) ? <div><span>Account type</span><strong>Auditor</strong></div> : <><div><span>Hotel type</span><strong>{hotel.hotel_type || '—'}</strong></div><div><span>Number of rooms</span><strong>{hotel.number_of_rooms ?? '—'}</strong></div></>}<div><span>Street address</span><strong>{hotel.street_address || '—'}</strong></div><div><span>PIN / ZIP</span><strong>{hotel.pin_zip || '—'}</strong></div></div></div></div></>;
 }
 
 function DetailList({ icon: Icon, title, items }: { icon: typeof Tag; title: string; items: string[] }) {
