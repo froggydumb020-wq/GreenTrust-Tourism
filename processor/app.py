@@ -550,38 +550,178 @@ def find_relevant_terms(
 # DOCUMENT EXTRACTION
 # =========================================================
 
+def _normalise_extracted_line(line: str) -> str:
+    """Normalise a line for duplicate detection across extraction methods."""
+    return re.sub(r"[^a-z0-9]+", " ", line.lower()).strip()
+
+
+def _merge_extracted_text(
+    primary: str,
+    extras: List[str],
+    preserve_structured_rows: bool = False,
+) -> str:
+    """Append table/OCR lines that are not already in the embedded text."""
+    lines = [line.rstrip() for line in primary.splitlines() if line.strip()]
+    seen = {_normalise_extracted_line(line) for line in lines}
+    primary_normalised = _normalise_extracted_line(primary)
+
+    for extra in extras:
+        for raw_line in extra.splitlines():
+            line = raw_line.strip()
+            normalised = _normalise_extracted_line(line)
+            if not normalised or normalised in seen:
+                continue
+            # OCR often repeats embedded text. Table rows are preserved even
+            # when their cells already appear separately, because row form
+            # keeps each metric beside its value for claim extraction.
+            if (
+                not preserve_structured_rows
+                and len(normalised) >= 12
+                and normalised in primary_normalised
+            ):
+                continue
+            lines.append(line)
+            seen.add(normalised)
+
+    return "\n".join(lines)
+
+
+def _extract_pdf_table_rows(page) -> List[str]:
+    """Extract digital PDF tables as pipe-separated rows when detectable."""
+    rows: List[str] = []
+    try:
+        tables = page.find_tables().tables
+    except Exception:
+        return rows
+
+    for table in tables:
+        try:
+            extracted = table.extract()
+        except Exception:
+            continue
+        for row in extracted or []:
+            cells = [
+                re.sub(r"\s+", " ", str(cell)).strip()
+                for cell in row
+                if cell is not None and str(cell).strip()
+            ]
+            if cells:
+                rows.append(" | ".join(cells))
+    return rows
+
+
+def _ocr_pixmap(pix) -> str:
+    img = Image.open(io.BytesIO(pix.tobytes("png")))
+    return pytesseract.image_to_string(img)
+
+
+def _ocr_embedded_pdf_images(page) -> List[str]:
+    """OCR scanned images/tables embedded on an otherwise digital PDF page."""
+    page_area = max(1.0, page.rect.width * page.rect.height)
+    seen_rects = set()
+    ocr_parts: List[str] = []
+
+    try:
+        images = page.get_images(full=True)
+    except Exception:
+        return ocr_parts
+
+    for image in images:
+        xref = image[0]
+        try:
+            rects = page.get_image_rects(xref)
+        except Exception:
+            continue
+
+        for rect in rects:
+            # Ignore logos, icons and decorative marks; scanned evidence
+            # normally occupies a meaningful part of the page.
+            if rect.width < 60 or rect.height < 30:
+                continue
+            if (rect.width * rect.height) / page_area < 0.005:
+                continue
+
+            key = tuple(round(value) for value in (rect.x0, rect.y0, rect.x1, rect.y1))
+            if key in seen_rects:
+                continue
+            seen_rects.add(key)
+
+            try:
+                pix = page.get_pixmap(dpi=200, clip=rect)
+                ocr_text = _ocr_pixmap(pix).strip()
+            except Exception:
+                continue
+            if ocr_text:
+                ocr_parts.append(ocr_text)
+
+    return ocr_parts
+
+
 def extract_pdf(buf: bytes) -> Dict:
-    """Extract PDF text with Tesseract fallback for image-only pages."""
+    """Extract mixed PDF content.
+
+    Digital text and tables come from PyMuPDF. Fully scanned pages are OCRed
+    as a whole, and scanned images/tables embedded on digital pages are OCRed
+    by region and merged without duplicating embedded text. DOCX extraction
+    remains separate because it only applies to .docx files.
+    """
 
     doc = fitz.open(stream=buf, filetype="pdf")
     pages_text = []
-    ocr_used = False
+    ocr_pages = 0
+    ocr_image_regions = 0
+    table_rows = 0
 
-    for page in doc:
-        text = page.get_text("text")
+    try:
+        for page in doc:
+            embedded_text = page.get_text("text").strip()
+            rows = _extract_pdf_table_rows(page)
+            table_rows += len(rows)
 
-        if text.strip():
-            pages_text.append(text)
-            continue
+            if not embedded_text:
+                ocr_text = _ocr_pixmap(page.get_pixmap(dpi=200)).strip()
+                if ocr_text:
+                    ocr_pages += 1
+                pages_text.append(
+                    _merge_extracted_text(
+                        ocr_text, rows, preserve_structured_rows=True
+                    )
+                )
+                continue
 
-        pix = page.get_pixmap(dpi=200)
-        img = Image.open(io.BytesIO(pix.tobytes("png")))
+            image_ocr = _ocr_embedded_pdf_images(page)
+            if image_ocr:
+                ocr_pages += 1
+                ocr_image_regions += len(image_ocr)
 
-        ocr_text = pytesseract.image_to_string(img)
-        pages_text.append(ocr_text)
-        ocr_used = True
+            with_tables = _merge_extracted_text(
+                embedded_text, rows, preserve_structured_rows=True
+            )
+            pages_text.append(_merge_extracted_text(with_tables, image_ocr))
 
-    page_count = doc.page_count
-    doc.close()
+        page_count = doc.page_count
+    finally:
+        doc.close()
+
+    ocr_used = ocr_pages > 0
+    if ocr_used and table_rows:
+        method = "PDF mixed extraction (PyMuPDF text/tables + Tesseract OCR)"
+    elif ocr_used:
+        method = "PDF mixed extraction (PyMuPDF text + Tesseract OCR)"
+    elif table_rows:
+        method = "PDF text/table extraction (PyMuPDF)"
+    else:
+        method = "PDF text extraction (PyMuPDF)"
 
     return {
         "text": "\n".join(pages_text),
         "page_count": page_count,
-        "method": (
-            "PDF OCR fallback (Tesseract)"
-            if ocr_used
-            else "PDF text extraction (PyMuPDF)"
-        ),
+        "method": method,
+        "details": {
+            "ocr_pages": ocr_pages,
+            "ocr_image_regions": ocr_image_regions,
+            "table_rows": table_rows,
+        },
     }
 
 
@@ -1256,6 +1396,7 @@ async def process_document(
         "key_value_fields": key_value_fields,
         "relevant_detected_terms": relevant_detected_terms,
         "extraction_method": extraction["method"],
+        "extraction_details": extraction.get("details", {}),
         "processed_timestamp": datetime.now(
             timezone.utc
         ).isoformat(),
