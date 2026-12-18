@@ -1,0 +1,2838 @@
+{
+  "version": "greentrust-claim-seed-v1",
+  "description": "Curated seed/synthetic examples for prototype ML training and held-out seed evaluation. Not real hotel data and not evidence of real-world accuracy.",
+  "examples": [
+    {
+      "text": "Rooftop photovoltaic panels supplied 62 percent of the property electricity",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: rooftop photovoltaic panels supplied 62 percent of the property electricity.",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The resort purchases wind power for most guest rooms",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the resort purchases wind power for most guest rooms.",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Solar panels on the roof generate clean power for lighting and pumps",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: solar panels on the roof generate clean power for lighting and pumps.",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "A biomass boiler provides renewable heat for hot water",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: a biomass boiler provides renewable heat for hot water.",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Geothermal energy heats the swimming pool",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The hotel generated 18400 kWh from its rooftop solar array",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Clean electricity from a solar farm covers 70 percent of demand",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Photovoltaic modules produced most of the power used last month",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Electricity consumption was 48200 kWh during the billing period",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: electricity consumption was 48200 kWh during the billing period.",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The utility statement records total power use of 31 MWh",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the utility statement records total power use of 31 MWh.",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Metered electrical demand fell to 9200 kWh in June",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: metered electrical demand fell to 9200 kWh in June.",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Energy use per occupied room was tracked at 18 kWh",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: energy use per occupied room was tracked at 18 kWh.",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The power bill shows 7640 units consumed",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Monthly electricity usage is reported by department",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The property consumed 52 MWh of grid electricity",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Utility records list energy demand for every month",
+      "labels": [
+        "energy_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "LED lamps replaced older bulbs across corridors and rooms",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: lED lamps replaced older bulbs across corridors and rooms.",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Efficient air conditioners reduced cooling demand",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: efficient air conditioners reduced cooling demand.",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Motion sensors switch off lights in empty service areas",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: motion sensors switch off lights in empty service areas.",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Insulated windows lowered heat gain and cooling load",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: insulated windows lowered heat gain and cooling load.",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Variable speed pumps cut electricity needed for circulation",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The retrofit installed low energy lighting throughout",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Smart thermostats avoid cooling unoccupied rooms",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Energy saving equipment was installed in the laundry",
+      "labels": [
+        "energy_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Sub meters track electricity use by kitchen laundry and rooms",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: sub meters track electricity use by kitchen laundry and rooms.",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The energy dashboard is reviewed every week by engineering",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the energy dashboard is reviewed every week by engineering.",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Meter readings are logged daily and compared with occupancy",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: meter readings are logged daily and compared with occupancy.",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "An energy management plan sets monthly reduction targets",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: an energy management plan sets monthly reduction targets.",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Power use anomalies trigger an engineering inspection",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The property monitors demand peaks and shifts laundry loads",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Monthly energy reports identify departments above target",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Smart meters send consumption alerts to the maintenance team",
+      "labels": [
+        "energy_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Guests can charge electric cars in the parking area",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: guests can charge electric cars in the parking area.",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Free bicycles are provided for short local trips",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: free bicycles are provided for short local trips.",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The shuttle runs on electricity instead of diesel",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the shuttle runs on electricity instead of diesel.",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Staff use an electric cart for internal transport",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: staff use an electric cart for internal transport.",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "EV charging points serve four vehicles",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "A cycle hire scheme reduces guest car journeys",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Airport transfers use hybrid vehicles",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The hotel encourages walking and public transport for sightseeing",
+      "labels": [
+        "low_carbon_transport"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Municipal water use was 1284 kilolitres this quarter",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: municipal water use was 1284 kilolitres this quarter.",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The water bill records 940 cubic metres consumed",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the water bill records 940 cubic metres consumed.",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Daily water demand averaged 14 kilolitres",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: daily water demand averaged 14 kilolitres.",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Water use per guest night is measured and reported",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: water use per guest night is measured and reported.",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The utility statement shows 620000 litres supplied",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Monthly consumption from borewell and municipal sources is logged",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The property used 38 kilolitres during the festival week",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Water demand fell after occupancy adjusted monitoring",
+      "labels": [
+        "water_consumption"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Treated greywater irrigates the gardens",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: treated greywater irrigates the gardens.",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Wastewater is purified and reused for flushing",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: wastewater is purified and reused for flushing.",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The sewage treatment plant recycles 48 percent of used water",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the sewage treatment plant recycles 48 percent of used water.",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Shower water is treated before landscape irrigation",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: shower water is treated before landscape irrigation.",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Effluent from laundry is filtered and used again",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Recycled water supplies cooling towers and toilets",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The reuse system recovered 210 kilolitres this month",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Grey water from bathrooms is cleaned for outdoor plants",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Roof runoff is captured in underground storage tanks",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: roof runoff is captured in underground storage tanks.",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Rainwater from terraces recharges the groundwater pit",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: rainwater from terraces recharges the groundwater pit.",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Harvested monsoon water supplies garden irrigation",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: harvested monsoon water supplies garden irrigation.",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Gutters channel rainfall into a 50000 litre tank",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: gutters channel rainfall into a 50000 litre tank.",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The recharge well collects storm water from paved areas",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Rain capture reduced municipal purchases during monsoon",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Roof water is filtered and stored for cleaning",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Stormwater harvesting structures surround the property",
+      "labels": [
+        "rainwater_harvesting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Low flow shower heads reduce bathroom water use",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: low flow shower heads reduce bathroom water use.",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Guests may reuse towels and bed linen for another day",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: guests may reuse towels and bed linen for another day.",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Dual flush toilets were installed in all rooms",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: dual flush toilets were installed in all rooms.",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Aerators on taps cut flow without reducing pressure",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: aerators on taps cut flow without reducing pressure.",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Drip irrigation delivers water directly to plant roots",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Leak repairs and efficient fixtures lowered demand",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Linen is changed on request rather than daily",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Water saving fittings are used in kitchens and bathrooms",
+      "labels": [
+        "water_efficiency"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Flow meters monitor water supplied to each block",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: flow meters monitor water supplied to each block.",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Leak detection alerts maintenance when night flow rises",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: leak detection alerts maintenance when night flow rises.",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Daily meter readings are compared with guest occupancy",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: daily meter readings are compared with guest occupancy.",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The water dashboard tracks borewell and municipal use",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the water dashboard tracks borewell and municipal use.",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Abnormal consumption triggers a plumbing inspection",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Sub meters identify laundry and kitchen demand",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Weekly water reports review litres per guest night",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Smart sensors detect leaking pipes and valves",
+      "labels": [
+        "water_monitoring"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Wet dry and hazardous waste are placed in separate colour coded bins",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: wet dry and hazardous waste are placed in separate colour coded bins.",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Kitchen staff sort food scraps recyclables and general rubbish",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: kitchen staff sort food scraps recyclables and general rubbish.",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Segregation stations are provided on every floor",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: segregation stations are provided on every floor.",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Housekeeping separates glass metal paper and organic material",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: housekeeping separates glass metal paper and organic material.",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Waste is divided at source before collection",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Labelled containers keep recyclable material apart",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The back dock has distinct bays for each waste stream",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Staff training covers sorting waste correctly",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Food scraps are composted for the kitchen garden",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: food scraps are composted for the kitchen garden.",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Glass bottles and cans are sent to a recycler",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: glass bottles and cans are sent to a recycler.",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Paper and cardboard are baled for recycling",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: paper and cardboard are baled for recycling.",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Organic waste becomes compost within six weeks",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: organic waste becomes compost within six weeks.",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The property recycled 2.4 tonnes of material",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Used cooking oil is collected for biodiesel",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Garden clippings are mulched and composted",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Recyclable packaging is separated and sold to authorised buyers",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Refillable glass bottles replaced disposable water bottles",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: refillable glass bottles replaced disposable water bottles.",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Guests receive steel flasks instead of single use bottles",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: guests receive steel flasks instead of single use bottles.",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Plastic straws and cutlery were removed from restaurants",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: plastic straws and cutlery were removed from restaurants.",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Bulk dispensers replaced miniature toiletry bottles",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: bulk dispensers replaced miniature toiletry bottles.",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The hotel eliminated disposable plastic packaging",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Reusable containers are used for takeaway meals",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Water refill stations reduce bottled water purchases",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "No single use plastic is provided in guest rooms",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Buffet leftovers are weighed and menus adjusted to reduce waste",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: buffet leftovers are weighed and menus adjusted to reduce waste.",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Surplus edible food is donated to a local shelter",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: surplus edible food is donated to a local shelter.",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Kitchen prep is planned from occupancy forecasts",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: kitchen prep is planned from occupancy forecasts.",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Food waste fell 35 percent after portion changes",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: food waste fell 35 percent after portion changes.",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Unsold bread is redistributed through a charity partner",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Chefs track discarded food by outlet every day",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Smaller buffet batches keep food fresh and reduce leftovers",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Edible surplus is safely donated rather than binned",
+      "labels": [
+        "food_waste"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Authorised contractor collects hazardous chemical waste",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: authorised contractor collects hazardous chemical waste.",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Waste collection receipts are retained every month",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: waste collection receipts are retained every month.",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Medical and chemical residues go to licensed disposal",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: medical and chemical residues go to licensed disposal.",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The vendor certificate confirms safe treatment of effluent sludge",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the vendor certificate confirms safe treatment of effluent sludge.",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Used batteries are handed to an authorised recycler",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Waste transfer notes document final disposal",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Hazardous materials are stored separately before collection",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Licensed vehicles remove residual waste from the property",
+      "labels": [
+        "safe_waste_disposal"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Most vegetables come from farms within 50 kilometres",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: most vegetables come from farms within 50 kilometres.",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The kitchen buys fish and produce from nearby suppliers",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the kitchen buys fish and produce from nearby suppliers.",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "68 percent of food spend goes to local producers",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: 68 percent of food spend goes to local producers.",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Menus feature ingredients grown in the surrounding district",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: menus feature ingredients grown in the surrounding district.",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Local bakers and dairy farms supply the restaurant",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Procurement records show regional sourcing for fresh food",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Farmers near the hotel provide seasonal vegetables",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The property purchases handicrafts from village makers",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Coffee and tea carry fair trade certification",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: coffee and tea carry fair trade certification.",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Cleaning chemicals are certified low impact products",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: cleaning chemicals are certified low impact products.",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Responsible sourcing standards apply to seafood purchases",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: responsible sourcing standards apply to seafood purchases.",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Certified timber is used for furniture repairs",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: certified timber is used for furniture repairs.",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The hotel buys MSC certified fish",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Eco labelled toiletries are provided to guests",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Supplier contracts require recognised sustainability certification",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Green procurement rules favour certified paper products",
+      "labels": [
+        "certified_products"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Menus change with seasonal fruit and vegetables",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: menus change with seasonal fruit and vegetables.",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Chefs design dishes around produce available this month",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: chefs design dishes around produce available this month.",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Seasonal specials use monsoon vegetables",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: seasonal specials use monsoon vegetables.",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The restaurant avoids imported out of season produce",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the restaurant avoids imported out of season produce.",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Menu planning follows the local harvest calendar",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Seasonal ingredients form most of the buffet",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Winter menus feature regional seasonal crops",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The kitchen highlights produce currently in season",
+      "labels": [
+        "seasonal_menu"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Supplier code requires ethical labour and environmental practices",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: supplier code requires ethical labour and environmental practices.",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Vendors sign a responsible procurement policy",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: vendors sign a responsible procurement policy.",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Purchasing rules screen suppliers for child labour",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: purchasing rules screen suppliers for child labour.",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Contracts include packaging reduction requirements",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: contracts include packaging reduction requirements.",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The ethical sourcing policy is reviewed annually",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Suppliers must disclose origin and labour standards",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Procurement audits check vendor compliance",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "A supplier code of conduct governs all purchases",
+      "labels": [
+        "supplier_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Most employees live in nearby villages",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: most employees live in nearby villages.",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Local residents fill 78 percent of jobs",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: local residents fill 78 percent of jobs.",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Hiring preference is given to people from the district",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: hiring preference is given to people from the district.",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The hotel recruited housekeeping staff from surrounding communities",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the hotel recruited housekeeping staff from surrounding communities.",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Local youth are trained for front desk roles",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Employment records show strong regional hiring",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Nearby residents work as guides drivers and chefs",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The property creates jobs for local families",
+      "labels": [
+        "local_employment"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Employees receive fair wages above the legal minimum",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: employees receive fair wages above the legal minimum.",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Staff training includes safety and career development",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: staff training includes safety and career development.",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Workers get health insurance and paid leave",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: workers get health insurance and paid leave.",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Training hours are recorded for every employee",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: training hours are recorded for every employee.",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The hotel provides meals transport and accommodation support",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Wage records show timely payment and overtime",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Staff welfare committee meets management monthly",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Employees receive hospitality skills training",
+      "labels": [
+        "staff_welfare"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Local artisans sell crafts in the hotel lobby",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: local artisans sell crafts in the hotel lobby.",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Guests learn traditional dance from community performers",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: guests learn traditional dance from community performers.",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The hotel funds a village school library",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the hotel funds a village school library.",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Cultural heritage walks are led by local guides",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: cultural heritage walks are led by local guides.",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Community clean up drives are supported monthly",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Traditional recipes and crafts are showcased respectfully",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The property sponsors local festivals and artists",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Village women run a craft cooperative in the resort",
+      "labels": [
+        "community_culture"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The environmental policy commits to reducing resource use",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the environmental policy commits to reducing resource use.",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "A sustainability policy is approved by senior management",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: a sustainability policy is approved by senior management.",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Environmental management objectives are documented",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: environmental management objectives are documented.",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The policy covers energy water waste and community",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the policy covers energy water waste and community.",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Management signed a climate and nature commitment",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Sustainability responsibilities are assigned to department heads",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The environmental statement is displayed for guests",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "A formal green policy guides operations",
+      "labels": [
+        "sustainability_policy"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Operating licence is valid until December 2027",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: operating licence is valid until December 2027.",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Environmental compliance certificate was renewed",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: environmental compliance certificate was renewed.",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The property holds required pollution control consent",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the property holds required pollution control consent.",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Licence number and expiry are recorded",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: licence number and expiry are recorded.",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Legal permits for waste and water are current",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Fire safety and operating approvals are valid",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Regulatory inspections found the hotel compliant",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The establishment licence remains in force",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Staff receive sustainability awareness training",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: staff receive sustainability awareness training.",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Housekeeping training covers chemical safety and waste sorting",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: housekeeping training covers chemical safety and waste sorting.",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Employees are trained to save water and energy",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: employees are trained to save water and energy.",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Environmental induction is mandatory for new staff",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: environmental induction is mandatory for new staff.",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Department heads attend climate action workshops",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Training records show annual sustainability sessions",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Workers learn leak reporting and recycling procedures",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Managers completed responsible tourism training",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Guests are encouraged to reuse towels and save water",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: guests are encouraged to reuse towels and save water.",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Room cards explain how visitors can reduce waste",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: room cards explain how visitors can reduce waste.",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Guided nature walks teach guests about local ecology",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: guided nature walks teach guests about local ecology.",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Visitors receive tips for responsible sightseeing",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: visitors receive tips for responsible sightseeing.",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Guest awareness signs promote refill stations",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The hotel invites guests to join beach clean ups",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Information boards explain recycling choices",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Guests can opt out of daily linen changes",
+      "labels": [
+        "guest_engagement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Annual sustainability report tracks targets and progress",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: annual sustainability report tracks targets and progress.",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Improvement plan sets water and carbon goals",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: improvement plan sets water and carbon goals.",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Management reviews sustainability indicators every quarter",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: management reviews sustainability indicators every quarter.",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The property publishes resource use and reduction targets",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Evidence record: the property publishes resource use and reduction targets.",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive_paraphrase",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Annual review compares performance with baseline year",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Corrective actions are tracked after internal audits",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Sustainability targets are monitored by department",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Progress reports identify missed goals and next steps",
+      "labels": [
+        "reporting_improvement"
+      ],
+      "kind": "positive",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The lobby was renovated with marble flooring and new chandeliers",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Breakfast is served from seven until ten in the morning",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The swimming pool opens daily for registered guests",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Room service offers sandwiches pasta and desserts",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The conference hall can seat two hundred delegates",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Check in begins at two in the afternoon",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The hotel has a gym spa and business centre",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Airport pickup can be booked at reception",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The restaurant serves continental and Indian dishes",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Parking is available for forty cars",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The wedding lawn hosts evening celebrations",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Guests can request extra pillows from housekeeping",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The property is ten minutes from the railway station",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Wi fi is available in rooms and public areas",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The front desk operates twenty four hours",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Laundry service returns clothes within one day",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The bar offers cocktails and live music on weekends",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Rooms include television air conditioning and a safe",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The banquet team arranges corporate meetings",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Housekeeping cleans rooms every morning",
+      "labels": [],
+      "kind": "negative",
+      "source": "curated_seed"
+    },
+    {
+      "text": "We are an eco friendly green hotel that cares for nature",
+      "labels": [],
+      "kind": "vague_greenwashing",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Our sustainable hotel follows best green practices",
+      "labels": [],
+      "kind": "vague_greenwashing",
+      "source": "curated_seed"
+    },
+    {
+      "text": "We love the environment and promise a green stay",
+      "labels": [],
+      "kind": "vague_greenwashing",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Nature friendly hospitality is at our heart",
+      "labels": [],
+      "kind": "vague_greenwashing",
+      "source": "curated_seed"
+    },
+    {
+      "text": "We are committed to being green in every way",
+      "labels": [],
+      "kind": "vague_greenwashing",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Our eco hotel protects the planet",
+      "labels": [],
+      "kind": "vague_greenwashing",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Guests enjoy a truly sustainable experience",
+      "labels": [],
+      "kind": "vague_greenwashing",
+      "source": "curated_seed"
+    },
+    {
+      "text": "We follow world class green practices",
+      "labels": [],
+      "kind": "vague_greenwashing",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The hotel does not recycle glass metal or paper",
+      "labels": [
+        "recycling_composting"
+      ],
+      "kind": "contradiction",
+      "polarity": "contradicted",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Single use plastic bottles are provided in every room",
+      "labels": [
+        "plastic_reduction"
+      ],
+      "kind": "contradiction",
+      "polarity": "contradicted",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Wastewater is discharged without treatment",
+      "labels": [
+        "water_recycling"
+      ],
+      "kind": "contradiction",
+      "polarity": "contradicted",
+      "source": "curated_seed"
+    },
+    {
+      "text": "All electricity comes from diesel generators with no renewable supply",
+      "labels": [
+        "renewable_energy"
+      ],
+      "kind": "contradiction",
+      "polarity": "contradicted",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Food is imported and no local suppliers are used",
+      "labels": [
+        "local_sourcing"
+      ],
+      "kind": "contradiction",
+      "polarity": "contradicted",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Waste is mixed together and not segregated",
+      "labels": [
+        "waste_segregation"
+      ],
+      "kind": "contradiction",
+      "polarity": "contradicted",
+      "source": "curated_seed"
+    },
+    {
+      "text": "The operating licence expired last year",
+      "labels": [
+        "legal_compliance"
+      ],
+      "kind": "contradiction",
+      "polarity": "contradicted",
+      "source": "curated_seed"
+    },
+    {
+      "text": "Staff receive no sustainability training",
+      "labels": [
+        "management_training"
+      ],
+      "kind": "contradiction",
+      "polarity": "contradicted",
+      "source": "curated_seed"
+    }
+  ]
+}

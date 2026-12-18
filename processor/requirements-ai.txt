@@ -1,0 +1,4 @@
+# Optional advanced transformer models. Heavy (PyTorch); install only if you
+# want sentence-transformer embeddings and/or cross-encoder NLI entailment.
+# The core processor runs without this file using TF-IDF semantic retrieval.
+sentence-transformers>=3.0,<5

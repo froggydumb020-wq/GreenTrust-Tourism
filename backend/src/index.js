@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import { config, connectMongo, isAllowedFile, detectExtension } from './config.js';
 import { Hotel, Document, ExtractedData, EvidencePackage } from './models.js';
 import { processDocument, ensurePackage } from './processor.js';
-import { requireAuth, signToken, sanitizeHotel } from './auth.js';
+import { requireAuth, signToken, sanitizeHotel, isAuditor } from './auth.js';
+import { registerPhase2Routes } from './phase2/routes.js';
 import bcrypt from 'bcryptjs';
 
 const app = express();
@@ -114,28 +115,18 @@ app.get('/api/auth/me', requireAuth, async (req, res) => {
   res.json({ hotel: sanitizeHotel(req.hotel) });
 });
 
-app.post('/api/hotels', async (req, res) => {
+// Phase 2 security: hotel records are private. Public guests use
+// /api/public/verify/:slug, which exposes only a safe summary.
+function canAccessHotel(req, hotelId) {
+  return isAuditor(req.hotel) || req.hotel._id.toString() === String(hotelId);
+}
+
+app.get('/api/hotels/:hotelId', requireAuth, async (req, res) => {
   try {
-    const { hotel_name, location, contact, registration_number } = req.body || {};
-    if (!hotel_name) return res.status(400).json({ error: 'hotel_name is required' });
-
-    if (registration_number) {
-      const existing = await Hotel.findOne({ registration_number });
-      if (existing) return res.status(200).json(existing);
-    }
-
-    const hotel = await Hotel.create({ hotel_name, location, contact, registration_number });
-    res.status(201).json(hotel);
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-});
-
-app.get('/api/hotels/:hotelId', async (req, res) => {
-  try {
+    if (!canAccessHotel(req, req.params.hotelId)) return res.status(403).json({ error: 'Forbidden' });
     const hotel = await Hotel.findById(req.params.hotelId);
     if (!hotel) return res.status(404).json({ error: 'Hotel not found' });
-    res.json(hotel);
+    res.json(sanitizeHotel(hotel));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -174,10 +165,11 @@ app.post('/api/documents/upload', requireAuth, upload.single('file'), async (req
   }
 });
 
-app.get('/api/documents/:id', async (req, res) => {
+app.get('/api/documents/:id', requireAuth, async (req, res) => {
   try {
     const document = await Document.findOne({ document_id: req.params.id }).populate('hotel').populate('package');
     if (!document) return res.status(404).json({ error: 'Document not found' });
+    if (!canAccessHotel(req, document.hotel?._id || document.hotel)) return res.status(403).json({ error: 'Forbidden' });
     const extracted = await ExtractedData.findOne({ document: document._id }).sort({ processed_at: -1 });
     res.json({ document, extracted_data: extracted });
   } catch (error) {
@@ -185,8 +177,9 @@ app.get('/api/documents/:id', async (req, res) => {
   }
 });
 
-app.get('/api/hotels/:hotelId/documents', async (req, res) => {
+app.get('/api/hotels/:hotelId/documents', requireAuth, async (req, res) => {
   try {
+    if (!canAccessHotel(req, req.params.hotelId)) return res.status(403).json({ error: 'Forbidden' });
     const documents = await Document.find({ hotel: req.params.hotelId }).populate('package').sort({ uploaded_at: -1 });
     res.json({ documents });
   } catch (error) {
@@ -194,8 +187,9 @@ app.get('/api/hotels/:hotelId/documents', async (req, res) => {
   }
 });
 
-app.get('/api/packages/:hotelId', async (req, res) => {
+app.get('/api/packages/:hotelId', requireAuth, async (req, res) => {
   try {
+    if (!canAccessHotel(req, req.params.hotelId)) return res.status(403).json({ error: 'Forbidden' });
     const packages = await EvidencePackage.find({ hotel: req.params.hotelId }).sort({ created_at: -1 });
     res.json({ packages });
   } catch (error) {
@@ -203,9 +197,27 @@ app.get('/api/packages/:hotelId', async (req, res) => {
   }
 });
 
-const server = app.listen(config.port, async () => {
+registerPhase2Routes(app);
+
+// Upload errors (wrong type, oversize) must return JSON, not Express's
+// default HTML 500 page, so the frontend can show a useful message.
+// eslint-disable-next-line no-unused-vars
+app.use((error, _req, res, _next) => {
+  if (error instanceof multer.MulterError) {
+    const status = error.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+    return res.status(status).json({ error: error.message });
+  }
+  if (error && /Only PDF, DOCX, PNG, and JPG/.test(error.message || '')) {
+    return res.status(400).json({ error: error.message });
+  }
+  return res.status(500).json({ error: error?.message || 'Internal server error' });
+});
+
+// Connect to MongoDB before accepting traffic so early requests cannot hit
+// an unconnected Mongoose (which would buffer and time out).
+await connectMongo();
+const server = app.listen(config.port, () => {
   console.log(`[api] GreenTrust backend on http://localhost:${config.port}`);
-  await connectMongo();
 });
 
 export { server };
