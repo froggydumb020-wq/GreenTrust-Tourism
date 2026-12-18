@@ -30,6 +30,20 @@ export async function requireAuth(req, res, next) {
   }
 }
 
+export function isAuditor(hotel) {
+  if (!hotel) return false;
+  if (hotel.role === 'auditor' || hotel.role === 'admin') return true;
+  return config.auditorEmails.includes(String(hotel.email || '').toLowerCase());
+}
+
+// Use after requireAuth. Auditor/admin role or AUDITOR_EMAILS allowlist.
+export function requireAuditor(req, res, next) {
+  if (!isAuditor(req.hotel)) {
+    return res.status(403).json({ error: 'Auditor access required. Set role=auditor in the database or add your email to AUDITOR_EMAILS.' });
+  }
+  next();
+}
+
 export function sanitizeHotel(hotel) {
   const obj = hotel.toObject ? hotel.toObject() : { ...hotel };
   delete obj.password_hash;

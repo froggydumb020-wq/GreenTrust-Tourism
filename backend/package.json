@@ -5,7 +5,9 @@
   "private": true,
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "dev": "node --watch src/index.js",
+    "test": "node --test \"test/*.test.js\"",
+    "test:e2e": "node scripts/e2e-local.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -16,5 +18,8 @@
     "mongoose": "^8.5.1",
     "multer": "^1.4.5-lts.1",
     "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.4.3"
   }
 }

@@ -1,8 +1,10 @@
 # GreenTrust — Sustainable Tourism Verification System
 
-**Phase 1: Evidence Ingestion & Preprocessing**
+**Phase 1: Evidence Ingestion & Preprocessing · Phase 2: Claim Verification, Scoring, Auditor Review & Credential**
 
-A hotel evidence ingestion and preprocessing system that takes uploaded documents (PDF, DOCX, PNG, JPG), extracts and cleans text, generates structured JSON, computes a SHA-256 integrity hash, and stores everything in MongoDB with a dashboard for visibility.
+GreenTrust takes hotel sustainability documents (PDF, DOCX, PNG, JPG), extracts and structures their text, checks each sustainability claim against its evidence, flags greenwashing risks, calculates two explainable scores, lets an auditor review doubtful claims, and issues an expiring, revocable credential that guests can verify by scanning a QR code.
+
+> Uniqueness: **two scores, not one** — Sustainability Performance (how green?) + Evidence Trust (how good is the proof?) — with claim-by-claim statuses (Verified / Self-declared / Expired / Contradicted / Not enough evidence). Blockchain prevents tampering after submission; GreenTrust checks whether the submitted evidence deserved trust in the first place.
 
 ---
 
@@ -13,7 +15,7 @@ Frontend (React + Vite + Tailwind)
         ↓  HTTP
 Backend (Node.js + Express + Multer)
         ↓  HTTP (multipart)
-Processor (Python + FastAPI + PyMuPDF + Tesseract)
+Processor (Python + FastAPI + PyMuPDF + Tesseract + hybrid AI)
         ↓
 MongoDB Atlas (Mongoose models)
         ↑
@@ -36,10 +38,11 @@ UPLOADED → PROCESSING → PROCESSED
 7. Clean text (whitespace, line breaks, noise)
 8. Extract metadata (file type, pages, words, lines, dates, method, timestamp)
 9. Generate structured JSON (document info, summary, key excerpts, relevant terms, metadata)
-10. Generate SHA-256 hash
-11. Save extracted data to MongoDB
-12. Set status = PROCESSED
-13. Display results in dashboard
+10. Run hybrid AI analysis (semantic retrieval + ML claim classifier + entailment + anomaly flags)
+11. Generate SHA-256 hash
+12. Save extracted data and `structured_data.ai_analysis` to MongoDB
+13. Set status = PROCESSED
+14. Display results in dashboard
 
 ---
 
@@ -58,9 +61,13 @@ UPLOADED → PROCESSING → PROCESSED
 │   │   └── processor.js    # FastAPI integration & pipeline
 │   ├── package.json
 │   └── .env.example
-└── processor/              # FastAPI document processor
+└── processor/              # FastAPI document processor + hybrid AI
     ├── app.py              # Extraction endpoints
-    └── requirements.txt
+    ├── ai_engine.py        # Semantic retrieval, ML classifier, entailment, anomalies
+    ├── data/               # Curated seed training examples
+    ├── tests/              # AI unit tests
+    ├── requirements.txt    # Core deps incl. scikit-learn
+    └── requirements-ai.txt # Optional sentence-transformers / NLI models
 ```
 
 ---
@@ -150,8 +157,9 @@ pip install -r requirements.txt
 | Method | Route | Description |
 |---|---|---|
 | GET | `/api/health` | Service health check |
-| POST | `/api/hotels` | Register a hotel (find-or-create by registration_number) |
-| GET | `/api/hotels/:hotelId` | Get hotel details |
+| POST | `/api/auth/register` | Register hotel account |
+| POST | `/api/auth/login` | Hotel/auditor login |
+| GET | `/api/hotels/:hotelId` | Get own hotel details (auth) |
 | POST | `/api/documents/upload` | Upload & start processing a document |
 | GET | `/api/documents/:id` | Get document with extracted data |
 | GET | `/api/hotels/:hotelId/documents` | List documents for a hotel |
@@ -160,12 +168,9 @@ pip install -r requirements.txt
 ### Upload example
 
 ```bash
-curl -X POST http://localhost:4000/api/hotels \
-  -H "Content-Type: application/json" \
-  -d '{"hotel_name":"Azure Mornings","location":"Kochi, Kerala"}'
-
+# Register/login in the frontend first, then upload with the JWT:
 curl -X POST http://localhost:4000/api/documents/upload \
-  -F "hotel_id=<HOTEL_ID>" \
+  -H "Authorization: Bearer <JWT>" \
   -F "package_type=Energy & Water" \
   -F "file=@water-bill.pdf"
 ```
@@ -184,7 +189,7 @@ curl -X POST http://localhost:4000/api/documents/upload \
 ## Testing the Pipeline
 
 1. Start all three services (frontend, backend, processor)
-2. The frontend auto-creates a hotel ("Azure Mornings") on first load when connected to the backend
+2. Register or log in as a hotel in the frontend
 3. Upload each file type through the dashboard or API:
    - A water-bill PDF (text-based)
    - A PNG/JPG scanned document (OCR)
@@ -209,4 +214,284 @@ The frontend falls back to mock data when the backend is offline, so the dashboa
 
 ---
 
-**Phase 1 scope only:** Data ingestion and preprocessing. No GSTC rules, AI verification, auditor module, blockchain, smart contracts, credentials, or public verification.
+---
+
+## Phase 2: Verification, Scoring, Auditor & Credential
+
+### How it works
+
+```
+Processed documents (Phase 1)
+  → hybrid AI claim extraction (semantic retrieval + ML classifier + entailment)
+  → confidence routing (auto-accept candidate / auditor review / insufficient)
+  → anti-greenwashing flags
+  → two scores + coverage (versioned rules: greentrust-scoring-v2)
+  → auditor review (approve / reject / downgrade)
+  → credential issued (canonical JSON SHA-256 hash; local-mock chain by default)
+  → guest scans QR → /verify/:slug public page in plain language
+```
+
+Claim statuses: `VERIFIED`, `SELF_DECLARED`, `EXPIRED`, `CONTRADICTED`,
+`NOT_ENOUGH_EVIDENCE`.
+
+Anti-greenwashing flags: expired evidence, duplicate document hash
+(including the same hash submitted by another hotel), hotel-name /
+organisation mismatch, vague claim without a measurable value,
+AI-detected contradiction, low AI confidence, anomalous measurements, and
+missing category evidence.
+
+### Hybrid AI architecture
+
+```text
+PDF/DOCX/image
+  → PyMuPDF / python-docx / Tesseract OCR
+  → evidence chunking (sentence/line chunks with page-line references)
+  → semantic retrieval against indicator prototypes
+       optional: sentence-transformers embeddings (all-MiniLM-L6-v2)
+       local fallback: TF-IDF word n-gram cosine retrieval
+  → multi-label ML claim classifier
+       scikit-learn OneVsRest LogisticRegression (word + char TF-IDF)
+       trained on processor/data/claim_training_data.json (curated seed data)
+  → entailment / contradiction check
+       optional: cross-encoder NLI model (AI_NLI_MODEL), fused 50/50 with
+       the semantic/classifier fallback (small NLI models alone are weak at
+       positive entailment for hotel paraphrases; see benchmark below)
+       local fallback: semantic similarity + negation/contrastive-cue analysis
+  → entity/measurement normalisation + anomaly detection
+       percentages (62%, 62 percent, 62 per cent), ranges (40-50%, scored
+       at the conservative lower bound), percentage points, kWh/MWh,
+       litres/kilolitres/m3, kg/tonnes, per guest-night / occupied-room
+       denominators; benchmark ranges, robust z-score, IsolationForest
+  → confidence fusion (confidence-calibration-v2)
+       backend-aware semantic calibration (TF-IDF cosine is naturally far
+       lower than transformer cosine, so raw cosine is logistic-calibrated
+       per backend before fusion) + classifier + entailment + extraction
+       + source quality; auto-accept additionally requires independent or
+       third-party evidence — self-declared policy text always goes to an
+       auditor, however confident claim detection is
+  → routing: auto_accept_candidate / auditor_review / insufficient_evidence
+  → deterministic backend scoring (AI never invents the final score)
+```
+
+The processor returns `structured_data.ai_analysis` with claim candidates,
+evidence snippets/references, semantic similarity, classifier probability,
+entailment label/scores, fused confidence, measurable values, flags, routing,
+anomaly flags and `model_info`. `model_info` always states which backend
+actually ran. The TF-IDF fallback is **not** presented as a transformer.
+
+Optional LLM adapter: if `GEMINI_API_KEY` or `OPENAI_API_KEY` is configured,
+the processor can ask that provider for strict-JSON claim extraction. Every
+returned evidence snippet is validated against the extracted document text
+(normalised substring check); invalid citations are discarded. LLM-only
+claims are routed to an auditor and never auto-verify. The adapter is off by
+default, has a timeout, and falls back to local AI on any error. Warning:
+when a key is configured, document text is sent to that external provider.
+
+AI environment variables are documented in `processor/.env.example`:
+`AI_EMBEDDING_BACKEND`, `AI_EMBEDDING_MODEL`, `AI_NLI_MODEL`,
+`AI_NLI_LABELS`, `AI_LLM_PROVIDER`, `AI_LLM_MODEL`,
+`AI_LLM_TIMEOUT_SECONDS`, `GEMINI_API_KEY`, `OPENAI_API_KEY`.
+Optional transformer/NLI dependencies live in `processor/requirements-ai.txt`
+because PyTorch is heavy; core demo/tests run local-first without paid APIs.
+
+#### AI evaluation (honest scope)
+
+```bash
+cd processor && python -m unittest discover -s tests -v
+python evaluation/ai_evaluation.py
+```
+
+Current held-out seed evaluation (270 train / 90 test curated seed examples,
+threshold 0.5): micro precision 0.9032, recall 0.6747, F1 0.7724; macro
+precision 0.8981, recall 0.6790, F1 0.7370. These are **seed/synthetic**
+metrics showing the pipeline learns the taxonomy. They are not real-world
+hotel-document accuracy. Real validation needs labelled hotel documents and
+auditor agreement measurement.
+
+#### Transformer + NLI benchmark (actually run, 18 Dec 2026)
+
+```bash
+pip install -r processor/requirements-ai.txt   # CPU-only torch is enough
+AI_EMBEDDING_BACKEND=auto \
+AI_NLI_MODEL=cross-encoder/nli-MiniLM2-L6-H768 \
+  uvicorn app:app --port 8000                  # from processor/
+python evaluation/ai_benchmark.py --transformer
+```
+
+`evaluation/ai_benchmark.py` compares TF-IDF fallback vs
+sentence-transformers/all-MiniLM-L6-v2 embeddings +
+cross-encoder/nli-MiniLM2-L6-H768 on 18 curated paraphrase / vague /
+contradiction scenarios. Observed on CPU (models cached):
+
+| Mode | Claim detection | Entailment label | Routing (specified) | Avg semantic sim (true) | Latency/doc |
+|---|---:|---:|---:|---:|---:|
+| TF-IDF fallback | 0.889 | 0.889 | 0.889 | 0.177 | ~6 ms |
+| Transformer + NLI fusion | 1.000 | 0.778 | 1.000 | 0.523 | ~356 ms |
+
+Model load was ~24 s from cache (first run also downloads models).
+Notes, honestly: `cross-encoder/nli-deberta-v3-small` failed to load with
+torch 2.16 (transformers DeBERTa-v2 modeling uses removed
+`torch.jit.script`), so the verified NLI model is
+`cross-encoder/nli-MiniLM2-L6-H768`. That model alone scored only 0.389
+entailment-label accuracy on this benchmark, which is why NLI scores are
+fused 50/50 with the semantic/classifier fallback. The scenario set is
+small and curated — not real-world hotel-document accuracy.
+
+#### Viva explanation
+
+> “Our AI is hybrid: OCR and structured extraction convert documents into
+> evidence chunks; semantic retrieval and a multi-label ML classifier find
+> sustainability claims beyond exact keywords; entailment checking looks for
+> support or contradiction; anomaly detection flags implausible values; and
+> confidence fusion routes doubtful claims to a human auditor. Deterministic
+> scoring rules then calculate the final scores, so the result stays
+> explainable and the AI cannot invent a green score.”
+
+### Scoring model
+
+| Category | Weight |
+|---|---:|
+| Energy & emissions | 25 |
+| Water | 20 |
+| Waste & plastic | 20 |
+| Food & local sourcing | 15 |
+| Community & staff welfare | 10 |
+| Sustainability management | 10 |
+
+`Verified indicator points = max points × achievement × evidence multiplier`
+
+Achievement (scoring v2) uses the measurable value where present: a
+percentage claim is scored against a documented target share
+(`achievement = 0.30 + 0.70 × min(value / target, 1)`; e.g. renewable
+energy target 80%, so 62% earns 0.84 achievement and 10% earns 0.39).
+Presence-only evidence earns 0.70, a non-percentage measurement 0.90
+(1.0 for consumption-measured indicators). Targets live in
+`PERCENT_ACHIEVEMENT_TARGETS` in `backend/src/phase2/scoring.js`.
+
+Evidence multipliers: auditor/independent `1.0`, third-party bill/invoice
+`0.9`, hotel record/photo `0.7`, self-declared `0.4`, expired `0.2`,
+contradicted `0`.
+
+Evidence Trust /100 = completeness 25 + source independence 25 +
+recency 20 + consistency 20 + auditor verification 10.
+
+`Green Trust Index = 0.7 × Performance + 0.3 × Trust` (both scores are
+always shown separately).
+
+Credential gates (performance / trust / coverage): Bronze ≥50/60/70,
+Silver ≥65/70/80, Gold ≥80/85/90, Platinum ≥90/90/95. Below that the
+profile is Provisional or Incomplete and no credential is issued.
+Missing evidence reduces coverage and score, so a hotel cannot upload
+only its best documents and hide the rest.
+
+### Phase 2 API
+
+| Method | Route | Auth | Description |
+|---|---|---|---|
+| POST | `/api/hotels/:hotelId/analyse` | Hotel owner / auditor | Extract claims, flags and score snapshot |
+| GET | `/api/hotels/:hotelId/claims` | Hotel owner / auditor | Active claims |
+| GET | `/api/hotels/:hotelId/score` | Hotel owner / auditor | Latest score + credential |
+| GET | `/api/auditor/queue` | Auditor | Flagged / unverified claims |
+| POST | `/api/claims/:claimId/review` | Auditor | `approve` / `reject` / `downgrade`, then rescore |
+| POST | `/api/hotels/:hotelId/credentials/issue` | Auditor | Issue credential (supersedes previous active) |
+| POST | `/api/credentials/:credentialId/revoke` | Auditor | Revoke credential |
+| GET | `/api/public/verify/:slugOrCredentialId` | Public | Safe guest summary only |
+
+Auditor access: set `role: "auditor"` on the account in MongoDB, or add
+the email to `AUDITOR_EMAILS` in `backend/.env`. Public registration can
+never create an auditor.
+
+The public profile never exposes document text, private document
+hashes or contact details — only scores, claim statuses in plain
+language, credential hash, issue/expiry dates and status.
+
+### Blockchain: mock first, testnet later
+
+Default `CHAIN_MODE=local-mock` needs no keys or funds and returns
+deterministic pseudo transaction hashes, so the full demo works
+offline. `contracts/GreenTrustCredential.sol` is the real registry
+(issue / revoke / supersede / verify / get, with events). Only hashes,
+scores, timestamps and status go on-chain; documents stay off-chain.
+
+To go live: deploy the contract with Hardhat to Polygon Amoy testnet,
+then implement `backend/src/phase2/chain.js` with ethers.js reading
+RPC URL, contract address and signer key from environment variables.
+Never commit secrets.
+
+### Demo (teacher-friendly)
+
+1. Frontend only: `npm install && npm run dev` — with the backend
+   offline, Score / Claims / Auditor / Credential views show sample
+   Phase 2 data, and `/verify/azure-mornings-demo` shows the guest page.
+2. Full stack: start processor, backend (with `MONGODB_URI`) and
+   frontend; register a hotel, upload evidence, open
+   **Sustainability Score → Analyse documents**.
+3. Add your email to `AUDITOR_EMAILS`, restart the backend, review
+   claims in **Auditor Review**, then **Credential & QR → Issue
+   credential** and scan the QR code.
+4. Sample fixtures for tests/demo: `backend/src/phase2/fixtures.js`
+   (good Gold hotel, average hotel, expired/duplicate/mismatch hotel).
+
+### Tests
+
+```bash
+cd backend && npm test        # AI-claim consumption, fallback, scoring gates
+npm run typecheck             # frontend (repo root)
+npm run build                 # frontend production build
+cd processor && python -m unittest discover -s tests -v
+python evaluation/ai_evaluation.py
+python evaluation/ai_benchmark.py            # add --transformer for NLI mode
+python3 -m py_compile processor/app.py processor/ai_engine.py
+```
+
+### Full-flow E2E test with real MongoDB
+
+`backend/scripts/e2e-local.mjs` boots a real local `mongod` (via the
+`mongodb-memory-server` devDependency; binary cached under
+`~/workspace/.cache/mongodb-binaries`, override with
+`MONGOMS_DOWNLOAD_DIR`), the FastAPI processor and the Express backend,
+then drives the whole flow over HTTP with generated sample evidence:
+register/login → upload PDF/DOCX → processor extraction + AI analysis →
+analyse/score → auditor review → credential issue → public QR verify →
+revoke/reissue → duplicate/expired/invalid/oversize negatives → backend
+restart persistence → direct MongoDB collection counts. It prints a
+PASS/FAIL line per check and exits non-zero on failure.
+
+```bash
+cd backend && npm install
+# PYTHON_BIN must have processor/requirements.txt installed:
+PYTHON_BIN=/path/to/venv/bin/python npm run test:e2e
+# Optional: MONGODB_URI=mongodb://127.0.0.1:27017/greentrust_e2e npm run test:e2e
+#           (use an existing MongoDB instead of mongodb-memory-server)
+# Optional: AI_EMBEDDING_BACKEND=auto for transformer mode (slower),
+#           E2E_SKIP_FRONTEND=1 to skip the /verify/:slug preview check
+```
+
+Verified run (18 Dec 2026, MongoDB 7.0.24, TF-IDF AI mode): 50/50
+checks passed — 7 sample documents processed, 27 claims
+(11 verified / 16 self-declared), performance 69.87, trust 80.91,
+coverage 100%, Silver credential issued, public verify safe-summary
+only, revoke/reissue worked, duplicate + expired evidence flagged, and
+data persisted across a backend restart. Sample documents are
+synthetic and the chain adapter was `local-mock`.
+
+### Limitations (say this honestly in viva)
+
+- GreenTrust is an evidence-based trust profile / pre-audit tool, **not**
+  an official GSTC or government certification.
+- The ML classifier is trained on curated seed/synthetic examples, so it
+  can inherit seed bias and miss real-world wording, languages and document
+  layouts. Low-confidence and contradicted claims therefore go to an auditor
+  (human-in-the-loop), and real labelled hotel data is needed for calibration.
+- Sentence-transformer embeddings and cross-encoder NLI are optional
+  integrations (verified run: all-MiniLM-L6-v2 +
+  cross-encoder/nli-MiniLM2-L6-H768; see benchmark above). Unless
+  `model_info` says they ran, the active path is local TF-IDF semantic
+  retrieval + ML classification + fallback entailment. LLM extraction
+  remains an untested-with-real-key optional adapter.
+- Blockchain cannot make a false document true (oracle problem); it
+  only makes the issued credential tamper-evident, expirable and
+  revocable.
+- Initial weights/benchmarks are configurable and versioned
+  (`greentrust-scoring-v2`); validate them with auditor comparisons and
+  sensitivity analysis before claiming scientific calibration.

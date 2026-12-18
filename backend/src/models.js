@@ -16,6 +16,10 @@ const HotelSchema = new mongoose.Schema({
   contact: { type: String, trim: true },
   email: { type: String, required: true, lowercase: true, trim: true, unique: true, index: true },
   password_hash: { type: String, required: true, select: false },
+  // Phase 2: role is never settable via public registration; promote an
+  // auditor in the database or via AUDITOR_EMAILS env allowlist.
+  role: { type: String, enum: ['hotel', 'auditor', 'admin'], default: 'hotel', index: true },
+  public_slug: { type: String, trim: true, lowercase: true, unique: true, sparse: true, index: true },
 }, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } });
 
 const EvidencePackageSchema = new mongoose.Schema({
@@ -61,7 +65,101 @@ const ExtractedDataSchema = new mongoose.Schema({
   processed_at: { type: Date, default: Date.now },
 }, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } });
 
+// ---------- Phase 2: claims, scores, auditor reviews, credentials ----------
+
+const ClaimSchema = new mongoose.Schema({
+  claim_id: { type: String, required: true, unique: true, index: true },
+  hotel: { type: mongoose.Schema.Types.ObjectId, ref: 'Hotel', required: true, index: true },
+  claim_key: { type: String, required: true, index: true },
+  indicator_id: { type: String, required: true },
+  category: { type: String, required: true, enum: ['energy', 'water', 'waste', 'sourcing', 'community', 'management'], index: true },
+  category_label: { type: String },
+  label: { type: String, required: true },
+  claim_text: { type: String },
+  status: {
+    type: String,
+    enum: ['VERIFIED', 'SELF_DECLARED', 'EXPIRED', 'CONTRADICTED', 'NOT_ENOUGH_EVIDENCE'],
+    default: 'NOT_ENOUGH_EVIDENCE',
+    index: true,
+  },
+  evidence_document_id: { type: String },
+  evidence_file_name: { type: String },
+  evidence_snippet: { type: String },
+  source_type: { type: String, enum: ['independent', 'auditor', 'third_party', 'hotel_record', 'self_declared'], default: 'self_declared' },
+  evidence_multiplier: { type: Number, default: 0.4 },
+  achievement: { type: Number, default: 0 },
+  max_points: { type: Number, default: 0 },
+  verified_points: { type: Number, default: 0 },
+  measurable: { type: Boolean, default: false },
+  measurable_value: { type: Number },
+  measurable_unit: { type: String },
+  evidence_reference: { type: String },
+  evidence_age_days: { type: Number },
+  // Hybrid AI signals (confidence, semantic/classifier/entailment, backend).
+  ai_confidence: { type: Number },
+  ai_routing: { type: String, enum: ['auto_accept_candidate', 'auditor_review', 'insufficient_evidence', 'legacy_keyword_fallback'], index: true },
+  ai_signals: { type: mongoose.Schema.Types.Mixed, default: null },
+  flags: [{ type: String }],
+  auditor_reviewed: { type: Boolean, default: false },
+  auditor_decision: { type: String, enum: ['approve', 'reject', 'downgrade', null], default: null },
+  active: { type: Boolean, default: true, index: true },
+  scoring_version: { type: String },
+}, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } });
+ClaimSchema.index({ hotel: 1, claim_key: 1 }, { unique: true });
+
+const ScoreSnapshotSchema = new mongoose.Schema({
+  snapshot_id: { type: String, required: true, unique: true, index: true },
+  hotel: { type: mongoose.Schema.Types.ObjectId, ref: 'Hotel', required: true, index: true },
+  performance_score: { type: Number, required: true },
+  trust_score: { type: Number, required: true },
+  coverage_percent: { type: Number, required: true },
+  green_trust_index: { type: Number, required: true },
+  credential_level: { type: String, required: true },
+  category_breakdown: { type: mongoose.Schema.Types.Mixed, default: [] },
+  trust_breakdown: { type: mongoose.Schema.Types.Mixed, default: {} },
+  flags: { type: mongoose.Schema.Types.Mixed, default: [] },
+  scoring_version: { type: String, required: true },
+  analysed_at: { type: Date, default: Date.now },
+}, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } });
+
+const AuditorReviewSchema = new mongoose.Schema({
+  review_id: { type: String, required: true, unique: true, index: true },
+  claim: { type: mongoose.Schema.Types.ObjectId, ref: 'Claim', required: true, index: true },
+  hotel: { type: mongoose.Schema.Types.ObjectId, ref: 'Hotel', required: true, index: true },
+  auditor: { type: mongoose.Schema.Types.ObjectId, ref: 'Hotel', required: true },
+  auditor_email: { type: String },
+  decision: { type: String, enum: ['approve', 'reject', 'downgrade'], required: true },
+  note: { type: String, maxlength: 1000 },
+}, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } });
+
+const CredentialSchema = new mongoose.Schema({
+  credential_id: { type: String, required: true, unique: true, index: true },
+  hotel: { type: mongoose.Schema.Types.ObjectId, ref: 'Hotel', required: true, index: true },
+  public_slug: { type: String, required: true, index: true },
+  score_snapshot: { type: mongoose.Schema.Types.ObjectId, ref: 'ScoreSnapshot' },
+  level: { type: String, required: true },
+  performance_score: { type: Number, required: true },
+  trust_score: { type: Number, required: true },
+  coverage_percent: { type: Number, required: true },
+  green_trust_index: { type: Number, required: true },
+  // SHA-256 of canonical credential JSON. Full documents never go on-chain.
+  credential_hash: { type: String, required: true, index: true },
+  scoring_version: { type: String, required: true },
+  verifier: { type: String },
+  status: { type: String, enum: ['active', 'revoked', 'expired', 'superseded'], default: 'active', index: true },
+  issued_at: { type: Date, default: Date.now },
+  expires_at: { type: Date, required: true },
+  revoked_at: { type: Date },
+  revoke_reason: { type: String, maxlength: 500 },
+  superseded_by: { type: String },
+  chain: { type: mongoose.Schema.Types.Mixed, default: {} },
+}, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } });
+
 export const Hotel = mongoose.model('Hotel', HotelSchema);
 export const EvidencePackage = mongoose.model('EvidencePackage', EvidencePackageSchema);
 export const Document = mongoose.model('Document', DocumentSchema);
 export const ExtractedData = mongoose.model('ExtractedData', ExtractedDataSchema);
+export const Claim = mongoose.model('Claim', ClaimSchema);
+export const ScoreSnapshot = mongoose.model('ScoreSnapshot', ScoreSnapshotSchema);
+export const AuditorReview = mongoose.model('AuditorReview', AuditorReviewSchema);
+export const Credential = mongoose.model('Credential', CredentialSchema);

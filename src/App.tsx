@@ -2,6 +2,8 @@ import { ChangeEvent, DragEvent, MouseEvent, useCallback, useEffect, useMemo, us
 import {
   AlertCircle,
   ArrowRight,
+  ClipboardCheck,
+  QrCode,
   Banknote,
   Bell,
   Calendar,
@@ -53,6 +55,7 @@ import {
   mockComplete,
 } from '@/api';
 import AuthScreen from '@/AuthScreen';
+import { AuditorView, ClaimsView, CredentialView, PublicVerifyPage, ScoreView, usePhase2 } from '@/Phase2Views';
 
 function initials(name: string): string {
   const parts = (name || '').trim().split(/\s+/);
@@ -72,6 +75,10 @@ const navItems: { label: string; view: View; icon: typeof Gauge }[] = [
   { label: 'Evidence Packages', view: 'packages', icon: FolderOpen },
   { label: 'Upload Document', view: 'upload', icon: CloudUpload },
   { label: 'My Documents', view: 'documents', icon: FileText },
+  { label: 'Sustainability Score', view: 'score', icon: Gauge },
+  { label: 'Claims', view: 'claims', icon: ClipboardCheck },
+  { label: 'Auditor Review', view: 'auditor', icon: ShieldCheck },
+  { label: 'Credential & QR', view: 'credential', icon: QrCode },
 ];
 
 function App() {
@@ -90,6 +97,7 @@ function App() {
   const [hotel, setHotel] = useState<Hotel | null>(null);
   const [booting, setBooting] = useState(true);
   const hotelRef = useRef<string | null>(null);
+  const phase2 = usePhase2(hotel ?? { _id: 'demo', hotel_name: 'Azure Mornings' }, backendOnline);
 
   useEffect(() => {
     const syncPathname = () => setPathname(window.location.pathname);
@@ -216,6 +224,10 @@ function App() {
     }
   }, [backendOnline]);
 
+  if (pathname.startsWith('/verify/')) {
+    return <PublicVerifyPage slug={decodeURIComponent(pathname.replace('/verify/', ''))} />;
+  }
+
   if (booting) {
     return <div className="loading-state" style={{ minHeight: '100vh' }}><Loader2 className="spin" size={28} /><p>Loading GreenTrust...</p></div>;
   }
@@ -248,7 +260,7 @@ function App() {
           {navItems.map(({ label, view: navView, icon: Icon }) => <button key={navView} className={view === navView ? 'nav-item active' : 'nav-item'} onClick={() => { setView(navView); setMobileNavOpen(false); }}><Icon size={19} /><span>{label}</span>{navView === 'upload' && <span className="nav-badge">+</span>}</button>)}
         </nav>
         <div className="sidebar-spacer" />
-        <div className="sidebar-note"><Leaf size={17} /><p><strong>Phase 1</strong><br />Evidence ingestion<br />& preprocessing</p></div>
+        <div className="sidebar-note"><Leaf size={17} /><p><strong>Phase 2</strong><br />Claim verification,<br />scoring & credential</p></div>
         <button className={view === 'profile' ? 'nav-item active' : 'nav-item'} onClick={() => setView('profile')}><Settings2 size={19} /><span>Profile & settings</span></button>
         <button className="nav-item" onClick={handleLogout}><LogOut size={19} /><span>Sign out</span></button>
         <div className="account-chip"><div className="avatar">{hotelInitials}</div><div><strong>{hotelName}</strong><span>Hotel workspace</span></div><MoreHorizontal size={18} /></div>
@@ -257,7 +269,7 @@ function App() {
       <main className="main-content">
         <header className="topbar">
           <button className="icon-button menu-trigger" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation"><Menu size={21} /></button>
-          <div className="breadcrumb"><span>{hotelName}</span><ChevronRight size={14} /><strong>{view === 'dashboard' ? 'Dashboard' : view === 'packages' ? 'Evidence Packages' : view === 'upload' ? 'Upload Document' : view === 'documents' ? 'My Documents' : 'Profile'}</strong></div>
+          <div className="breadcrumb"><span>{hotelName}</span><ChevronRight size={14} /><strong>{view === 'dashboard' ? 'Dashboard' : view === 'packages' ? 'Evidence Packages' : view === 'upload' ? 'Upload Document' : view === 'documents' ? 'My Documents' : view === 'score' ? 'Sustainability Score' : view === 'claims' ? 'Claims' : view === 'auditor' ? 'Auditor Review' : view === 'credential' ? 'Credential & QR' : 'Profile'}</strong></div>
           <div className="topbar-actions">
             <div className={`connection-badge ${backendOnline ? 'online' : 'offline'}`}>
               <i />{backendOnline ? 'Live' : 'Demo'}
@@ -278,6 +290,10 @@ function App() {
               {view === 'upload' && <UploadView isDragging={isDragging} setDragging={setDragging} handleFiles={handleFiles} uploadingPackage={uploadingPackage} setUploadingPackage={setUploadingPackage} uploadError={uploadError} uploading={uploading} backendOnline={backendOnline} />}
               {view === 'documents' && <Documents documents={filteredDocuments} onOpen={openDocument} onNavigate={setView} />}
               {view === 'profile' && <Profile hotel={hotel} />}
+              {view === 'score' && <ScoreView phase2={phase2} />}
+              {view === 'claims' && <ClaimsView phase2={phase2} />}
+              {view === 'auditor' && <AuditorView phase2={phase2} backendOnline={backendOnline} />}
+              {view === 'credential' && <CredentialView phase2={phase2} hotelName={hotelName} />}
             </>
           )}
         </div>
@@ -357,7 +373,7 @@ function LandingPage({ onNavigate }: { onNavigate: (path: string) => void }) {
         <article className="gt-feature-card"><FileText className="gt-feature-icon gt-icon-green" size={34} /><h3>Evidence<br />Management</h3><p>Upload, organize and manage your sustainability documents in one secure workspace.</p><span><ArrowRight size={14} /></span></article>
         <article className="gt-feature-card"><Sparkles className="gt-feature-icon gt-icon-blue" size={34} /><h3>AI-Powered<br />Analysis</h3><p>Extract and structure information using state-of-the-art NLP and AI models.</p><span><ArrowRight size={14} /></span></article>
         <article className="gt-feature-card"><ShieldCheck className="gt-feature-icon gt-icon-forest" size={34} /><h3>Sustainability<br />Verification</h3><p>Evaluate evidence using GSTC-based rules and transparency indicators.</p><span><ArrowRight size={14} /></span></article>
-        <article className="gt-feature-card"><PackageCheck className="gt-feature-icon gt-icon-blue" size={34} /><h3>Trusted<br />Credentials</h3><p>Build credibility with verifiable results and support for blockchain-based credentials.</p><span><ArrowRight size={14} /></span></article>
+        <article className="gt-feature-card"><PackageCheck className="gt-feature-icon gt-icon-blue" size={34} /><h3>Trusted<br />Credentials</h3><p>Build credibility with verifiable results and expiring, revocable blockchain-anchored credentials.</p><span><ArrowRight size={14} /></span></article>
       </div>
     </section>
 

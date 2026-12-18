@@ -5,7 +5,9 @@ Extracts text, metadata, and structured JSON from PDF/DOCX/PNG/JPG.
 
 Returns:
 1. Simple extraction fields for the frontend.
-2. Rich structured JSON for later verification / AI processing.
+2. Rich structured JSON for later verification.
+3. Hybrid AI analysis: semantic retrieval, ML claim classification,
+   entailment/contradiction checking, anomaly flags and auditor routing.
 """
 
 import hashlib
@@ -22,6 +24,8 @@ from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from PIL import Image
+
+from ai_engine import analyse_document_ai, get_ai_engine
 
 
 # =========================================================
@@ -1275,7 +1279,32 @@ async def process_document(
     sha256 = hashlib.sha256(buf).hexdigest()
 
     # -----------------------------------------------------
-    # 10. Final response
+    # 10. Hybrid AI claim/evidence analysis
+    # -----------------------------------------------------
+
+    extraction_confidence = 0.92 if "OCR" not in extraction["method"] else 0.78
+    try:
+        structured["ai_analysis"] = analyse_document_ai(
+            cleaned,
+            structured=structured,
+            file_name=file.filename or "document",
+            extraction_confidence=extraction_confidence,
+        )
+    except Exception as exc:  # AI failure must not lose Phase 1 extraction.
+        structured["ai_analysis"] = {
+            "claims": [],
+            "document_ai": {
+                "model_info": {"engine_version": "greentrust-hybrid-ai-v1", "status": "error"},
+                "embedding_backend": "unavailable",
+                "classifier_version": None,
+                "anomaly_flags": [],
+                "error": f"{type(exc).__name__}: {exc}"[:300],
+            },
+            "summary": "AI analysis failed; backend will use the legacy keyword fallback.",
+        }
+
+    # -----------------------------------------------------
+    # 11. Final response (Phase 1 fields unchanged)
     # -----------------------------------------------------
 
     return {
@@ -1283,11 +1312,7 @@ async def process_document(
         "extracted_text": cleaned,
         "structured_data": structured,
         "metadata": metadata,
-        "confidence": (
-            0.92
-            if "OCR" not in extraction["method"]
-            else 0.78
-        ),
+        "confidence": extraction_confidence,
         "sha256": sha256,
         "extraction_method": extraction["method"],
     }
@@ -1305,3 +1330,10 @@ async def health():
         "status": "ok",
         "service": "greentrust-processor",
     }
+
+
+@app.get("/ai/model-info")
+async def ai_model_info():
+    """Report which AI backends are actually active (no silent pretending)."""
+
+    return get_ai_engine().model_info

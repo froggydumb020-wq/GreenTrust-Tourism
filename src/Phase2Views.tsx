@@ -1,0 +1,428 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import QRCode from 'qrcode';
+import {
+  AlertTriangle, Award, BadgeCheck, Check, ClipboardCheck, ExternalLink,
+  Leaf, Loader2, QrCode, RefreshCw, ShieldCheck, X,
+} from 'lucide-react';
+import {
+  CLAIM_STATUS_LABELS,
+  analyseHotel,
+  fetchAuditorQueue,
+  fetchClaims,
+  fetchPublicProfile,
+  fetchScore,
+  getMockPhase2,
+  getMockPublicProfile,
+  issueCredential,
+  reviewClaim,
+  revokeCredential,
+  type Claim,
+  type Credential,
+  type Hotel,
+  type PublicProfile,
+  type Score,
+  type ScoreFlag,
+} from '@/api';
+
+type Phase2State = {
+  claims: Claim[];
+  score: Score;
+  flags: ScoreFlag[];
+  credential: Credential | null;
+  queue: Claim[];
+};
+
+function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback;
+}
+
+function statusClass(status: string): string {
+  return status.toLowerCase().replace(/_/g, '-');
+}
+
+export function ClaimStatusPill({ status }: { status: Claim['status'] }) {
+  return <span className={`claim-pill ${statusClass(status)}`}><i />{CLAIM_STATUS_LABELS[status]}</span>;
+}
+
+export function usePhase2(hotel: Hotel, backendOnline: boolean) {
+  const mock = useMemo(() => getMockPhase2(), []);
+  const [state, setState] = useState<Phase2State>({
+    claims: mock.claims,
+    score: mock.score,
+    flags: mock.score.flags || [],
+    credential: mock.credential,
+    queue: mock.claims.filter((c) => c.status !== 'VERIFIED' || c.ai_routing === 'auditor_review' || (c.flags || []).length > 0),
+  });
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!backendOnline) return;
+    try {
+      const [claims, scoreData] = await Promise.all([fetchClaims(hotel._id), fetchScore(hotel._id)]);
+      let queue: Claim[] = [];
+      try { queue = await fetchAuditorQueue(); } catch { queue = []; }
+      setState((cur) => ({
+        claims: claims.length ? claims : cur.claims,
+        score: scoreData.score || cur.score,
+        flags: scoreData.score?.flags || cur.flags,
+        credential: scoreData.credential || cur.credential,
+        queue: queue.length ? queue : cur.queue,
+      }));
+    } catch {
+      // Keep demo data visible; actions below surface real errors.
+    }
+  }, [backendOnline, hotel._id]);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const analyse = useCallback(async () => {
+    setError(null); setMessage(null);
+    if (!backendOnline) {
+      setMessage('Demo mode: showing sample Phase 2 analysis. Start the backend and upload documents for live analysis.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await analyseHotel(hotel._id);
+      setState((cur) => ({ ...cur, claims: result.claims, score: result.score, flags: result.flags }));
+      setMessage('Analysis complete. Claims, flags and scores were recalculated from processed documents.');
+      await refresh();
+    } catch (err) {
+      setError(errorMessage(err, 'Analysis failed'));
+    } finally { setBusy(false); }
+  }, [backendOnline, hotel._id, refresh]);
+
+  const review = useCallback(async (claim: Claim, decision: 'approve' | 'reject' | 'downgrade') => {
+    setError(null); setMessage(null);
+    if (!backendOnline) {
+      setState((cur) => {
+        const update = (item: Claim): Claim => item.claim_id !== claim.claim_id ? item : {
+          ...item,
+          status: decision === 'approve' ? 'VERIFIED' : decision === 'reject' ? 'CONTRADICTED' : 'SELF_DECLARED',
+          evidence_multiplier: decision === 'approve' ? 1 : decision === 'reject' ? 0 : 0.4,
+          verified_points: decision === 'reject' ? 0 : Math.round(item.max_points * (decision === 'approve' ? 1 : 0.4) * 100) / 100,
+          auditor_reviewed: true,
+          auditor_decision: decision,
+        };
+        return { ...cur, claims: cur.claims.map(update), queue: cur.queue.map(update) };
+      });
+      setMessage(`Demo review saved: ${decision} “${claim.label}”.`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await reviewClaim(claim.claim_id, decision);
+      setState((cur) => ({
+        ...cur,
+        score: result.score,
+        flags: result.flags,
+        claims: cur.claims.map((item) => item.claim_key === result.claim.claim_key ? result.claim : item),
+        queue: cur.queue.filter((item) => item.claim_id !== claim.claim_id),
+      }));
+      setMessage(`Auditor decision saved: ${decision}. Score recalculated.`);
+    } catch (err) {
+      setError(errorMessage(err, 'Review failed. Auditor access may be required.'));
+    } finally { setBusy(false); }
+  }, [backendOnline]);
+
+  const issue = useCallback(async () => {
+    setError(null); setMessage(null);
+    if (!backendOnline) {
+      setMessage('Demo credential is already shown below. Its QR opens the sample guest page.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await issueCredential(hotel._id);
+      setState((cur) => ({ ...cur, credential: result.credential }));
+      setMessage(`Credential issued. Guest page: ${result.verify_url}`);
+    } catch (err) {
+      setError(errorMessage(err, 'Credential issuance failed. Auditor access and Bronze gates are required.'));
+    } finally { setBusy(false); }
+  }, [backendOnline, hotel._id]);
+
+  const revoke = useCallback(async () => {
+    if (!state.credential) return;
+    setError(null); setMessage(null);
+    if (!backendOnline) {
+      setState((cur) => ({ ...cur, credential: cur.credential ? { ...cur.credential, status: 'revoked' } : null }));
+      setMessage('Demo credential marked revoked. The QR page would now show revoked status.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await revokeCredential(state.credential.credential_id);
+      setState((cur) => ({ ...cur, credential: result.credential }));
+      setMessage('Credential revoked.');
+    } catch (err) {
+      setError(errorMessage(err, 'Revoke failed. Auditor access may be required.'));
+    } finally { setBusy(false); }
+  }, [backendOnline, state.credential]);
+
+  return { ...state, busy, message, error, analyse, review, issue, revoke, refresh };
+}
+
+function Phase2Header({ eyebrow, title, sub, action }: { eyebrow: string; title: string; sub: string; action?: React.ReactNode }) {
+  return (
+    <section className="welcome-row compact">
+      <div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="subheading">{sub}</p></div>
+      {action}
+    </section>
+  );
+}
+
+function Notices({ message, error }: { message: string | null; error: string | null }) {
+  return <>
+    {message && <div className="phase2-notice success"><BadgeCheck size={16} /> {message}</div>}
+    {error && <div className="phase2-notice error"><AlertTriangle size={16} /> {error}</div>}
+  </>;
+}
+
+
+function percent(value?: number | null): string {
+  return value === null || value === undefined ? '—' : `${Math.round(value * 100)}%`;
+}
+
+function routingLabel(claim: Claim): string {
+  switch (claim.ai_routing) {
+    case 'auto_accept_candidate': return 'AI auto-accept candidate';
+    case 'auditor_review': return 'Routed to auditor';
+    case 'insufficient_evidence': return 'Insufficient evidence';
+    case 'legacy_keyword_fallback': return 'Legacy keyword fallback';
+    default: return 'AI routing not recorded';
+  }
+}
+
+function AiSignals({ claim }: { claim: Claim }) {
+  const signals = claim.ai_signals;
+  if (!signals && claim.ai_confidence === undefined) return null;
+  const entailment = signals?.entailment;
+  const entailmentScore = entailment?.label && entailment.scores
+    ? entailment.scores[entailment.label]
+    : undefined;
+  return (
+    <div className="ai-signals" aria-label={`AI signals for ${claim.label}`}>
+      <div><span>AI confidence</span><strong>{percent(claim.ai_confidence)}</strong></div>
+      <div><span>Semantic match</span><strong>{percent(signals?.semantic_similarity)}</strong></div>
+      <div><span>ML classifier</span><strong>{percent(signals?.classifier_probability)}</strong></div>
+      <div><span>Entailment</span><strong>{entailment ? `${entailment.label} ${percent(entailmentScore)}` : '—'}</strong></div>
+      <div><span>Routing</span><strong>{routingLabel(claim)}</strong></div>
+      {claim.measurable_value !== null && claim.measurable_value !== undefined && (
+        <div><span>Measured value</span><strong>{claim.measurable_value}{claim.measurable_unit === 'percent' ? '%' : ` ${claim.measurable_unit || ''}`}</strong></div>
+      )}
+      {claim.achievement !== undefined && (
+        <div><span>Achievement</span><strong>{percent(claim.achievement)}</strong></div>
+      )}
+      <div><span>Model</span><strong>{signals?.embedding_backend || '—'} · {signals?.classifier_version || '—'}</strong></div>
+      {claim.evidence_reference && <p>Evidence reference: {claim.evidence_reference}</p>}
+      {(claim.flags || []).length > 0 && (
+        <p>Why flagged: {(claim.flags || []).map((flag) => flag.replace(/_/g, ' ').toLowerCase()).join(', ')}.</p>
+      )}
+    </div>
+  );
+}
+
+export function ScoreView({ phase2 }: { phase2: ReturnType<typeof usePhase2> }) {
+  const { score, flags, busy, analyse } = phase2;
+  return <>
+    <Phase2Header
+      eyebrow="PHASE 2 · VERIFICATION"
+      title="Sustainability score"
+      sub="Two scores, not one: how sustainable the hotel appears, and how trustworthy the proof is."
+      action={<button className="primary-button" onClick={analyse} disabled={busy}>{busy ? <Loader2 className="spin" size={17} /> : <RefreshCw size={17} />} Analyse documents</button>}
+    />
+    <Notices message={phase2.message} error={phase2.error} />
+    <section className="score-grid">
+      <div className="score-card hero">
+        <span>Green Trust Index</span><strong>{score.green_trust_index}</strong>
+        <small>{score.credential_level} level · {score.scoring_version}</small>
+      </div>
+      <div className="score-card"><Leaf size={20} /><span>Sustainability performance</span><strong>{score.performance_score}/100</strong><small>Verified points after evidence multipliers</small></div>
+      <div className="score-card"><ShieldCheck size={20} /><span>Evidence trust</span><strong>{score.trust_score}/100</strong><small>Completeness, source, recency, consistency, auditor</small></div>
+      <div className="score-card"><ClipboardCheck size={20} /><span>Evidence coverage</span><strong>{score.coverage_percent}%</strong><small>Missing evidence cannot be hidden</small></div>
+    </section>
+
+    <section className="section-heading"><div><p className="eyebrow">CATEGORY BREAKDOWN</p><h2>Where points came from</h2></div></section>
+    <div className="category-list">
+      {score.category_breakdown.map((item) => (
+        <div className="category-row" key={item.category}>
+          <div><strong>{item.label}</strong><span>{item.claims_found}/{item.indicators_total} indicators found · assessed {item.assessed_weight}/{item.weight}</span></div>
+          <div className="progress-track"><i style={{ width: `${Math.min(100, item.weight ? item.verified_points / item.weight * 100 : 0)}%` }} /></div>
+          <b>{item.verified_points}/{item.weight}</b>
+        </div>
+      ))}
+    </div>
+
+    <section className="section-heading"><div><p className="eyebrow">ANTI-GREENWASHING</p><h2>Flags to fix</h2></div></section>
+    {flags.length ? <div className="flag-list">{flags.map((flag, index) => (
+      <div className={`flag-item ${flag.severity}`} key={`${flag.code}-${index}`}>
+        <AlertTriangle size={17} /><div><strong>{flag.code.replace(/_/g, ' ')}</strong><p>{flag.message}</p></div>
+      </div>
+    ))}</div> : <div className="empty-state">No anti-greenwashing flags in the latest analysis.</div>}
+  </>;
+}
+
+export function ClaimsView({ phase2 }: { phase2: ReturnType<typeof usePhase2> }) {
+  return <>
+    <Phase2Header eyebrow="PHASE 2 · CLAIM-LEVEL EVIDENCE" title="Claims" sub="Every sustainability claim is checked against its evidence document." />
+    <Notices message={phase2.message} error={phase2.error} />
+    <div className="claim-list">
+      {phase2.claims.map((claim) => (
+        <article className="claim-card" key={claim.claim_id}>
+          <div className="claim-main">
+            <div><span className="claim-category">{claim.category_label || claim.category}</span><h3>{claim.label}</h3>
+              <p>{claim.evidence_snippet || claim.claim_text || 'No snippet available.'}</p>
+              <small>{claim.evidence_file_name || 'No evidence file'} · source: {(claim.source_type || 'self_declared').replace(/_/g, ' ')} · multiplier ×{claim.evidence_multiplier}</small>
+            </div>
+            <div className="claim-side"><ClaimStatusPill status={claim.status} /><strong>{claim.verified_points}/{claim.max_points} pts</strong></div>
+          </div>
+          <AiSignals claim={claim} />
+          {(claim.flags || []).length > 0 && <div className="claim-flags">{claim.flags!.map((flag) => <span key={flag}>{flag.replace(/_/g, ' ')}</span>)}</div>}
+        </article>
+      ))}
+    </div>
+  </>;
+}
+
+export function AuditorView({ phase2, backendOnline }: { phase2: ReturnType<typeof usePhase2>; backendOnline: boolean }) {
+  const queue = phase2.queue.length ? phase2.queue : phase2.claims.filter((c) => c.status !== 'VERIFIED' || c.ai_routing === 'auditor_review');
+  return <>
+    <Phase2Header
+      eyebrow="PHASE 2 · HUMAN-IN-THE-LOOP"
+      title="Auditor review"
+      sub={backendOnline ? 'Live auditor actions need auditor role or AUDITOR_EMAILS allowlist.' : 'Demo mode: review actions update sample claims locally.'}
+    />
+    <Notices message={phase2.message} error={phase2.error} />
+    {queue.length ? <div className="claim-list">{queue.map((claim) => (
+      <article className="claim-card" key={claim.claim_id}>
+        <div className="claim-main">
+          <div>
+            <span className="claim-category">{claim.hotel?.hotel_name || claim.category_label || claim.category}</span>
+            <h3>{claim.label}</h3>
+            <p>{claim.evidence_snippet || 'Review the evidence document before deciding.'}</p>
+            <small>{claim.evidence_file_name || 'No evidence file'} · {(claim.flags || []).join(', ') || 'No flags'}</small>
+          </div>
+          <ClaimStatusPill status={claim.status} />
+        </div>
+        <AiSignals claim={claim} />
+        <div className="review-actions">
+          <button className="primary-button" disabled={phase2.busy} onClick={() => phase2.review(claim, 'approve')}><Check size={15} /> Approve</button>
+          <button className="secondary-button" disabled={phase2.busy} onClick={() => phase2.review(claim, 'downgrade')}>Downgrade to self-declared</button>
+          <button className="danger-button" disabled={phase2.busy} onClick={() => phase2.review(claim, 'reject')}><X size={15} /> Reject</button>
+        </div>
+      </article>
+    ))}</div> : <div className="empty-state">Auditor queue is clear.</div>}
+  </>;
+}
+
+export function CredentialView({ phase2, hotelName }: { phase2: ReturnType<typeof usePhase2>; hotelName: string }) {
+  const credential = phase2.credential;
+  const verifyPath = credential ? `/verify/${credential.public_slug}` : '/verify/azure-mornings-demo';
+  const verifyUrl = `${window.location.origin}${verifyPath}`;
+  const [qr, setQr] = useState('');
+
+  useEffect(() => {
+    QRCode.toDataURL(verifyUrl, { width: 280, margin: 2 }).then(setQr).catch(() => setQr(''));
+  }, [verifyUrl]);
+
+  return <>
+    <Phase2Header
+      eyebrow="PHASE 2 · LIVING CREDENTIAL"
+      title="Credential & QR"
+      sub="Only the credential hash, scores and status are anchored. Hotel documents stay private off-chain."
+      action={<button className="primary-button" onClick={phase2.issue} disabled={phase2.busy}><Award size={17} /> Issue credential</button>}
+    />
+    <Notices message={phase2.message} error={phase2.error} />
+    <section className="credential-layout">
+      <div className="credential-card">
+        <div className="credential-top"><ShieldCheck size={28} /><div><span>GreenTrust credential</span><h2>{hotelName}</h2></div><b>{credential?.level || phase2.score.credential_level}</b></div>
+        <div className="credential-scores">
+          <div><span>Performance</span><strong>{credential?.performance_score ?? phase2.score.performance_score}/100</strong></div>
+          <div><span>Evidence trust</span><strong>{credential?.trust_score ?? phase2.score.trust_score}/100</strong></div>
+          <div><span>Coverage</span><strong>{credential?.coverage_percent ?? phase2.score.coverage_percent}%</strong></div>
+          <div><span>Status</span><strong className="capitalize">{credential?.status || 'Not issued'}</strong></div>
+        </div>
+        <dl className="credential-meta">
+          <div><dt>Credential ID</dt><dd>{credential?.credential_id || '—'}</dd></div>
+          <div><dt>Credential hash</dt><dd className="mono">{credential?.credential_hash || '—'}</dd></div>
+          <div><dt>Issued</dt><dd>{credential ? new Date(credential.issued_at).toLocaleDateString() : '—'}</dd></div>
+          <div><dt>Expires</dt><dd>{credential ? new Date(credential.expires_at).toLocaleDateString() : '—'}</dd></div>
+          <div><dt>Chain mode</dt><dd>{credential?.chain?.mode || 'local-mock'}</dd></div>
+          <div><dt>Transaction</dt><dd className="mono">{credential?.chain?.tx_hash || '—'}</dd></div>
+        </dl>
+        {credential?.status === 'active' && <button className="danger-button" onClick={phase2.revoke} disabled={phase2.busy}>Revoke credential</button>}
+      </div>
+      <div className="qr-card">
+        <QrCode size={24} />
+        <h3>Guest QR code</h3>
+        {qr ? <img src={qr} alt={`QR code linking to ${verifyUrl}`} /> : <div className="qr-placeholder">QR unavailable</div>}
+        <a href={verifyPath} target="_blank" rel="noreferrer">{verifyUrl} <ExternalLink size={13} /></a>
+        <p>Guests see verified, partly verified and expired claims in simple language.</p>
+      </div>
+    </section>
+  </>;
+}
+
+export function PublicVerifyPage({ slug }: { slug: string }) {
+  const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [demo, setDemo] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicProfile(slug)
+      .then((data) => { if (!cancelled) setProfile(data); })
+      .catch(() => { if (!cancelled) { setProfile(getMockPublicProfile(slug)); setDemo(true); } });
+    return () => { cancelled = true; };
+  }, [slug]);
+
+  if (!profile) return <main className="public-verify"><div className="loading-state"><Loader2 className="spin" size={28} /><p>Checking credential…</p></div></main>;
+
+  const verified = profile.claims.filter((c) => c.status === 'VERIFIED');
+  const partly = profile.claims.filter((c) => c.status === 'SELF_DECLARED' || c.status === 'NOT_ENOUGH_EVIDENCE');
+  const expired = profile.claims.filter((c) => c.status === 'EXPIRED' || c.status === 'CONTRADICTED');
+
+  return (
+    <main className="public-verify">
+      <section className="public-card">
+        <p className="eyebrow">GREENTRUST VERIFICATION {demo ? '· DEMO DATA' : ''}</p>
+        <h1>{profile.hotel.name}</h1>
+        <p className="subheading">{[profile.hotel.type, profile.hotel.location].filter(Boolean).join(' · ')}</p>
+        <div className="public-level"><Award size={26} /><div><strong>{profile.credential.level} Green Trust Credential</strong><span>Status: {profile.credential.status}</span></div></div>
+        <section className="score-grid public-scores">
+          <div className="score-card hero"><span>Green Trust Index</span><strong>{profile.credential.green_trust_index}</strong><small>Overall evidence-backed score</small></div>
+          <div className="score-card"><span>Sustainability performance</span><strong>{profile.credential.performance_score}/100</strong><small>How green the evidence suggests</small></div>
+          <div className="score-card"><span>Evidence trust</span><strong>{profile.credential.trust_score}/100</strong><small>How good the proof is</small></div>
+          <div className="score-card"><span>Coverage</span><strong>{profile.credential.coverage_percent}%</strong><small>How much was assessed</small></div>
+        </section>
+        <p className="public-dates">
+          Last verified {new Date(profile.credential.last_verified_at).toLocaleDateString()} ·
+          Expires {new Date(profile.credential.expires_at).toLocaleDateString()} ·
+          Scoring {profile.credential.scoring_version}
+        </p>
+
+        {[
+          ['Verified claims', verified],
+          ['Partly verified / self-declared', partly],
+          ['Expired or not passed', expired],
+        ].map(([title, claims]) => (
+          <section key={title as string} className="public-claims">
+            <h2>{title as string}</h2>
+            {(claims as PublicProfile['claims']).length
+              ? (claims as PublicProfile['claims']).map((claim) => (
+                <div className="public-claim" key={`${claim.category}-${claim.label}`}>
+                  <ClaimStatusPill status={claim.status} /><p>{claim.plain_language}</p>
+                </div>
+              ))
+              : <p className="subheading">None in this group.</p>}
+          </section>
+        ))}
+
+        <div className="hash-block"><span>Credential hash</span><strong>{profile.credential.credential_hash}</strong></div>
+        <p className="disclaimer">{profile.disclaimer}</p>
+      </section>
+    </main>
+  );
+}
+
