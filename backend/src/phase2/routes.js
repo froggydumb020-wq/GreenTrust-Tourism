@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { Hotel, Document, ExtractedData, Claim, ScoreSnapshot, AuditorReview, Credential } from '../models.js';
-import { requireAuth, requireAuditor, isAuditor } from '../auth.js';
+import { requireAuth, requireAuditor, isAuditor, accountType, sanitizeHotel } from '../auth.js';
 import { config } from '../config.js';
 import { analyseDocuments, canonicalHash, slugify, CLAIM_STATUS_LABELS, SCORING_VERSION } from './scoring.js';
 import { createChainAdapter } from './chain.js';
@@ -135,6 +135,7 @@ export function registerPhase2Routes(app) {
       if (!canAccessHotel(req, req.params.hotelId)) return res.status(403).json({ error: 'You can only analyse your own hotel' });
       const hotel = await Hotel.findById(req.params.hotelId);
       if (!hotel) return res.status(404).json({ error: 'Hotel not found' });
+      if (accountType(hotel) !== 'hotel') return res.status(400).json({ error: 'Auditor accounts do not have hotel sustainability scores' });
       const result = await runAnalysis(hotel);
       res.json(result);
     } catch (error) {
@@ -159,6 +160,44 @@ export function registerPhase2Routes(app) {
     } catch (error) { res.status(500).json({ error: error.message }); }
   });
 
+  // Auditor workspace: list hotel accounts only, with latest score and
+  // credential, so an auditor can select a hotel and issue its credential
+  // without signing in as that hotel.
+  app.get('/api/auditor/hotels', requireAuth, requireAuditor, async (_req, res) => {
+    try {
+      const hotels = await Hotel.find({
+        $or: [{ account_type: 'hotel' }, { account_type: { $exists: false } }],
+        role: { $nin: ['auditor', 'admin'] },
+      }).sort({ hotel_name: 1 });
+      const rows = [];
+      for (const hotel of hotels) {
+        const [score, credential, pendingClaims, totalClaims] = await Promise.all([
+          ScoreSnapshot.findOne({ hotel: hotel._id }).sort({ analysed_at: -1, created_at: -1 }),
+          Credential.findOne({ hotel: hotel._id }).sort({ issued_at: -1 }),
+          Claim.countDocuments({
+            hotel: hotel._id,
+            active: true,
+            $or: [
+              { status: { $ne: 'VERIFIED' } },
+              { flags: { $exists: true, $ne: [] } },
+              { ai_routing: 'auditor_review' },
+              { ai_confidence: { $lt: 0.5 } },
+            ],
+          }),
+          Claim.countDocuments({ hotel: hotel._id, active: true }),
+        ]);
+        rows.push({
+          hotel: sanitizeHotel(hotel),
+          score,
+          credential,
+          pending_claims: pendingClaims,
+          total_claims: totalClaims,
+        });
+      }
+      res.json({ hotels: rows });
+    } catch (error) { res.status(500).json({ error: error.message }); }
+  });
+
   // Auditor queue: flagged, AI-routed or not-yet-verified active claims.
   app.get('/api/auditor/queue', requireAuth, requireAuditor, async (_req, res) => {
     try {
@@ -170,8 +209,8 @@ export function registerPhase2Routes(app) {
           { ai_routing: 'auditor_review' },
           { ai_confidence: { $lt: 0.5 } },
         ],
-      }).populate('hotel', 'hotel_name city state country').sort({ updated_at: -1 }).limit(200);
-      res.json({ claims });
+      }).populate('hotel', 'hotel_name city state country account_type role').sort({ updated_at: -1 }).limit(200);
+      res.json({ claims: claims.filter((claim) => accountType(claim.hotel) === 'hotel') });
     } catch (error) { res.status(500).json({ error: error.message }); }
   });
 
@@ -184,6 +223,13 @@ export function registerPhase2Routes(app) {
       if (note && String(note).length > 1000) return res.status(400).json({ error: 'note is too long' });
       const claim = await Claim.findOne({ claim_id: req.params.claimId });
       if (!claim) return res.status(404).json({ error: 'Claim not found' });
+      if (claim.hotel.toString() === req.hotel._id.toString()) {
+        return res.status(403).json({ error: 'Auditors cannot review their own account claims' });
+      }
+      const targetHotel = await Hotel.findById(claim.hotel);
+      if (!targetHotel || accountType(targetHotel) !== 'hotel') {
+        return res.status(400).json({ error: 'Only hotel claims can be reviewed' });
+      }
       claim.auditor_decision = decision;
       claim.auditor_reviewed = true;
       await claim.save();
@@ -206,6 +252,8 @@ export function registerPhase2Routes(app) {
     try {
       const hotel = await Hotel.findById(req.params.hotelId);
       if (!hotel) return res.status(404).json({ error: 'Hotel not found' });
+      if (accountType(hotel) !== 'hotel') return res.status(400).json({ error: 'Credentials can only be issued to hotel accounts' });
+      if (hotel._id.toString() === req.hotel._id.toString()) return res.status(403).json({ error: 'Auditors cannot issue a credential to themselves' });
       const { score } = await runAnalysis(hotel);
       if (['Incomplete', 'Provisional'].includes(score.credential_level)) {
         return res.status(422).json({

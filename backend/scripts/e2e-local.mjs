@@ -250,13 +250,14 @@ async function http(method, url, { token, json, form } = {}) {
   return { status: response.status, data, text };
 }
 
-function registration(email, regNumber, name = HOTEL_NAME) {
+function registration(email, regNumber, name = HOTEL_NAME, extra = {}) {
   return {
     hotel_name: name, registration_number: regNumber, email, password,
     confirm_password: password, hotel_type: 'Eco Lodge', number_of_rooms: 24,
     contact_person: 'E2E Tester', phone: '+91-90000-00000',
     street_address: '1 Beach Road', city: 'Kochi', state: 'Kerala',
     pin_zip: '682001', country: 'India',
+    ...extra,
   };
 }
 
@@ -321,7 +322,10 @@ async function main() {
     FRONTEND_URL: `http://127.0.0.1:${FRONTEND_PORT}`,
     PUBLIC_BASE_URL: `http://127.0.0.1:${FRONTEND_PORT}`,
     JWT_SECRET: '<redacted>',
-    AUDITOR_EMAILS: auditorEmail,
+    // Deliberately include the hotel email too: separation means a hotel
+    // account must still be blocked from auditor actions.
+    AUDITOR_EMAILS: `${auditorEmail},${hotelEmail}`,
+    AUDITOR_REGISTRATION_CODE: 'e2e-auditor-code',
     CHAIN_MODE: 'local-mock',
     UPLOAD_DIR: uploadDir,
     MAX_FILE_SIZE_MB: '1',
@@ -344,20 +348,44 @@ async function main() {
   const hotelReg = await http('POST', `${API}/api/auth/register`,
     { json: registration(hotelEmail, `E2E-HOTEL-${stamp}`) });
   assert('register hotel', hotelReg.status === 201, `status ${hotelReg.status}`);
+  check('hotel account type is hotel', hotelReg.data.hotel.account_type === 'hotel' && hotelReg.data.hotel.is_auditor === false);
   const hotelId = hotelReg.data.hotel._id;
   const hotelLogin = await http('POST', `${API}/api/auth/login`,
-    { json: { email: hotelEmail, password } });
+    { json: { email: hotelEmail, password, account_type: 'hotel' } });
   assert('login hotel', hotelLogin.status === 200 && hotelLogin.data.token);
   const hotelToken = hotelLogin.data.token;
   const auditorReg = await http('POST', `${API}/api/auth/register`,
-    { json: registration(auditorEmail, `E2E-AUD-${stamp}`, 'GreenTrust Auditor') });
+    { json: registration(auditorEmail, `E2E-AUD-${stamp}`, 'GreenTrust Auditor', {
+      account_type: 'auditor',
+      auditor_code: 'e2e-auditor-code',
+    }) });
   assert('register auditor account', auditorReg.status === 201, `status ${auditorReg.status}`);
+  check('auditor account type is auditor', auditorReg.data.hotel.account_type === 'auditor' && auditorReg.data.hotel.is_auditor === true);
   const auditorLogin = await http('POST', `${API}/api/auth/login`,
-    { json: { email: auditorEmail, password } });
+    { json: { email: auditorEmail, password, account_type: 'auditor' } });
   assert('login auditor', auditorLogin.status === 200 && auditorLogin.data.token);
   const auditorToken = auditorLogin.data.token;
+  const hotelAsAuditorLogin = await http('POST', `${API}/api/auth/login`,
+    { json: { email: hotelEmail, password, account_type: 'auditor' } });
+  check('hotel account blocked from auditor login', hotelAsAuditorLogin.status === 403, `status ${hotelAsAuditorLogin.status}`);
+  const auditorAsHotelLogin = await http('POST', `${API}/api/auth/login`,
+    { json: { email: auditorEmail, password, account_type: 'hotel' } });
+  check('auditor account blocked from hotel login', auditorAsHotelLogin.status === 403, `status ${auditorAsHotelLogin.status}`);
   const hotelQueue = await http('GET', `${API}/api/auditor/queue`, { token: hotelToken });
   check('hotel token blocked from auditor queue', hotelQueue.status === 403, `status ${hotelQueue.status}`);
+  const hotelAuditorHotels = await http('GET', `${API}/api/auditor/hotels`, { token: hotelToken });
+  check('hotel token blocked from auditor hotels list', hotelAuditorHotels.status === 403, `status ${hotelAuditorHotels.status}`);
+  const auditorHotels = await http('GET', `${API}/api/auditor/hotels`, { token: auditorToken });
+  check('auditor hotels list contains hotel account only',
+    auditorHotels.status === 200
+      && auditorHotels.data.hotels.some((row) => String(row.hotel._id) === String(hotelId))
+      && auditorHotels.data.hotels.every((row) => row.hotel.account_type === 'hotel'),
+    `${auditorHotels.data.hotels?.length} hotels`);
+  const auditorUploadForm = new FormData();
+  auditorUploadForm.append('package_type', 'Energy & Water');
+  auditorUploadForm.append('file', new Blob([makePdf(['Auditor should not upload hotel evidence.'])], { type: 'application/pdf' }), 'Auditor Upload.pdf');
+  const auditorUpload = await http('POST', `${API}/api/documents/upload`, { token: auditorToken, form: auditorUploadForm });
+  check('auditor token blocked from hotel evidence upload', auditorUpload.status === 403, `status ${auditorUpload.status}`);
 
   // --- upload + process evidence ---
   const docs = sampleDocuments();

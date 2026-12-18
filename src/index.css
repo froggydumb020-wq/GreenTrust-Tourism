@@ -352,3 +352,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(39, 132, 91,
 .ai-signals div strong { display: block; margin-top: 3px; color: #23483a; font-size: 12px; overflow-wrap: anywhere; }
 .ai-signals p { grid-column: 1 / -1; margin: 0; color: #687f74; font-size: 11px; line-height: 1.5; }
 @media (max-width: 760px) { .ai-signals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Hotel / auditor account separation */
+.auth-account-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin: -6px 0 20px; border: 1px solid #dce6df; border-radius: 11px; background: #f4f8f5; }
+.auth-account-toggle button { border: 0; border-radius: 8px; padding: 10px 12px; background: transparent; color: #5a7268; font-size: 12px; font-weight: 700; cursor: pointer; }
+.auth-account-toggle button.active { background: #22704f; color: #fff; box-shadow: 0 5px 14px rgba(34,112,79,.2); }
+.auditor-hotel-list { display: grid; gap: 13px; }
+.auditor-hotel-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 19px; background: #fff; border: 1px solid #e8eee9; border-radius: 10px; }
+.auditor-hotel-card.selected { border-color: #7dbb92; box-shadow: 0 0 0 3px rgba(60,145,99,.1); }
+.auditor-hotel-card h3 { margin: 6px 0; color: #23483a; font: 700 16px Manrope, sans-serif; }
+.auditor-hotel-card p { margin: 0 0 8px; color: #687f74; font-size: 12px; line-height: 1.6; }
+.auditor-hotel-card small { color: #98a69f; font-size: 10px; }
+@media (max-width: 760px) { .auditor-hotel-card { align-items: stretch; flex-direction: column; } }

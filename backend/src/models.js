@@ -16,8 +16,10 @@ const HotelSchema = new mongoose.Schema({
   contact: { type: String, trim: true },
   email: { type: String, required: true, lowercase: true, trim: true, unique: true, index: true },
   password_hash: { type: String, required: true, select: false },
-  // Phase 2: role is never settable via public registration; promote an
-  // auditor in the database or via AUDITOR_EMAILS env allowlist.
+  // Hotels and auditors are separate account types. Public hotel
+  // registration can never choose a role; auditor registration requires
+  // the server-side AUDITOR_REGISTRATION_CODE invite code.
+  account_type: { type: String, enum: ['hotel', 'auditor'], default: 'hotel', index: true },
   role: { type: String, enum: ['hotel', 'auditor', 'admin'], default: 'hotel', index: true },
   public_slug: { type: String, trim: true, lowercase: true, unique: true, sparse: true, index: true },
 }, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } });

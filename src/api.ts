@@ -1,6 +1,8 @@
 export type DocStatus = 'Processed' | 'Processing' | 'Failed';
 
-export type View = 'dashboard' | 'packages' | 'upload' | 'documents' | 'profile' | 'score' | 'claims' | 'auditor' | 'credential';
+export type View = 'dashboard' | 'packages' | 'upload' | 'documents' | 'profile' | 'score' | 'claims' | 'auditor' | 'auditor-hotels' | 'credential';
+
+export type AccountType = 'hotel' | 'auditor';
 
 export type Measurement = {
   value: number | string;
@@ -92,9 +94,15 @@ export type Hotel = {
   contact_person?: string;
   phone?: string;
   email?: string;
+  account_type?: AccountType;
   role?: 'hotel' | 'auditor' | 'admin';
+  is_auditor?: boolean;
   public_slug?: string;
 };
+
+export function isAuditorAccount(account?: Hotel | null): boolean {
+  return Boolean(account && (account.is_auditor || account.account_type === 'auditor' || account.role === 'auditor' || account.role === 'admin'));
+}
 
 const TOKEN_KEY = 'greentrust_token';
 const HOTEL_KEY = 'greentrust_hotel';
@@ -125,11 +133,11 @@ export async function registerHotel(data: Record<string, string>): Promise<{ tok
   return res;
 }
 
-export async function loginHotel(email: string, password: string): Promise<{ token: string; hotel: Hotel }> {
+export async function loginHotel(email: string, password: string, accountType: AccountType = 'hotel'): Promise<{ token: string; hotel: Hotel }> {
   const res = await apiFetch<{ token: string; hotel: Hotel }>('/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, account_type: accountType }),
   });
   setSession(res.token, res.hotel);
   return res;
@@ -389,7 +397,7 @@ export type Claim = {
   flags?: string[];
   auditor_reviewed?: boolean;
   auditor_decision?: 'approve' | 'reject' | 'downgrade' | null;
-  hotel?: { hotel_name?: string; city?: string; state?: string };
+  hotel?: { _id?: string; hotel_name?: string; city?: string; state?: string; account_type?: AccountType; role?: string };
 };
 
 export type ScoreFlag = { code: string; severity: string; message: string; category?: string };
@@ -553,6 +561,19 @@ export async function fetchClaims(hotelId: string): Promise<Claim[]> {
 
 export async function fetchScore(hotelId: string): Promise<{ score: Score | null; credential: Credential | null }> {
   return apiFetch(`/hotels/${hotelId}/score`);
+}
+
+export type AuditorHotelRow = {
+  hotel: Hotel;
+  score: Score | null;
+  credential: Credential | null;
+  pending_claims: number;
+  total_claims: number;
+};
+
+export async function fetchAuditorHotels(): Promise<AuditorHotelRow[]> {
+  const data = await apiFetch<{ hotels: AuditorHotelRow[] }>('/auditor/hotels');
+  return data.hotels;
 }
 
 export async function fetchAuditorQueue(): Promise<Claim[]> {

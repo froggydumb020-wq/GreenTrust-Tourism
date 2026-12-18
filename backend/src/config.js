@@ -12,6 +12,7 @@ export const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   // Phase 2
   auditorEmails: (process.env.AUDITOR_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+  auditorRegistrationCode: process.env.AUDITOR_REGISTRATION_CODE || '',
   chainMode: process.env.CHAIN_MODE || 'local-mock',
   publicBaseUrl: process.env.PUBLIC_BASE_URL || process.env.FRONTEND_URL || 'http://localhost:5173',
 };
