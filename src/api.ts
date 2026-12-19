@@ -400,12 +400,46 @@ export type Claim = {
   max_points: number;
   verified_points: number;
   flags?: string[];
+  cross_document_mismatch?: boolean;
+  cross_document_checks?: CrossDocumentCheck[];
   auditor_reviewed?: boolean;
   auditor_decision?: 'approve' | 'reject' | 'downgrade' | null;
   hotel?: { _id?: string; hotel_name?: string; city?: string; state?: string; account_type?: AccountType; role?: string };
 };
 
-export type ScoreFlag = { code: string; severity: string; message: string; category?: string };
+export type CrossDocumentCheck = {
+  id: string;
+  type: string;
+  code: string;
+  severity: 'low' | 'medium' | 'high' | string;
+  category?: string | null;
+  indicator_id?: string | null;
+  indicator_label?: string | null;
+  documents: { document_id?: string | null; file_name?: string | null; organization?: string | null; expiry_date?: string | null; date?: string | null }[];
+  files: string[];
+  values: { file_name?: string | null; label?: string; value: number | string; unit: string; raw_value?: number; raw_unit?: string; period?: string | null; snippet?: string }[];
+  snippets: { file_name?: string | null; snippet: string }[];
+  explanation: string;
+  message: string;
+  auditor_action: string;
+  penalty_points: number;
+  scoring_policy?: string;
+  cross_document: true;
+};
+
+export type ScoreFlag = {
+  code: string;
+  severity: string;
+  message: string;
+  category?: string | null;
+  indicator_id?: string | null;
+  explanation?: string;
+  auditor_action?: string;
+  files?: string[];
+  values?: CrossDocumentCheck['values'];
+  snippets?: CrossDocumentCheck['snippets'];
+  cross_document?: boolean;
+};
 
 export type CategoryBreakdown = {
   category: string; label: string; weight: number;
@@ -422,6 +456,7 @@ export type Score = {
   category_breakdown: CategoryBreakdown[];
   trust_breakdown: Record<string, number>;
   flags?: ScoreFlag[];
+  cross_document_checks?: CrossDocumentCheck[];
   scoring_version: string;
   analysed_at?: string;
 };
@@ -557,7 +592,8 @@ const mockScore: Score = {
   ],
   trust_breakdown: { completeness: 25, source_independence: 22.5, recency: 20, consistency: 20, auditor_verification: 0 },
   flags: [],
-  scoring_version: 'greentrust-scoring-v2',
+  cross_document_checks: [],
+  scoring_version: 'greentrust-scoring-v3',
 };
 
 export function getMockPhase2(): { claims: Claim[]; score: Score; credential: Credential } {
@@ -576,7 +612,7 @@ export function getMockPhase2(): { claims: Claim[]; score: Score; credential: Cr
       coverage_percent: 100,
       green_trust_index: 80.98,
       credential_hash: '9f2c1a4b6d8e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b',
-      scoring_version: 'greentrust-scoring-v2',
+      scoring_version: 'greentrust-scoring-v3',
       verifier: 'demo-auditor@greentrust.local',
       issued_at: issued.toISOString(),
       expires_at: expires.toISOString(),
@@ -621,7 +657,7 @@ export function getMockPublicProfile(slug: string): PublicProfile {
   };
 }
 
-export async function analyseHotel(hotelId: string): Promise<{ claims: Claim[]; score: Score; flags: ScoreFlag[] }> {
+export async function analyseHotel(hotelId: string): Promise<{ claims: Claim[]; score: Score; flags: ScoreFlag[]; cross_document_checks?: CrossDocumentCheck[]; mismatches?: CrossDocumentCheck[] }> {
   return apiFetch(`/hotels/${hotelId}/analyse`, { method: 'POST' });
 }
 
@@ -652,7 +688,7 @@ export async function fetchAuditorQueue(): Promise<Claim[]> {
   return data.claims;
 }
 
-export async function reviewClaim(claimId: string, decision: 'approve' | 'reject' | 'downgrade'): Promise<{ claim: Claim; score: Score; flags: ScoreFlag[] }> {
+export async function reviewClaim(claimId: string, decision: 'approve' | 'reject' | 'downgrade'): Promise<{ claim: Claim; score: Score; flags: ScoreFlag[]; cross_document_checks?: CrossDocumentCheck[]; mismatches?: CrossDocumentCheck[] }> {
   return apiFetch(`/claims/${claimId}/review`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

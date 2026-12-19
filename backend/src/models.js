@@ -103,6 +103,8 @@ const ClaimSchema = new mongoose.Schema({
   ai_routing_reason: { type: String },
   ai_signals: { type: mongoose.Schema.Types.Mixed, default: null },
   flags: [{ type: String }],
+  cross_document_mismatch: { type: Boolean, default: false, index: true },
+  cross_document_checks: { type: mongoose.Schema.Types.Mixed, default: [] },
   auditor_reviewed: { type: Boolean, default: false },
   auditor_decision: { type: String, enum: ['approve', 'reject', 'downgrade', null], default: null },
   active: { type: Boolean, default: true, index: true },
@@ -121,6 +123,7 @@ const ScoreSnapshotSchema = new mongoose.Schema({
   category_breakdown: { type: mongoose.Schema.Types.Mixed, default: [] },
   trust_breakdown: { type: mongoose.Schema.Types.Mixed, default: {} },
   flags: { type: mongoose.Schema.Types.Mixed, default: [] },
+  cross_document_checks: { type: mongoose.Schema.Types.Mixed, default: [] },
   scoring_version: { type: String, required: true },
   analysed_at: { type: Date, default: Date.now },
 }, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } });

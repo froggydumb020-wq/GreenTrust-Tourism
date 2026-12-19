@@ -68,9 +68,10 @@ async function runAnalysis(hotel) {
     hotel: hotel._id,
     ...result.score,
     flags: result.flags,
+    cross_document_checks: result.cross_document_checks || [],
     analysed_at: new Date(result.analysed_at),
   });
-  return { claims: savedClaims, flags: result.flags, score: snapshot };
+  return { claims: savedClaims, flags: result.flags, cross_document_checks: result.cross_document_checks || [], mismatches: result.cross_document_checks || [], score: snapshot };
 }
 
 function publicClaim(claim) {
@@ -85,6 +86,9 @@ function publicClaim(claim) {
 }
 
 function plainLanguage(claim) {
+  if (claim.cross_document_mismatch && !claim.auditor_reviewed && claim.status !== 'VERIFIED') {
+    return `${claim.label}: documents do not fully agree yet, so this needs auditor checking.`;
+  }
   switch (claim.status) {
     case 'VERIFIED': return `${claim.label}: checked against supporting evidence.`;
     case 'SELF_DECLARED': return `${claim.label}: stated by the hotel; independent proof is limited.`;
@@ -177,6 +181,7 @@ export function registerPhase2Routes(app) {
           Claim.countDocuments({
             hotel: hotel._id,
             active: true,
+            auditor_reviewed: { $ne: true },
             $or: [
               { status: { $ne: 'VERIFIED' } },
               { flags: { $exists: true, $ne: [] } },
@@ -203,6 +208,7 @@ export function registerPhase2Routes(app) {
     try {
       const claims = await Claim.find({
         active: true,
+        auditor_reviewed: { $ne: true },
         $or: [
           { status: { $ne: 'VERIFIED' } },
           { flags: { $exists: true, $ne: [] } },
@@ -244,7 +250,7 @@ export function registerPhase2Routes(app) {
       });
       const hotel = await Hotel.findById(claim.hotel);
       const result = await runAnalysis(hotel);
-      res.json({ claim: result.claims.find((c) => c.claim_key === claim.claim_key), score: result.score, flags: result.flags });
+      res.json({ claim: result.claims.find((c) => c.claim_key === claim.claim_key), score: result.score, flags: result.flags, cross_document_checks: result.cross_document_checks || [], mismatches: result.cross_document_checks || [] });
     } catch (error) { res.status(500).json({ error: error.message }); }
   });
 

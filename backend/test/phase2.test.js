@@ -197,8 +197,8 @@ test('legacy documents without ai_analysis still use keyword fallback', () => {
   assert.equal(claim.ai_confidence, null);
 });
 
-test('scoring v2 achievement uses measurable percentage against target', () => {
-  assert.equal(SCORING_VERSION, 'greentrust-scoring-v2');
+test('scoring v3 achievement uses measurable percentage against target', () => {
+  assert.equal(SCORING_VERSION, 'greentrust-scoring-v3');
   assert.ok(achievementForClaim('renewable_energy', 62, 'percent', true)
     > achievementForClaim('renewable_energy', 10, 'percent', true));
   assert.equal(achievementForClaim('renewable_energy', 80, 'percent', true), 1);

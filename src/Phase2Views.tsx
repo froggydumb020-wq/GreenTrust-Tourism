@@ -20,6 +20,7 @@ import {
   type AuditorHotelRow,
   type Claim,
   type Credential,
+  type CrossDocumentCheck,
   type Hotel,
   type PublicProfile,
   type Score,
@@ -31,6 +32,7 @@ type Phase2State = {
   claims: Claim[];
   score: Score;
   flags: ScoreFlag[];
+  crossDocumentChecks: CrossDocumentCheck[];
   credential: Credential | null;
   queue: Claim[];
   auditorHotels: AuditorHotelRow[];
@@ -54,6 +56,7 @@ export function usePhase2(account: Hotel, backendOnline: boolean, targetHotelId?
     claims: mock.claims,
     score: mock.score,
     flags: mock.score.flags || [],
+    crossDocumentChecks: mock.score.cross_document_checks || [],
     credential: mock.credential,
     queue: mock.claims.filter((c) => c.status !== 'VERIFIED' || c.ai_routing === 'auditor_review' || (c.flags || []).length > 0),
     auditorHotels: [],
@@ -78,6 +81,7 @@ export function usePhase2(account: Hotel, backendOnline: boolean, targetHotelId?
         claims,
         score: scoreData.score || cur.score,
         flags: scoreData.score?.flags || [],
+        crossDocumentChecks: scoreData.score?.cross_document_checks || [],
         credential: scoreData.credential,
         queue,
         auditorHotels,
@@ -98,7 +102,7 @@ export function usePhase2(account: Hotel, backendOnline: boolean, targetHotelId?
     setBusy(true);
     try {
       const result = await analyseHotel(hotelId);
-      setState((cur) => ({ ...cur, claims: result.claims, score: result.score, flags: result.flags }));
+      setState((cur) => ({ ...cur, claims: result.claims, score: result.score, flags: result.flags, crossDocumentChecks: result.cross_document_checks || result.score.cross_document_checks || [] }));
       setMessage('Analysis complete. Claims, flags and scores were recalculated from processed documents.');
       await refresh();
     } catch (err) {
@@ -130,6 +134,7 @@ export function usePhase2(account: Hotel, backendOnline: boolean, targetHotelId?
         ...cur,
         score: result.score,
         flags: result.flags,
+        crossDocumentChecks: result.cross_document_checks || result.score.cross_document_checks || cur.crossDocumentChecks,
         claims: cur.claims.map((item) => item.claim_key === result.claim.claim_key ? result.claim : item),
         queue: cur.queue.filter((item) => item.claim_id !== claim.claim_id),
       }));
@@ -240,6 +245,61 @@ function AiSignals({ claim }: { claim: Claim }) {
   );
 }
 
+
+function checkValueLabel(value: CrossDocumentCheck['values'][number]): string {
+  const amount = value.unit === 'percent' ? `${value.value}%` : `${value.value.toLocaleString()} ${value.unit}`;
+  return `${value.label ? `${value.label}: ` : ''}${amount}${value.period ? ` · ${value.period}` : ''}`;
+}
+
+export function CrossDocumentChecks({ checks, compact = false }: { checks?: CrossDocumentCheck[]; compact?: boolean }) {
+  if (!checks?.length) return null;
+  return (
+    <div className={`cross-document-list ${compact ? 'compact' : ''}`} aria-label="Cross-document mismatch checks">
+      {checks.map((check) => (
+        <article className={`cross-document-card ${check.severity}`} key={check.id}>
+          <div className="cross-document-heading">
+            <AlertTriangle size={17} aria-hidden="true" />
+            <div>
+              <strong>{check.type}</strong>
+              <span>{check.code.replace(/_/g, ' ')} · {check.severity} severity{check.indicator_label ? ` · ${check.indicator_label}` : ''}</span>
+            </div>
+            <b>{check.penalty_points > 0 ? `-${check.penalty_points} trust` : 'No extra trust penalty'}</b>
+          </div>
+          <p>{check.explanation}</p>
+          {check.files.length > 0 && (
+            <div className="cross-document-files">
+              <span>Documents compared</span>
+              {check.files.map((file) => <strong key={file}>{file}</strong>)}
+            </div>
+          )}
+          {check.values.length > 0 && (
+            <ul className="cross-document-values">
+              {check.values.map((value, index) => (
+                <li key={`${value.file_name || 'value'}-${index}`}>
+                  <strong>{checkValueLabel(value)}</strong>
+                  {value.file_name && <span>{value.file_name}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {check.snippets.length > 0 && (
+            <div className="cross-document-snippets">
+              {check.snippets.map((snippet, index) => (
+                <blockquote key={`${snippet.file_name || 'snippet'}-${index}`}>
+                  “{snippet.snippet}”
+                  {snippet.file_name && <cite>{snippet.file_name}</cite>}
+                </blockquote>
+              ))}
+            </div>
+          )}
+          <p className="cross-document-action"><strong>Auditor action:</strong> {check.auditor_action}</p>
+          {check.scoring_policy && <p className="cross-document-policy"><strong>Scoring policy:</strong> {check.scoring_policy}</p>}
+        </article>
+      ))}
+    </div>
+  );
+}
+
 function formatPoints(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0$/, '');
 }
@@ -270,6 +330,9 @@ function whyPointsLost(claim: Claim): string {
   if (claim.status === 'EXPIRED') {
     return 'Points are heavily reduced because the evidence is expired.';
   }
+  if (claim.cross_document_mismatch && !claim.auditor_reviewed) {
+    return 'Points are capped because documents do not fully agree. The conservative value is used until the auditor resolves the mismatch.';
+  }
   const reasons: string[] = [];
   if (achievement < 1) {
     reasons.push(measuredLabel(claim)
@@ -284,6 +347,7 @@ function whyPointsLost(claim: Claim): string {
 }
 
 function improvementSuggestion(claim: Claim): string {
+  if (claim.cross_document_mismatch && !claim.auditor_reviewed) return 'Ask the auditor to resolve which document is correct, or upload corrected evidence for the same period.';
   if (claim.status === 'CONTRADICTED') return 'Correct the practice, upload fresh supporting evidence, and ask for auditor re-review.';
   if (claim.status === 'EXPIRED') return 'Renew the document/certificate and upload the current version.';
   if (claim.status === 'SELF_DECLARED' || claim.ai_routing === 'auditor_review') {
@@ -342,7 +406,8 @@ function ClaimScoreExplanation({ claim }: { claim: Claim }) {
 }
 
 export function ScoreView({ phase2 }: { phase2: ReturnType<typeof usePhase2> }) {
-  const { score, flags, busy, analyse } = phase2;
+  const { score, flags, crossDocumentChecks, busy, analyse } = phase2;
+  const otherFlags = flags.filter((flag) => !flag.cross_document);
   const [openCategory, setOpenCategory] = useState<string | null>(score.category_breakdown[0]?.category || null);
   const categoryClaimTotal = (category: string) => Math.round(
     phase2.claims.filter((claim) => claim.category === category)
@@ -418,12 +483,20 @@ export function ScoreView({ phase2 }: { phase2: ReturnType<typeof usePhase2> }) 
       })}
     </div>
 
-    <section className="section-heading"><div><p className="eyebrow">ANTI-GREENWASHING</p><h2>Flags to fix</h2></div></section>
-    {flags.length ? <div className="flag-list">{flags.map((flag, index) => (
+    <section className="section-heading"><div><p className="eyebrow">CROSS-DOCUMENT CONSISTENCY</p><h2>Do the documents agree?</h2></div></section>
+    {crossDocumentChecks.length ? (
+      <>
+        <p className="cross-document-intro">GreenTrust compared the same claims across different documents. Mismatches are routed to the auditor and cannot silently use the highest value.</p>
+        <CrossDocumentChecks checks={crossDocumentChecks} />
+      </>
+    ) : <div className="empty-state">No cross-document mismatches found in the latest analysis.</div>}
+
+    <section className="section-heading"><div><p className="eyebrow">ANTI-GREENWASHING</p><h2>Other flags to fix</h2></div></section>
+    {otherFlags.length ? <div className="flag-list">{otherFlags.map((flag, index) => (
       <div className={`flag-item ${flag.severity}`} key={`${flag.code}-${index}`}>
         <AlertTriangle size={17} /><div><strong>{flag.code.replace(/_/g, ' ')}</strong><p>{flag.message}</p></div>
       </div>
-    ))}</div> : <div className="empty-state">No anti-greenwashing flags in the latest analysis.</div>}
+    ))}</div> : <div className="empty-state">No other anti-greenwashing flags in the latest analysis.</div>}
   </>;
 }
 
@@ -442,6 +515,7 @@ export function ClaimsView({ phase2 }: { phase2: ReturnType<typeof usePhase2> })
             <div className="claim-side"><ClaimStatusPill status={claim.status} /><strong>{claim.verified_points}/{claim.max_points} pts</strong></div>
           </div>
           <AiSignals claim={claim} />
+          <CrossDocumentChecks checks={claim.cross_document_checks} compact />
           {(claim.flags || []).length > 0 && <div className="claim-flags">{claim.flags!.map((flag) => <span key={flag}>{flag.replace(/_/g, ' ')}</span>)}</div>}
         </article>
       ))}
@@ -470,6 +544,7 @@ export function AuditorView({ phase2, backendOnline }: { phase2: ReturnType<type
           <ClaimStatusPill status={claim.status} />
         </div>
         <AiSignals claim={claim} />
+        <CrossDocumentChecks checks={claim.cross_document_checks} compact />
         <div className="review-actions">
           <button className="primary-button" disabled={phase2.busy} onClick={() => phase2.review(claim, 'approve')}><Check size={15} /> Approve</button>
           <button className="secondary-button" disabled={phase2.busy} onClick={() => phase2.review(claim, 'downgrade')}>Downgrade to self-declared</button>
