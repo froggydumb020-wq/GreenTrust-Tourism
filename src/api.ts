@@ -459,33 +459,98 @@ export const CLAIM_STATUS_LABELS: Record<ClaimStatus, string> = {
   NOT_ENOUGH_EVIDENCE: 'Not enough evidence',
 };
 
-const mockClaims: Claim[] = [
-  { claim_id: 'claim-demo-1', claim_key: 'renewable_energy', indicator_id: 'renewable_energy', category: 'energy', category_label: 'Energy & emissions', label: 'Renewable energy use', status: 'VERIFIED', evidence_file_name: 'Electricity and Solar Invoice.pdf', evidence_snippet: 'Solar renewable energy supplied 62% of power.', source_type: 'third_party', evidence_multiplier: 0.9, max_points: 8, verified_points: 6.05, achievement: 0.84, flags: [], ai_confidence: 0.88, ai_routing: 'auto_accept_candidate', evidence_reference: 'page 1, line 4', measurable_value: 62, measurable_unit: 'percent', ai_signals: { semantic_similarity: 0.46, classifier_probability: 0.94, entailment: { label: 'entailment', scores: { entailment: 0.91, neutral: 0.06, contradiction: 0.03 }, backend: 'semantic-negation-fallback' }, embedding_backend: 'tfidf', classifier_version: 'claim-logreg-seed-v1', entailment_backend: 'semantic-negation-fallback', llm_provider: 'off', llm_status: 'off' } },
-  { claim_id: 'claim-demo-2', claim_key: 'water_recycling', indicator_id: 'water_recycling', category: 'water', category_label: 'Water', label: 'Water recycling / reuse', status: 'VERIFIED', evidence_file_name: 'Water Utility Statement.pdf', evidence_snippet: 'Wastewater treatment and water reuse recycle 48%.', source_type: 'third_party', evidence_multiplier: 0.9, max_points: 5, verified_points: 3.87, achievement: 0.86, flags: [], ai_confidence: 0.86, ai_routing: 'auto_accept_candidate', evidence_reference: 'page 2, line 9', measurable_value: 48, measurable_unit: 'percent', ai_signals: { semantic_similarity: 0.51, classifier_probability: 0.96, entailment: { label: 'entailment', scores: { entailment: 0.9, neutral: 0.07, contradiction: 0.03 }, backend: 'semantic-negation-fallback' }, embedding_backend: 'tfidf', classifier_version: 'claim-logreg-seed-v1', entailment_backend: 'semantic-negation-fallback', llm_provider: 'off', llm_status: 'off' } },
-  { claim_id: 'claim-demo-3', claim_key: 'plastic_reduction', indicator_id: 'plastic_reduction', category: 'waste', category_label: 'Waste & plastic', label: 'Single-use plastic reduction', status: 'SELF_DECLARED', evidence_file_name: 'Environmental Policy.docx', evidence_snippet: 'Plastic-free rooms stated in policy.', source_type: 'self_declared', evidence_multiplier: 0.4, max_points: 5, verified_points: 1.4, achievement: 0.7, flags: ['VAGUE_CLAIM', 'AUDITOR_REVIEW'], ai_confidence: 0.58, ai_routing: 'auditor_review', evidence_reference: 'page 3, line 12', ai_signals: { semantic_similarity: 0.24, classifier_probability: 0.71, entailment: { label: 'neutral', scores: { entailment: 0.42, neutral: 0.53, contradiction: 0.05 }, backend: 'semantic-negation-fallback' }, embedding_backend: 'tfidf', classifier_version: 'claim-logreg-seed-v1', entailment_backend: 'semantic-negation-fallback', llm_provider: 'off', llm_status: 'off' } },
-  { claim_id: 'claim-demo-4', claim_key: 'local_sourcing', indicator_id: 'local_sourcing', category: 'sourcing', category_label: 'Food & local sourcing', label: 'Local sourcing', status: 'VERIFIED', evidence_file_name: 'Local Supplier Invoice.pdf', evidence_snippet: 'Local sourcing from local suppliers is 68%.', source_type: 'third_party', evidence_multiplier: 0.9, max_points: 6, verified_points: 5.02, achievement: 0.93, flags: [], ai_confidence: 0.84, ai_routing: 'auto_accept_candidate', evidence_reference: 'page 1, line 7', measurable_value: 68, measurable_unit: 'percent', ai_signals: { semantic_similarity: 0.44, classifier_probability: 0.92, entailment: { label: 'entailment', scores: { entailment: 0.89, neutral: 0.08, contradiction: 0.03 }, backend: 'semantic-negation-fallback' }, embedding_backend: 'tfidf', classifier_version: 'claim-logreg-seed-v1', entailment_backend: 'semantic-negation-fallback', llm_provider: 'off', llm_status: 'off' } },
-  { claim_id: 'claim-demo-5', claim_key: 'legal_compliance', indicator_id: 'legal_compliance', category: 'management', category_label: 'Sustainability management', label: 'Legal compliance / licence', status: 'EXPIRED', evidence_file_name: 'Operating License 2024.pdf', evidence_snippet: 'Licence valid until 2024-12-31.', source_type: 'independent', evidence_multiplier: 0.2, max_points: 2, verified_points: 0.4, flags: ['EXPIRED_EVIDENCE', 'AUDITOR_REVIEW'], ai_confidence: 0.81, ai_routing: 'auditor_review', evidence_reference: 'page 1, line 3', ai_signals: { semantic_similarity: 0.39, classifier_probability: 0.9, entailment: { label: 'entailment', scores: { entailment: 0.84, neutral: 0.11, contradiction: 0.05 }, backend: 'semantic-negation-fallback' }, embedding_backend: 'tfidf', classifier_version: 'claim-logreg-seed-v1', entailment_backend: 'semantic-negation-fallback', llm_provider: 'off', llm_status: 'off' } },
+type MockClaimSeed = {
+  id: string; category: string; categoryLabel: string; label: string;
+  status: ClaimStatus; file: string; snippet: string; source: string;
+  multiplier: number; max: number; achievement: number;
+  value?: number; unit?: string; flags?: string[];
+};
+
+const mockClaimSeeds: MockClaimSeed[] = [
+  { id: 'renewable_energy', category: 'energy', categoryLabel: 'Energy & emissions', label: 'Renewable energy use', status: 'VERIFIED', file: '01-Solar-Electricity-Invoice.pdf', snippet: 'Rooftop panels generate 62% of the electricity used by the hotel.', source: 'third_party', multiplier: 0.9, max: 8, achievement: 0.84, value: 62, unit: 'percent' },
+  { id: 'energy_consumption', category: 'energy', categoryLabel: 'Energy & emissions', label: 'Energy consumption measured', status: 'VERIFIED', file: '01-Solar-Electricity-Invoice.pdf', snippet: 'Energy consumed 4200 kWh. Electricity consumption measured by meter.', source: 'third_party', multiplier: 0.9, max: 7, achievement: 1, value: 4200, unit: 'kWh' },
+  { id: 'energy_efficiency', category: 'energy', categoryLabel: 'Energy & emissions', label: 'Energy efficiency measures', status: 'SELF_DECLARED', file: '01-Solar-Electricity-Invoice.pdf', snippet: 'LED lighting energy efficiency reduced demand by 32%.', source: 'third_party', multiplier: 0.7, max: 4, achievement: 1, value: 32, unit: 'percent', flags: ['AUDITOR_REVIEW'] },
+  { id: 'energy_monitoring', category: 'energy', categoryLabel: 'Energy & emissions', label: 'Energy monitoring / policy', status: 'SELF_DECLARED', file: '01-Solar-Electricity-Invoice.pdf', snippet: 'Energy monitoring meter reading recorded monthly.', source: 'third_party', multiplier: 0.7, max: 3, achievement: 0.7, flags: ['AUDITOR_REVIEW'] },
+  { id: 'low_carbon_transport', category: 'energy', categoryLabel: 'Energy & emissions', label: 'Low-carbon transport', status: 'VERIFIED', file: '01-Solar-Electricity-Invoice.pdf', snippet: 'EV charging for electric vehicle guests is available.', source: 'third_party', multiplier: 0.9, max: 3, achievement: 0.7 },
+
+  { id: 'water_consumption', category: 'water', categoryLabel: 'Water', label: 'Water consumption measured', status: 'VERIFIED', file: '02-Water-Utility-Statement.pdf', snippet: 'Water consumption was 310 kilolitres this month.', source: 'third_party', multiplier: 0.9, max: 6, achievement: 1, value: 310000, unit: 'litres' },
+  { id: 'water_recycling', category: 'water', categoryLabel: 'Water', label: 'Water recycling / reuse', status: 'VERIFIED', file: '02-Water-Utility-Statement.pdf', snippet: 'Greywater is treated and reused for gardens, saving 48% of fresh water.', source: 'third_party', multiplier: 0.9, max: 5, achievement: 0.86, value: 48, unit: 'percent' },
+  { id: 'rainwater_harvesting', category: 'water', categoryLabel: 'Water', label: 'Rainwater harvesting', status: 'VERIFIED', file: '02-Water-Utility-Statement.pdf', snippet: 'Rainwater harvesting captures 46% of roof runoff.', source: 'third_party', multiplier: 0.9, max: 4, achievement: 0.94, value: 46, unit: 'percent' },
+  { id: 'water_efficiency', category: 'water', categoryLabel: 'Water', label: 'Water-saving fixtures / linen reuse', status: 'VERIFIED', file: '02-Water-Utility-Statement.pdf', snippet: 'Low-flow water saving fixtures and towel reuse cut use by 45%.', source: 'third_party', multiplier: 0.9, max: 3, achievement: 1, value: 45, unit: 'percent' },
+  { id: 'water_monitoring', category: 'water', categoryLabel: 'Water', label: 'Water monitoring', status: 'VERIFIED', file: '02-Water-Utility-Statement.pdf', snippet: 'Water meter monitoring and leak detection are in place.', source: 'third_party', multiplier: 0.9, max: 2, achievement: 0.7 },
+
+  { id: 'waste_segregation', category: 'waste', categoryLabel: 'Waste & plastic', label: 'Waste segregation', status: 'VERIFIED', file: '03-Waste-Collection-Receipt.pdf', snippet: 'Waste segregation in separate bins reached 90%.', source: 'third_party', multiplier: 0.9, max: 5, achievement: 1, value: 90, unit: 'percent' },
+  { id: 'recycling_composting', category: 'waste', categoryLabel: 'Waste & plastic', label: 'Recycling / composting', status: 'SELF_DECLARED', file: '03-Waste-Collection-Receipt.pdf', snippet: 'Recycling and composting divert 82% of waste from landfill.', source: 'third_party', multiplier: 0.7, max: 5, achievement: 1, value: 82, unit: 'percent', flags: ['AUDITOR_REVIEW'] },
+  { id: 'plastic_reduction', category: 'waste', categoryLabel: 'Waste & plastic', label: 'Single-use plastic reduction', status: 'VERIFIED', file: '03-Waste-Collection-Receipt.pdf', snippet: 'Guests receive refillable glass bottles instead of disposable plastic bottles.', source: 'third_party', multiplier: 0.9, max: 5, achievement: 0.7 },
+  { id: 'food_waste', category: 'waste', categoryLabel: 'Waste & plastic', label: 'Food-waste reduction', status: 'SELF_DECLARED', file: '03-Waste-Collection-Receipt.pdf', snippet: 'Food waste donation programme cut food waste by 72%.', source: 'third_party', multiplier: 0.7, max: 3, achievement: 1, value: 72, unit: 'percent', flags: ['AUDITOR_REVIEW'] },
+  { id: 'safe_waste_disposal', category: 'waste', categoryLabel: 'Waste & plastic', label: 'Safe / authorised waste disposal', status: 'VERIFIED', file: '03-Waste-Collection-Receipt.pdf', snippet: 'Authorised waste disposal vendor collects hazardous waste safely.', source: 'third_party', multiplier: 0.9, max: 2, achievement: 0.7 },
+
+  { id: 'local_sourcing', category: 'sourcing', categoryLabel: 'Food & local sourcing', label: 'Local sourcing', status: 'VERIFIED', file: '04-Local-Supplier-Invoice.pdf', snippet: 'Local sourcing from local suppliers is 82% of food purchases.', source: 'third_party', multiplier: 0.9, max: 6, achievement: 1, value: 82, unit: 'percent' },
+  { id: 'certified_products', category: 'sourcing', categoryLabel: 'Food & local sourcing', label: 'Certified / responsible products', status: 'VERIFIED', file: '04-Local-Supplier-Invoice.pdf', snippet: 'Fair trade certified products are 80% with responsible sourcing.', source: 'third_party', multiplier: 0.9, max: 4, achievement: 1, value: 80, unit: 'percent' },
+  { id: 'seasonal_menu', category: 'sourcing', categoryLabel: 'Food & local sourcing', label: 'Seasonal menu', status: 'VERIFIED', file: '04-Local-Supplier-Invoice.pdf', snippet: 'Seasonal menu uses seasonal produce from nearby farms.', source: 'third_party', multiplier: 0.9, max: 2, achievement: 0.7 },
+  { id: 'supplier_policy', category: 'sourcing', categoryLabel: 'Food & local sourcing', label: 'Supplier policy', status: 'VERIFIED', file: '04-Local-Supplier-Invoice.pdf', snippet: 'Supplier policy and ethical sourcing code are signed.', source: 'third_party', multiplier: 0.9, max: 3, achievement: 0.7 },
+
+  { id: 'local_employment', category: 'community', categoryLabel: 'Community & staff welfare', label: 'Local employment', status: 'VERIFIED', file: '05-Community-and-Staff-Audit-Report.pdf', snippet: 'Local employment is 85% of hotel staff.', source: 'independent', multiplier: 1, max: 4, achievement: 1, value: 85, unit: 'percent' },
+  { id: 'staff_welfare', category: 'community', categoryLabel: 'Community & staff welfare', label: 'Fair wages / staff training', status: 'VERIFIED', file: '05-Community-and-Staff-Audit-Report.pdf', snippet: 'Fair wages and staff training cover 42 employees.', source: 'independent', multiplier: 1, max: 3, achievement: 0.9, value: 42, unit: 'employees' },
+  { id: 'community_culture', category: 'community', categoryLabel: 'Community & staff welfare', label: 'Community & cultural support', status: 'VERIFIED', file: '05-Community-and-Staff-Audit-Report.pdf', snippet: 'Cultural heritage tours support local artisans and performers.', source: 'independent', multiplier: 1, max: 3, achievement: 0.7 },
+
+  { id: 'sustainability_policy', category: 'management', categoryLabel: 'Sustainability management', label: 'Sustainability / environmental policy', status: 'VERIFIED', file: '06-Sustainability-Certificate-and-Policy.pdf', snippet: 'Sustainability policy and environmental policy are approved.', source: 'independent', multiplier: 1, max: 2, achievement: 0.7 },
+  { id: 'legal_compliance', category: 'management', categoryLabel: 'Sustainability management', label: 'Legal compliance / licence', status: 'VERIFIED', file: '06-Sustainability-Certificate-and-Policy.pdf', snippet: 'Operating licence GT-2026-01 confirms legal compliance.', source: 'independent', multiplier: 1, max: 2, achievement: 0.7 },
+  { id: 'management_training', category: 'management', categoryLabel: 'Sustainability management', label: 'Staff sustainability training', status: 'VERIFIED', file: '06-Sustainability-Certificate-and-Policy.pdf', snippet: 'Sustainability training completion is 96%.', source: 'independent', multiplier: 1, max: 2, achievement: 1, value: 96, unit: 'percent' },
+  { id: 'guest_engagement', category: 'management', categoryLabel: 'Sustainability management', label: 'Guest engagement', status: 'VERIFIED', file: '06-Sustainability-Certificate-and-Policy.pdf', snippet: 'Guest engagement participation is 62%.', source: 'independent', multiplier: 1, max: 2, achievement: 0.7, value: 62, unit: 'percent' },
+  { id: 'reporting_improvement', category: 'management', categoryLabel: 'Sustainability management', label: 'Reporting & improvement plan', status: 'VERIFIED', file: '06-Sustainability-Certificate-and-Policy.pdf', snippet: 'Sustainability report includes improvement plan and targets.', source: 'independent', multiplier: 1, max: 2, achievement: 0.7 },
 ];
 
+const mockClaims: Claim[] = mockClaimSeeds.map((seed, index) => ({
+  claim_id: `claim-demo-${index + 1}`,
+  claim_key: seed.id,
+  indicator_id: seed.id,
+  category: seed.category,
+  category_label: seed.categoryLabel,
+  label: seed.label,
+  status: seed.status,
+  status_label: CLAIM_STATUS_LABELS[seed.status],
+  evidence_file_name: seed.file,
+  evidence_snippet: seed.snippet,
+  source_type: seed.source,
+  evidence_multiplier: seed.multiplier,
+  max_points: seed.max,
+  achievement: seed.achievement,
+  verified_points: Math.round(seed.max * seed.achievement * seed.multiplier * 100) / 100,
+  measurable_value: seed.value ?? null,
+  measurable_unit: seed.unit ?? null,
+  flags: seed.flags || [],
+  ai_confidence: seed.status === 'VERIFIED' ? 0.9 : 0.72,
+  ai_routing: seed.status === 'VERIFIED' ? 'auto_accept_candidate' : 'auditor_review',
+  evidence_reference: 'page 1',
+  ai_signals: {
+    semantic_similarity: 0.48,
+    classifier_probability: 0.95,
+    entailment: { label: 'entailment', scores: { entailment: 0.94, neutral: 0.04, contradiction: 0.02 }, backend: 'semantic-negation-fallback' },
+    embedding_backend: 'tfidf',
+    classifier_version: 'claim-logreg-seed-v1',
+    entailment_backend: 'semantic-negation-fallback',
+    llm_provider: 'off',
+    llm_status: 'off',
+  },
+}));
+
 const mockScore: Score = {
-  performance_score: 72,
-  trust_score: 80,
-  coverage_percent: 88,
-  green_trust_index: 74.4,
+  performance_score: 78.18,
+  trust_score: 87.5,
+  coverage_percent: 100,
+  green_trust_index: 80.98,
   credential_level: 'Silver',
   category_breakdown: [
-    { category: 'energy', label: 'Energy & emissions', weight: 25, assessed_weight: 25, verified_points: 18, claims_found: 5, indicators_total: 5 },
-    { category: 'water', label: 'Water', weight: 20, assessed_weight: 20, verified_points: 14, claims_found: 5, indicators_total: 5 },
-    { category: 'waste', label: 'Waste & plastic', weight: 20, assessed_weight: 15, verified_points: 16, claims_found: 4, indicators_total: 5 },
-    { category: 'sourcing', label: 'Food & local sourcing', weight: 15, assessed_weight: 13, verified_points: 9, claims_found: 3, indicators_total: 4 },
-    { category: 'community', label: 'Community & staff welfare', weight: 10, assessed_weight: 7, verified_points: 7, claims_found: 2, indicators_total: 3 },
-    { category: 'management', label: 'Sustainability management', weight: 10, assessed_weight: 8, verified_points: 8, claims_found: 4, indicators_total: 5 },
+    { category: 'energy', label: 'Energy & emissions', weight: 25, assessed_weight: 25, verified_points: 18.51, claims_found: 5, indicators_total: 5 },
+    { category: 'water', label: 'Water', weight: 20, assessed_weight: 20, verified_points: 16.61, claims_found: 5, indicators_total: 5 },
+    { category: 'waste', label: 'Waste & plastic', weight: 20, assessed_weight: 20, verified_points: 14.51, claims_found: 5, indicators_total: 5 },
+    { category: 'sourcing', label: 'Food & local sourcing', weight: 15, assessed_weight: 15, verified_points: 12.15, claims_found: 4, indicators_total: 4 },
+    { category: 'community', label: 'Community & staff welfare', weight: 10, assessed_weight: 10, verified_points: 8.8, claims_found: 3, indicators_total: 3 },
+    { category: 'management', label: 'Sustainability management', weight: 10, assessed_weight: 10, verified_points: 7.6, claims_found: 5, indicators_total: 5 },
   ],
-  trust_breakdown: { completeness: 22, source_independence: 20, recency: 16, consistency: 14, auditor_verification: 8 },
-  flags: [
-    { code: 'EXPIRED_EVIDENCE', severity: 'major', message: 'Operating licence evidence is expired and needs renewal.' },
-    { code: 'VAGUE_CLAIM', severity: 'minor', message: 'Plastic-free claim has no measurable value yet.' },
-  ],
+  trust_breakdown: { completeness: 25, source_independence: 22.5, recency: 20, consistency: 20, auditor_verification: 0 },
+  flags: [],
   scoring_version: 'greentrust-scoring-v2',
 };
 
@@ -500,10 +565,10 @@ export function getMockPhase2(): { claims: Claim[]; score: Score; credential: Cr
       public_slug: 'azure-mornings-demo',
       level: 'Silver',
       status: 'active',
-      performance_score: 72,
-      trust_score: 80,
-      coverage_percent: 88,
-      green_trust_index: 74.4,
+      performance_score: 78.18,
+      trust_score: 87.5,
+      coverage_percent: 100,
+      green_trust_index: 80.98,
       credential_hash: '9f2c1a4b6d8e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b',
       scoring_version: 'greentrust-scoring-v2',
       verifier: 'demo-auditor@greentrust.local',
