@@ -365,6 +365,7 @@ export type Claim = {
   claim_id: string;
   ai_confidence?: number | null;
   ai_routing?: 'auto_accept_candidate' | 'auditor_review' | 'insufficient_evidence' | 'legacy_keyword_fallback' | string;
+  ai_routing_reason?: string | null;
   ai_signals?: {
     semantic_similarity?: number | null;
     semantic_calibrated?: number | null;
@@ -375,6 +376,10 @@ export type Claim = {
     entailment_backend?: string | null;
     llm_provider?: string;
     llm_status?: string;
+    source_quality?: number | null;
+    routing_reason?: string | null;
+    safety_gates?: { version?: string; passed?: boolean; failures?: string[]; adverse_cues?: string[] } | null;
+    backend_safety_check?: { passed?: boolean; failures?: string[] } | null;
   } | null;
   evidence_reference?: string | null;
   measurable_value?: number | null;
@@ -522,6 +527,7 @@ const mockClaims: Claim[] = mockClaimSeeds.map((seed, index) => ({
   flags: seed.flags || [],
   ai_confidence: seed.status === 'VERIFIED' ? 0.9 : 0.72,
   ai_routing: seed.status === 'VERIFIED' ? 'auto_accept_candidate' : 'auditor_review',
+  ai_routing_reason: seed.status === 'VERIFIED' ? 'Auto-accept safety gates passed in demo data.' : 'Routed to auditor in demo data.',
   evidence_reference: 'page 1',
   ai_signals: {
     semantic_similarity: 0.48,

@@ -35,6 +35,7 @@ from sklearn.preprocessing import MultiLabelBinarizer
 
 AI_ENGINE_VERSION = "greentrust-hybrid-ai-v2"
 CALIBRATION_VERSION = "confidence-calibration-v2"
+AUTO_ACCEPT_SAFETY_VERSION = "auto-accept-safety-v1"
 CLASSIFIER_VERSION = "claim-logreg-seed-v1"
 DATA_PATH = Path(__file__).resolve().parent / "data" / "claim_training_data.json"
 
@@ -171,11 +172,70 @@ CONFIDENCE_WEIGHTS = {
 }
 AUTO_ACCEPT_MIN_CONFIDENCE = 0.80
 AUTO_ACCEPT_MIN_CLASSIFIER = 0.75
+AUTO_ACCEPT_MIN_ENTAILMENT = 0.80
+AUTO_ACCEPT_MAX_NEUTRAL = 0.20
+AUTO_ACCEPT_MAX_CONTRADICTION = 0.10
+AUTO_ACCEPT_MIN_SEMANTIC_CALIBRATED = 0.50
+AUTO_ACCEPT_MIN_SOURCE_QUALITY = 0.90
+AUTO_ACCEPT_MIN_EXTRACTION_CONFIDENCE = 0.75
+# Presence-only evidence may auto-accept only with materially stronger
+# signals: independent evidence at the thresholds below, or third-party
+# evidence at still higher thresholds.  Other presence-only claims need a
+# measurable value or an auditor.
+AUTO_ACCEPT_PRESENCE_MIN_CONFIDENCE = 0.88
+AUTO_ACCEPT_PRESENCE_MIN_CLASSIFIER = 0.85
+AUTO_ACCEPT_PRESENCE_MIN_ENTAILMENT = 0.85
+AUTO_ACCEPT_PRESENCE_MIN_SEMANTIC_CALIBRATED = 0.70
+AUTO_ACCEPT_THIRD_PARTY_PRESENCE_MIN_CONFIDENCE = 0.93
+AUTO_ACCEPT_THIRD_PARTY_PRESENCE_MIN_CLASSIFIER = 0.93
+AUTO_ACCEPT_THIRD_PARTY_PRESENCE_MIN_ENTAILMENT = 0.90
+AUTO_ACCEPT_THIRD_PARTY_PRESENCE_MIN_SEMANTIC_CALIBRATED = 0.85
 AUDITOR_REVIEW_MIN_CONFIDENCE = 0.50
 # Only independent / third-party evidence may auto-accept.  Self-declared
 # policy text and hotel records always need a human auditor, however
 # confident the claim detection is.
 AUTO_ACCEPT_SOURCE_TYPES = {"independent", "third_party"}
+
+CONTRASTIVE_RE = re.compile(r"\b(but|however|yet|although|despite|whereas)\b", re.I)
+OCR_NOISE_RE = re.compile(r"\b[a-z]+[0-9][a-z]+\b|\b[a-z]+[0-9]{2,}[a-z]+\b", re.I)
+# Adverse-practice cues are deliberately semantic categories, not exact
+# evaluation sentences: fossil transport, invalid/uncertified status,
+# import dependence, disposable items actually provided, and untreated or
+# mixed waste/sewage.  Mixed/contrastive evidence always needs a human.
+ADVERSE_EVIDENCE_PATTERNS = (
+    ("fossil-fuel transport", re.compile(r"\b(diesel|petrol|gasoline|fossil[- ]fuel)\b", re.I)),
+    ("uncertified or unlicensed status", re.compile(r"\b(uncertified|unlicensed|unlicenced|invalid (licence|license|permit|certificate|consent))\b", re.I)),
+    ("expired licence/certificate/consent", re.compile(
+        r"\b(expired|expiry|lapsed)\b[^.]{0,50}\b(licence|license|permit|certificate|consent|compliance)\b|"
+        r"\b(licence|license|permit|certificate|consent)\b[^.]{0,50}\b(expired|lapsed)\b", re.I)),
+    ("import dependence", re.compile(
+        r"\b(almost all|most|majority|all|mainly|primarily)\b[^.]{0,60}\b(imported|imports|distant suppliers?)\b|"
+        r"\b(imported|imports)\b[^.]{0,40}\b(distant|foreign|overseas)\b|"
+        r"\bdistant suppliers?\b|\bfrozen imported\b", re.I)),
+    ("disposable/single-use items provided", re.compile(
+        r"\b(disposable|single[- ]use|plastic)\b[^.]{0,60}\b(provided|placed|supplied|used|throughout|every room|all rooms)\b|"
+        r"\b(provided|placed|supplied)\b[^.]{0,60}\b(disposable|single[- ]use|plastic)\b", re.I)),
+    ("untreated/mixed/dumped waste or sewage", re.compile(
+        r"\b(untreated|mixed|mixes|dumped|discharged|landfilled|burned|burnt)\b[^.]{0,50}\b(waste|sewage|effluent|wastewater|rubbish|garbage)\b|"
+        r"\b(waste|sewage|effluent|wastewater)\b[^.]{0,50}\b(untreated|mixed|dumped|discharged|landfilled|burned|burnt)\b", re.I)),
+)
+POSITIVE_NEGATION_RE = re.compile(
+    r"\b(no|not|never|without)\b[^.]{0,45}\b(provide|provides|provided|use|uses|used|discharge|discharged|dump|dumped|mix|mixed|landfill|single[- ]use|disposable|plastic|untreated)\b",
+    re.I,
+)
+
+
+def adverse_evidence_cues(evidence: str) -> List[str]:
+    """Return human-readable adverse/mixed-evidence cues in a chunk."""
+    text = evidence or ""
+    cues = [label for label, pattern in ADVERSE_EVIDENCE_PATTERNS if pattern.search(text)]
+    if CONTRASTIVE_RE.search(text):
+        cues.append("contrastive/mixed evidence")
+    return cues
+
+
+def has_ocr_noise(evidence: str) -> bool:
+    return bool(OCR_NOISE_RE.search(evidence or ""))
 
 
 def calibrate_semantic_similarity(similarity: float, backend: str) -> float:
@@ -199,7 +259,7 @@ def fuse_confidence(
     )
 
 
-def route_claim(
+def route_claim_decision(
     confidence: float,
     classifier_probability: float,
     entailment_label: str,
@@ -207,21 +267,109 @@ def route_claim(
     source_type: str,
     vague: bool,
     has_anomaly: bool,
-) -> str:
-    """Principled routing: detection confidence alone never auto-verifies."""
+    *,
+    entailment_score: Optional[float] = None,
+    neutral_score: Optional[float] = None,
+    semantic_calibrated: Optional[float] = None,
+    source_quality: Optional[float] = None,
+    extraction_confidence: Optional[float] = None,
+    measurable: bool = False,
+    evidence_text: str = "",
+    competing_margin: Optional[float] = None,
+    ocr_noise: Optional[bool] = None,
+) -> Dict[str, Any]:
+    """Principled routing with explicit auto-accept safety gates.
+
+    Detection confidence alone never auto-verifies.  Auto-accept requires
+    strong independent/third-party evidence, entailment support with low
+    neutral/contradiction mass, no vague/anomaly/adverse/contrastive cues,
+    adequate extraction quality, and either a measurable value or very
+    strong independent/third-party presence-only evidence.
+    """
+    adverse_cues = adverse_evidence_cues(evidence_text)
+    ocr = has_ocr_noise(evidence_text) if ocr_noise is None else bool(ocr_noise)
+    failures: List[str] = []
+
     if contradiction >= 0.55 or entailment_label == "contradiction":
-        return "auditor_review"
-    if vague or confidence < AUDITOR_REVIEW_MIN_CONFIDENCE:
-        return "insufficient_evidence"
-    if (
-        confidence >= AUTO_ACCEPT_MIN_CONFIDENCE
-        and classifier_probability >= AUTO_ACCEPT_MIN_CLASSIFIER
-        and entailment_label == "entailment"
-        and source_type in AUTO_ACCEPT_SOURCE_TYPES
-        and not has_anomaly
-    ):
-        return "auto_accept_candidate"
-    return "auditor_review"
+        failures.append("entailment contradiction")
+    if adverse_cues:
+        failures.append("adverse/mixed evidence: " + ", ".join(adverse_cues))
+    if vague:
+        failures.append("vague claim language")
+    if has_anomaly:
+        failures.append("anomalous measurement")
+    if source_type not in AUTO_ACCEPT_SOURCE_TYPES:
+        failures.append("source is not independent/third-party")
+    if confidence < AUTO_ACCEPT_MIN_CONFIDENCE:
+        failures.append("confidence below auto-accept threshold")
+    if classifier_probability < AUTO_ACCEPT_MIN_CLASSIFIER:
+        failures.append("classifier probability below auto-accept threshold")
+    if entailment_label != "entailment":
+        failures.append("entailment label is not entailment")
+    if entailment_score is not None and entailment_score < AUTO_ACCEPT_MIN_ENTAILMENT:
+        failures.append("entailment score below auto-accept threshold")
+    if neutral_score is not None and neutral_score > AUTO_ACCEPT_MAX_NEUTRAL:
+        failures.append("neutral entailment mass too high")
+    if contradiction > AUTO_ACCEPT_MAX_CONTRADICTION:
+        failures.append("contradiction score above auto-accept ceiling")
+    if semantic_calibrated is not None and semantic_calibrated < AUTO_ACCEPT_MIN_SEMANTIC_CALIBRATED:
+        failures.append("semantic match below auto-accept threshold")
+    if source_quality is not None and source_quality < AUTO_ACCEPT_MIN_SOURCE_QUALITY:
+        failures.append("source quality below auto-accept threshold")
+    if extraction_confidence is not None and extraction_confidence < AUTO_ACCEPT_MIN_EXTRACTION_CONFIDENCE:
+        failures.append("extraction confidence below auto-accept threshold")
+    if competing_margin is not None and competing_margin < 0.02 and classifier_probability < 0.90:
+        failures.append("competing indicator is too close")
+    if ocr and (not measurable or confidence < 0.88 or (extraction_confidence is not None and extraction_confidence < 0.90)):
+        failures.append("OCR-like noise needs human check")
+    if not measurable:
+        strong_presence = (
+            source_type == "independent"
+            and confidence >= AUTO_ACCEPT_PRESENCE_MIN_CONFIDENCE
+            and classifier_probability >= AUTO_ACCEPT_PRESENCE_MIN_CLASSIFIER
+            and (entailment_score is None or entailment_score >= AUTO_ACCEPT_PRESENCE_MIN_ENTAILMENT)
+            and (semantic_calibrated is None or semantic_calibrated >= AUTO_ACCEPT_PRESENCE_MIN_SEMANTIC_CALIBRATED)
+        ) or (
+            source_type == "third_party"
+            and confidence >= AUTO_ACCEPT_THIRD_PARTY_PRESENCE_MIN_CONFIDENCE
+            and classifier_probability >= AUTO_ACCEPT_THIRD_PARTY_PRESENCE_MIN_CLASSIFIER
+            and (entailment_score is None or entailment_score >= AUTO_ACCEPT_THIRD_PARTY_PRESENCE_MIN_ENTAILMENT)
+            and (semantic_calibrated is None or semantic_calibrated >= AUTO_ACCEPT_THIRD_PARTY_PRESENCE_MIN_SEMANTIC_CALIBRATED)
+        )
+        if not strong_presence:
+            failures.append("presence-only evidence is not strong independent/third-party evidence")
+
+    gates = {
+        "version": AUTO_ACCEPT_SAFETY_VERSION,
+        "passed": not failures,
+        "failures": failures,
+        "measurable": bool(measurable),
+        "adverse_cues": adverse_cues,
+        "ocr_noise": ocr,
+        "competing_margin": _round(competing_margin) if competing_margin is not None else None,
+    }
+    if vague and not measurable:
+        return {"routing": "insufficient_evidence",
+                "routing_reason": "Vague claim without a measurable value; insufficient evidence.",
+                "safety_gates": gates}
+    if confidence < AUDITOR_REVIEW_MIN_CONFIDENCE and not adverse_cues:
+        return {"routing": "insufficient_evidence",
+                "routing_reason": "AI confidence is below the auditor-review minimum; insufficient evidence.",
+                "safety_gates": gates}
+    if not failures:
+        reason = (
+            "Auto-accept safety gates passed: strong independent/third-party "
+            + ("measurable evidence." if measurable else "presence-only evidence.")
+        )
+        return {"routing": "auto_accept_candidate", "routing_reason": reason,
+                "safety_gates": gates}
+    return {"routing": "auditor_review",
+            "routing_reason": "Routed to auditor: " + "; ".join(failures) + ".",
+            "safety_gates": gates}
+
+
+def route_claim(*args: Any, **kwargs: Any) -> str:
+    return route_claim_decision(*args, **kwargs)["routing"]
 
 
 def normalize_text(value: str) -> str:
@@ -404,19 +552,14 @@ class EntailmentChecker:
 
     def _fallback_scores(self, evidence: str, semantic_similarity: float,
                          classifier_probability: float) -> Dict[str, float]:
-        negation = bool(NEGATION_RE.search(evidence))
-        # Contrastive evidence ("claims X, but <adverse practice>") is a
-        # contradiction cue even without an explicit negation word.
-        contrastive = bool(
-            re.search(r"\b(but|however|yet|although|despite)\b", evidence, re.I)
-            and re.search(
-                r"\b(provided|supplied|still uses?|continues? to|mixed|dumped|"
-                r"discharged|burned|landfilled|untreated|single-use|disposable)\b",
-                evidence, re.I,
-            )
+        # Positive negations ("does not provide single-use plastic") support
+        # the claim; other negations and adverse/mixed practices contradict it.
+        negation = bool(NEGATION_RE.search(evidence)) and not bool(
+            POSITIVE_NEGATION_RE.search(evidence)
         )
+        adverse = bool(adverse_evidence_cues(evidence))
         support = _clip(0.55 * classifier_probability + 0.45 * _clip(semantic_similarity))
-        if (negation or contrastive) and support >= 0.30:
+        if (negation or adverse) and support >= 0.30:
             contradiction = _clip(0.55 + 0.40 * support)
             return {"entailment": max(0.0, 1 - contradiction - 0.08),
                     "neutral": 0.08, "contradiction": contradiction}
@@ -758,6 +901,18 @@ class HybridAIEngine:
             "training_examples": self.classifier.training_examples,
             "training_data": "curated seed/synthetic examples; not real hotel documents",
             "calibration_version": CALIBRATION_VERSION,
+            "auto_accept_safety_version": AUTO_ACCEPT_SAFETY_VERSION,
+            "auto_accept_gates": {
+                "min_confidence": AUTO_ACCEPT_MIN_CONFIDENCE,
+                "min_classifier": AUTO_ACCEPT_MIN_CLASSIFIER,
+                "min_entailment": AUTO_ACCEPT_MIN_ENTAILMENT,
+                "max_neutral": AUTO_ACCEPT_MAX_NEUTRAL,
+                "max_contradiction": AUTO_ACCEPT_MAX_CONTRADICTION,
+                "min_semantic_calibrated": AUTO_ACCEPT_MIN_SEMANTIC_CALIBRATED,
+                "min_source_quality": AUTO_ACCEPT_MIN_SOURCE_QUALITY,
+                "min_extraction_confidence": AUTO_ACCEPT_MIN_EXTRACTION_CONFIDENCE,
+                "presence_only": "independent or very strong third-party source with stronger confidence/classifier/entailment/semantic thresholds",
+            },
             "confidence_weights": CONFIDENCE_WEIGHTS,
             "semantic_calibration": {
                 backend: {"midpoint": midpoint, "scale": scale}
@@ -817,10 +972,12 @@ class HybridAIEngine:
                     source_quality,
                 )
                 flags: List[str] = []
-                if vague and not measurable:
-                    confidence = min(confidence, 0.42)
+                if vague:
                     flags.append("VAGUE_CLAIM")
-                if contradiction >= 0.55:
+                    if not measurable:
+                        confidence = min(confidence, 0.42)
+                adverse_cues = adverse_evidence_cues(chunk["text"])
+                if contradiction >= 0.55 or adverse_cues:
                     flags.append("AI_CONTRADICTION")
                 if anomaly_flags:
                     flags.append("ANOMALY_REVIEW")
@@ -828,20 +985,35 @@ class HybridAIEngine:
                 if llm_claim and normalize_text(llm_claim["evidence_snippet"]) in normalize_text(chunk["text"]):
                     confidence = _clip(confidence + 0.06)
                     flags.append("LLM_CITATION_VALIDATED")
-                routing = route_claim(
+                measurement = select_measurement(indicator_id, chunk_measurements)
+                other_probabilities = [
+                    float(probabilities[chunk_index, other_index])
+                    for other_index in range(len(INDICATOR_IDS))
+                    if other_index != indicator_index
+                ]
+                competing_margin = probability - max(other_probabilities, default=0.0)
+                decision = route_claim_decision(
                     confidence=confidence,
                     classifier_probability=probability,
                     entailment_label=str(entailment.get("label", "neutral")),
                     contradiction=contradiction,
                     source_type=source_type,
-                    vague=vague and not measurable,
+                    vague=vague,
                     has_anomaly=bool(anomaly_flags),
+                    entailment_score=entailment_support,
+                    neutral_score=float(entailment["scores"].get("neutral", 0)),
+                    semantic_calibrated=semantic_calibrated,
+                    source_quality=source_quality,
+                    extraction_confidence=extraction_confidence,
+                    measurable=measurement is not None,
+                    evidence_text=chunk["text"],
+                    competing_margin=competing_margin,
                 )
+                routing = decision["routing"]
                 if routing == "insufficient_evidence":
                     flags.append("LOW_AI_CONFIDENCE")
                 if routing == "auditor_review" and "AUDITOR_REVIEW" not in flags:
                     flags.append("AUDITOR_REVIEW")
-                measurement = select_measurement(indicator_id, chunk_measurements)
                 candidate = {
                     "indicator_id": indicator_id,
                     "category": INDICATORS[indicator_id]["category"],
@@ -858,6 +1030,8 @@ class HybridAIEngine:
                     "measurements": chunk_measurements,
                     "flags": sorted(set(flags)),
                     "routing": routing,
+                    "routing_reason": decision["routing_reason"],
+                    "safety_gates": decision["safety_gates"],
                     "source_type_hint": source_type,
                     "source_quality": source_quality,
                     "_rank": combined + (0.25 if contradiction >= 0.55 else 0),
@@ -889,6 +1063,11 @@ class HybridAIEngine:
                 "measurements": extract_measurements(snippet),
                 "flags": ["LLM_CITATION_VALIDATED", "AUDITOR_REVIEW"],
                 "routing": "auditor_review",
+                "routing_reason": "Routed to auditor: LLM-only claim has no local auto-accept safety signals.",
+                "safety_gates": {"version": AUTO_ACCEPT_SAFETY_VERSION, "passed": False,
+                                 "failures": ["LLM-only claim"], "measurable": measurement is not None,
+                                 "adverse_cues": adverse_evidence_cues(snippet),
+                                 "ocr_noise": has_ocr_noise(snippet), "competing_margin": None},
                 "source_type_hint": source_type,
                 "source_quality": source_quality,
                 "_rank": 0.5,
@@ -922,6 +1101,11 @@ class HybridAIEngine:
                 "measurements": [],
                 "flags": ["VAGUE_CLAIM", "LOW_AI_CONFIDENCE", "AUDITOR_REVIEW"],
                 "routing": "insufficient_evidence",
+                "routing_reason": "Vague claim without a measurable value; insufficient evidence.",
+                "safety_gates": {"version": AUTO_ACCEPT_SAFETY_VERSION, "passed": False,
+                                 "failures": ["vague claim language"], "measurable": False,
+                                 "adverse_cues": adverse_evidence_cues(snippet),
+                                 "ocr_noise": has_ocr_noise(snippet), "competing_margin": None},
                 "source_type_hint": source_type,
                 "source_quality": source_quality,
             })

@@ -11,9 +11,9 @@
 
 | Mode | Claim P | Claim R | Claim F1 | Entailment acc. | Routing acc. | Auto-accept precision | False auto-accept | Measurement value+unit | Brier | ECE | Mean latency |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| tfidf | 0.8270 | 0.7611 | 0.7927 | 0.5796 | 0.6061 | 0.6667 | 0.3333 | 0.7593 | 0.1017 | 0.2631 | 3.78 ms |
+| tfidf | 0.8270 | 0.7611 | 0.7927 | 0.6167 | 0.6431 | 1.0 | 0.0 | 0.7593 | 0.1079 | 0.2746 | 3.97 ms |
 | keyword | 0.8000 | 0.2889 | 0.4245 | 0.3148 | 0.5017 | 1.0 | 0.0 | 0.3704 | 0.0683 | 0.2581 | 0.05 ms |
-| transformer | 0.6424 | 0.8815 | 0.7432 | 0.4315 | 0.6195 | 0.5 | 0.5 | 0.8333 | 0.1215 | 0.2870 | 231.98 ms |
+| transformer | 0.6424 | 0.8815 | 0.7432 | 0.4537 | 0.6296 | 1.0 | 0.0 | 0.8333 | 0.1245 | 0.2923 | 203.16 ms |
 
 ## Document-level results
 
@@ -23,9 +23,9 @@
 - Flag detection: P 0.9358, R 0.9714, F1 0.9533
 - Level-band accuracy: 1.0000
 - coverage: range hit rate 0.9167, midpoint MAE 4.5667 over 60 cases
-- index: range hit rate 1.0000, midpoint MAE 4.6142 over 60 cases
-- performance: range hit rate 1.0000, midpoint MAE 4.7797 over 60 cases
-- trust: range hit rate 1.0000, midpoint MAE 8.3040 over 60 cases
+- index: range hit rate 1.0000, midpoint MAE 4.5832 over 60 cases
+- performance: range hit rate 1.0000, midpoint MAE 4.7482 over 60 cases
+- trust: range hit rate 1.0000, midpoint MAE 7.9488 over 60 cases
 
 ### keyword
 
@@ -33,19 +33,19 @@
 - Flag detection: P 1.0000, R 0.7524, F1 0.8587
 - Level-band accuracy: 0.9167
 - coverage: range hit rate 0.8667, midpoint MAE 9.3667 over 60 cases
-- index: range hit rate 0.9167, midpoint MAE 8.3570 over 60 cases
-- performance: range hit rate 0.9167, midpoint MAE 8.3997 over 60 cases
-- trust: range hit rate 1.0000, midpoint MAE 11.6018 over 60 cases
+- index: range hit rate 0.9167, midpoint MAE 9.8405 over 60 cases
+- performance: range hit rate 0.9167, midpoint MAE 10.2552 over 60 cases
+- trust: range hit rate 1.0000, midpoint MAE 10.3208 over 60 cases
 
 ### transformer
 
 - Document claim detection: P 0.8480, R 0.9611, F1 0.9010
 - Flag detection: P 0.6645, R 0.9619, F1 0.7860
-- Level-band accuracy: 1.0000
+- Level-band accuracy: 0.9167
 - coverage: range hit rate 0.8333, midpoint MAE 5.7667 over 60 cases
-- index: range hit rate 1.0000, midpoint MAE 4.9940 over 60 cases
-- performance: range hit rate 1.0000, midpoint MAE 5.0708 over 60 cases
-- trust: range hit rate 1.0000, midpoint MAE 6.8040 over 60 cases
+- index: range hit rate 0.9167, midpoint MAE 5.2607 over 60 cases
+- performance: range hit rate 0.9167, midpoint MAE 5.3718 over 60 cases
+- trust: range hit rate 1.0000, midpoint MAE 6.9982 over 60 cases
 
 ## Interpretation
 

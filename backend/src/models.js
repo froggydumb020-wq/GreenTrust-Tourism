@@ -100,6 +100,7 @@ const ClaimSchema = new mongoose.Schema({
   // Hybrid AI signals (confidence, semantic/classifier/entailment, backend).
   ai_confidence: { type: Number },
   ai_routing: { type: String, enum: ['auto_accept_candidate', 'auditor_review', 'insufficient_evidence', 'legacy_keyword_fallback'], index: true },
+  ai_routing_reason: { type: String },
   ai_signals: { type: mongoose.Schema.Types.Mixed, default: null },
   flags: [{ type: String }],
   auditor_reviewed: { type: Boolean, default: false },

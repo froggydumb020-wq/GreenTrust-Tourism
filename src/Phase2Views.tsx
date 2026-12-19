@@ -222,6 +222,9 @@ function AiSignals({ claim }: { claim: Claim }) {
       <div><span>ML classifier</span><strong>{percent(signals?.classifier_probability)}</strong></div>
       <div><span>Entailment</span><strong>{entailment ? `${entailment.label} ${percent(entailmentScore)}` : '—'}</strong></div>
       <div><span>Routing</span><strong>{routingLabel(claim)}</strong></div>
+      {(claim.ai_routing_reason || signals?.routing_reason) && (
+        <p>Routing reason: {claim.ai_routing_reason || signals?.routing_reason}</p>
+      )}
       {claim.measurable_value !== null && claim.measurable_value !== undefined && (
         <div><span>Measured value</span><strong>{claim.measurable_value}{claim.measurable_unit === 'percent' ? '%' : ` ${claim.measurable_unit || ''}`}</strong></div>
       )}

@@ -266,9 +266,16 @@ PDF/DOCX/image
        backend-aware semantic calibration (TF-IDF cosine is naturally far
        lower than transformer cosine, so raw cosine is logistic-calibrated
        per backend before fusion) + classifier + entailment + extraction
-       + source quality; auto-accept additionally requires independent or
-       third-party evidence — self-declared policy text always goes to an
-       auditor, however confident claim detection is
+       + source quality; auto-accept safety v1 additionally requires
+       independent/third-party evidence, entailment >= 0.80, neutral <= 0.20,
+       contradiction <= 0.10, calibrated semantic match >= 0.50, source
+       quality >= 0.90, extraction confidence >= 0.75, and no vague,
+       anomaly, adverse-practice or contrastive/mixed-evidence cues.
+       Presence-only claims auto-accept only from independent evidence with
+       stronger signals, or third-party evidence with still stronger signals;
+       other presence-only claims need a measurable value. Self-declared policy/hotel-record evidence always goes to an
+       auditor. The backend re-checks these gates before marking a claim
+       Verified, and legacy keyword fallback can never auto-verify
   → routing: auto_accept_candidate / auditor_review / insufficient_evidence
   → deterministic backend scoring (AI never invents the final score)
 ```
@@ -276,6 +283,7 @@ PDF/DOCX/image
 The processor returns `structured_data.ai_analysis` with claim candidates,
 evidence snippets/references, semantic similarity, classifier probability,
 entailment label/scores, fused confidence, measurable values, flags, routing,
+routing reason and safety-gate details,
 anomaly flags and `model_info`. `model_info` always states which backend
 actually ran. The TF-IDF fallback is **not** presented as a transformer.
 
