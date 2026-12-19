@@ -407,7 +407,7 @@ async function main() {
 
   // --- analyse ---
   const analysis = await http('POST', `${API}/api/hotels/${hotelId}/analyse`, { token: hotelToken, json: {} });
-  assert('analyse documents', analysis.status === 200, `status ${analysis.status}`);
+  assert('analyse documents', analysis.status === 200, `status ${analysis.status}${analysis.status === 200 ? '' : ` ${JSON.stringify(analysis.data)}`}`);
   const claims = analysis.data.claims;
   const score = analysis.data.score;
   const byStatus = {};
@@ -433,13 +433,113 @@ async function main() {
     || claims.find((c) => c.ai_routing === 'auditor_review' || c.status !== 'VERIFIED');
   assert('auditor review target exists', Boolean(reviewTarget),
     reviewTarget && `${reviewTarget.indicator_id} ${reviewTarget.status}`);
+  const workspace = await http('GET', `${API}/api/auditor/claims/${reviewTarget.claim_id}/workspace`, { token: auditorToken });
+  assert('auditor decision workspace loads', workspace.status === 200
+    && workspace.data.checklist?.length === 8
+    && Boolean(workspace.data.decision_previews?.approve),
+  `checklist=${workspace.data.checklist?.length} previews=${Object.keys(workspace.data.decision_previews || {}).join(',')}`);
+  const hotelWorkspace = await http('GET', `${API}/api/auditor/claims/${reviewTarget.claim_id}/workspace`, { token: hotelToken });
+  check('hotel token blocked from auditor workspace', hotelWorkspace.status === 403, `status ${hotelWorkspace.status}`);
+  const checklist = Object.fromEntries(workspace.data.checklist.map((item) => [item.key, true]));
   const review = await http('POST', `${API}/api/claims/${reviewTarget.claim_id}/review`,
-    { token: auditorToken, json: { decision: 'approve', note: 'E2E auditor approval after evidence check.' } });
+    { token: auditorToken, json: { decision: 'approve', reason: 'E2E auditor approval after evidence, source, date, value and consistency check.', checklist } });
   assert('auditor approves claim', review.status === 200,
     `${reviewTarget.indicator_id} -> ${review.data.claim?.status}, trust=${review.data.score?.trust_score}`);
+  check('auditor decision audit trail persisted', Boolean(review.data.review?.reason && review.data.review?.score_after),
+    `review=${review.data.review?.review_id} history=${review.data.history?.length}`);
   const hotelReview = await http('POST', `${API}/api/claims/${reviewTarget.claim_id}/review`,
-    { token: hotelToken, json: { decision: 'approve' } });
+    { token: hotelToken, json: { decision: 'approve', reason: 'Hotel must not approve itself.', checklist } });
   check('hotel token blocked from claim review', hotelReview.status === 403, `status ${hotelReview.status}`);
+
+
+  // --- professional request-more-evidence lifecycle ---
+  const requestTarget = claims.find((c) => c.indicator_id === 'energy_efficiency')
+    || claims.find((c) => c.claim_id !== reviewTarget.claim_id && c.status !== 'VERIFIED');
+  assert('evidence request target exists', Boolean(requestTarget), requestTarget?.indicator_id);
+  const evidenceRequestReview = await http('POST', `${API}/api/claims/${requestTarget.claim_id}/review`, {
+    token: auditorToken,
+    json: {
+      decision: 'request_more_evidence',
+      reason: 'E2E private reason: meter identity and current period need confirmation.',
+      checklist,
+      request_category: 'recent_bill',
+      requested_document: 'Current electricity bill with meter number and LED efficiency savings',
+      hotel_message: 'Upload the current electricity bill showing Azure Mornings, meter number, total kWh and LED efficiency savings.',
+      priority: 'high',
+      deadline_days: 14,
+      credential_hold: true,
+    },
+  });
+  assert('auditor creates structured evidence request', evidenceRequestReview.status === 200
+    && evidenceRequestReview.data.evidence_request?.status === 'open'
+    && evidenceRequestReview.data.evidence_request?.credential_hold === true,
+  JSON.stringify(evidenceRequestReview.data.evidence_request && {
+    status: evidenceRequestReview.data.evidence_request.status,
+    category: evidenceRequestReview.data.evidence_request.category,
+    due_at: evidenceRequestReview.data.evidence_request.due_at,
+  }));
+  const evidenceRequestId = evidenceRequestReview.data.evidence_request.request_id;
+  const blockedIssue = await http('POST', `${API}/api/hotels/${hotelId}/credentials/issue`, { token: auditorToken, json: {} });
+  check('credential issue blocked by evidence hold', blockedIssue.status === 409
+    && blockedIssue.data.credential_hold?.blocking_requests?.length === 1,
+  `status ${blockedIssue.status}`);
+  const hotelInbox = await http('GET', `${API}/api/hotel/evidence-requests`, { token: hotelToken });
+  const inboxRequest = hotelInbox.data.requests?.find((item) => item.request_id === evidenceRequestId);
+  check('hotel evidence inbox shows exact ask without private reason', hotelInbox.status === 200
+    && Boolean(inboxRequest?.requested_document)
+    && !('private_reason' in (inboxRequest || {}))
+    && !JSON.stringify(hotelInbox.data).includes('E2E private reason'),
+  `requests=${hotelInbox.data.requests?.length}`);
+  const timeoutRun = await http('POST', `${API}/api/evidence-requests/run-timeouts`, { token: auditorToken, json: {} });
+  check('evidence timeout/reminder sweep runs', timeoutRun.status === 200 && timeoutRun.data.checked >= 1,
+    JSON.stringify(timeoutRun.data));
+  const linkedForm = new FormData();
+  linkedForm.append('hotel_note', 'Updated current bill attached; meter details are on page 1.');
+  linkedForm.append('file', new Blob([makePdf([
+    `${HOTEL_NAME} electricity invoice from GreenGrid Utilities.`,
+    'Rooftop panels generate 62% of the electricity used by the hotel.',
+    'Solar renewable energy supplied 62% of power this month.',
+    'Energy consumed 4200 kWh. Electricity consumption measured by meter MTR-8891.',
+    'LED lighting energy efficiency reduced demand by 35%.',
+    'Energy monitoring meter reading recorded monthly.',
+    'EV charging for electric vehicle guests is available.',
+    `Invoice date ${isoDaysAgo(2)}.`,
+  ])], { type: 'application/pdf' }), 'Updated Solar Electricity Invoice.pdf');
+  const linkedUpload = await http('POST', `${API}/api/evidence-requests/${evidenceRequestId}/upload`, {
+    token: hotelToken,
+    form: linkedForm,
+  });
+  assert('hotel linked evidence upload re-analyses', linkedUpload.status === 201
+    && linkedUpload.data.request?.status === 'under_review'
+    && linkedUpload.data.document?.evidence_version === 2,
+  `status ${linkedUpload.status} ${JSON.stringify(linkedUpload.data).slice(0, 300)}`);
+  check('linked upload returns old-vs-new comparison', Boolean(linkedUpload.data.comparison)
+    && linkedUpload.data.comparison.document_changed === true,
+  JSON.stringify(linkedUpload.data.comparison));
+  const requestWorkspace = await http('GET', `${API}/api/auditor/claims/${requestTarget.claim_id}/workspace`, { token: auditorToken });
+  const workspaceRequest = requestWorkspace.data.evidence_requests?.find((item) => item.request_id === evidenceRequestId);
+  check('auditor workspace shows submitted request comparison', requestWorkspace.status === 200
+    && workspaceRequest?.status === 'under_review'
+    && workspaceRequest?.submissions?.length === 1
+    && Boolean(workspaceRequest?.latest_comparison),
+  `status=${workspaceRequest?.status} submissions=${workspaceRequest?.submissions?.length}`);
+  const auditorNotifications = await http('GET', `${API}/api/notifications`, { token: auditorToken });
+  const hotelNotifications = await http('GET', `${API}/api/notifications`, { token: hotelToken });
+  check('evidence notifications reach auditor and hotel',
+    auditorNotifications.data.notifications?.some((item) => item.evidence_request_id === evidenceRequestId)
+      && hotelNotifications.data.notifications?.some((item) => item.evidence_request_id === evidenceRequestId),
+    `auditor=${auditorNotifications.data.unread_count} hotel=${hotelNotifications.data.unread_count}`);
+  const fulfilReview = await http('POST', `${API}/api/claims/${requestTarget.claim_id}/review`, {
+    token: auditorToken,
+    json: {
+      decision: 'approve',
+      reason: 'Updated bill names Azure Mornings, shows meter identity, current date and clear LED savings.',
+      checklist,
+    },
+  });
+  assert('auditor approval fulfils evidence request', fulfilReview.status === 200
+    && fulfilReview.data.evidence_request?.status === 'fulfilled',
+  `status ${fulfilReview.status} request=${fulfilReview.data.evidence_request?.status}`);
 
   // --- credential issue (hotel must not issue; auditor issues) ---
   const hotelIssue = await http('POST', `${API}/api/hotels/${hotelId}/credentials/issue`,
@@ -575,7 +675,7 @@ async function main() {
   check('MongoDB collections populated',
     counts.hotels >= 2 && counts.documents >= 9 && counts.extracteddatas >= 9
       && counts.claims >= 15 && counts.scoresnapshots >= 3
-      && counts.auditorreviews >= 1 && counts.credentials >= 2,
+      && counts.auditorreviews >= 3 && counts.credentials >= 2 && counts.evidencerequests >= 1 && counts.notifications >= 3,
     JSON.stringify(counts));
   await connection.close();
 

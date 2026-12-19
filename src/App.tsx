@@ -56,7 +56,7 @@ import {
   isAuditorAccount,
 } from '@/api';
 import AuthScreen from '@/AuthScreen';
-import { AuditorHotelsView, AuditorView, ClaimsView, CredentialView, PublicVerifyPage, ScoreView, usePhase2 } from '@/Phase2Views';
+import { AuditorHotelsView, AuditorView, ClaimsView, CredentialView, EvidenceRequestsView, PublicVerifyPage, ScoreView, usePhase2 } from '@/Phase2Views';
 
 function initials(name: string): string {
   const parts = (name || '').trim().split(/\s+/);
@@ -78,6 +78,7 @@ const hotelNavItems: { label: string; view: View; icon: typeof Gauge }[] = [
   { label: 'My Documents', view: 'documents', icon: FileText },
   { label: 'Sustainability Score', view: 'score', icon: Gauge },
   { label: 'Claims', view: 'claims', icon: ClipboardCheck },
+  { label: 'Evidence Requests', view: 'evidence-requests', icon: ListChecks },
   { label: 'Credential & QR', view: 'credential', icon: QrCode },
 ];
 
@@ -198,7 +199,7 @@ function App() {
     if (!hotel) return;
     const allowed = auditor
       ? ['auditor', 'auditor-hotels', 'score', 'claims', 'credential', 'profile']
-      : ['dashboard', 'packages', 'upload', 'documents', 'score', 'claims', 'credential', 'profile'];
+      : ['dashboard', 'packages', 'upload', 'documents', 'score', 'claims', 'evidence-requests', 'credential', 'profile'];
     if (!allowed.includes(view)) setView(auditor ? 'auditor' : 'dashboard');
   }, [auditor, hotel, view]);
 
@@ -294,7 +295,7 @@ function App() {
         </div>
         <div className="workspace-label">{auditor ? 'AUDITOR WORKSPACE' : 'HOTEL WORKSPACE'}</div>
         <nav className="main-nav">
-          {(auditor ? auditorNavItems : hotelNavItems).map(({ label, view: navView, icon: Icon }) => <button key={navView} className={view === navView ? 'nav-item active' : 'nav-item'} onClick={() => { setView(navView); setMobileNavOpen(false); }}><Icon size={19} /><span>{label}</span>{navView === 'upload' && <span className="nav-badge">+</span>}</button>)}
+          {(auditor ? auditorNavItems : hotelNavItems).map(({ label, view: navView, icon: Icon }) => <button key={navView} className={view === navView ? 'nav-item active' : 'nav-item'} onClick={() => { setView(navView); setMobileNavOpen(false); }}><Icon size={19} /><span>{label}</span>{navView === 'upload' && <span className="nav-badge">+</span>}{navView === 'evidence-requests' && phase2.evidenceRequests.some((request) => ['open', 'expired'].includes(request.status)) && <span className="nav-badge">{phase2.evidenceRequests.filter((request) => ['open', 'expired'].includes(request.status)).length}</span>}</button>)}
         </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-note"><Leaf size={17} /><p><strong>Phase 2</strong><br />Claim verification,<br />scoring & credential</p></div>
@@ -306,13 +307,13 @@ function App() {
       <main className="main-content">
         <header className="topbar">
           <button className="icon-button menu-trigger" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation"><Menu size={21} /></button>
-          <div className="breadcrumb"><span>{hotelName}</span><ChevronRight size={14} /><strong>{view === 'dashboard' ? 'Dashboard' : view === 'packages' ? 'Evidence Packages' : view === 'upload' ? 'Upload Document' : view === 'documents' ? 'My Documents' : view === 'score' ? 'Sustainability Score' : view === 'claims' ? 'Claims' : view === 'auditor' ? 'Auditor Review' : view === 'auditor-hotels' ? 'Hotels & Credentials' : view === 'credential' ? 'Credential & QR' : 'Profile'}</strong></div>
+          <div className="breadcrumb"><span>{hotelName}</span><ChevronRight size={14} /><strong>{view === 'dashboard' ? 'Dashboard' : view === 'packages' ? 'Evidence Packages' : view === 'upload' ? 'Upload Document' : view === 'documents' ? 'My Documents' : view === 'score' ? 'Sustainability Score' : view === 'claims' ? 'Claims' : view === 'evidence-requests' ? 'Evidence Requests' : view === 'auditor' ? 'Auditor Review' : view === 'auditor-hotels' ? 'Hotels & Credentials' : view === 'credential' ? 'Credential & QR' : 'Profile'}</strong></div>
           <div className="topbar-actions">
             <div className={`connection-badge ${backendOnline ? 'online' : 'offline'}`}>
               <i />{backendOnline ? 'Live' : 'Demo'}
             </div>
             <label className="search-box"><Search size={17} /><input value={search} onChange={(event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value)} placeholder={auditor ? "Search" : "Search documents"} /></label>
-            <button className="notification-button" aria-label="Notifications"><Bell size={19} /><i /></button>
+            <button className="notification-button" aria-label={`Notifications${phase2.unreadNotifications ? `, ${phase2.unreadNotifications} unread` : ''}`} onClick={() => setView(auditor ? 'auditor' : 'evidence-requests')}><Bell size={19} />{phase2.unreadNotifications > 0 && <span className="notification-count">{phase2.unreadNotifications}</span>}</button>
             <div className="top-avatar">{hotelInitials}</div>
           </div>
         </header>
@@ -329,6 +330,7 @@ function App() {
               {view === 'profile' && <Profile hotel={hotel} />}
               {view === 'score' && <ScoreView phase2={phase2} />}
               {view === 'claims' && <ClaimsView phase2={phase2} />}
+              {!auditor && view === 'evidence-requests' && <EvidenceRequestsView phase2={phase2} backendOnline={backendOnline} />}
               {auditor && view === 'auditor' && <AuditorView phase2={phase2} backendOnline={backendOnline} />}
               {auditor && view === 'auditor-hotels' && (
                 <AuditorHotelsView

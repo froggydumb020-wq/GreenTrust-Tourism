@@ -1,6 +1,6 @@
 export type DocStatus = 'Processed' | 'Processing' | 'Failed';
 
-export type View = 'dashboard' | 'packages' | 'upload' | 'documents' | 'profile' | 'score' | 'claims' | 'auditor' | 'auditor-hotels' | 'credential';
+export type View = 'dashboard' | 'packages' | 'upload' | 'documents' | 'profile' | 'score' | 'claims' | 'evidence-requests' | 'auditor' | 'auditor-hotels' | 'credential';
 
 export type AccountType = 'hotel' | 'auditor';
 
@@ -377,6 +377,7 @@ export type Claim = {
     llm_provider?: string;
     llm_status?: string;
     source_quality?: number | null;
+    extraction_confidence?: number | null;
     routing_reason?: string | null;
     safety_gates?: { version?: string; passed?: boolean; failures?: string[]; adverse_cues?: string[] } | null;
     backend_safety_check?: { passed?: boolean; failures?: string[] } | null;
@@ -402,9 +403,174 @@ export type Claim = {
   flags?: string[];
   cross_document_mismatch?: boolean;
   cross_document_checks?: CrossDocumentCheck[];
+  evidence_organization?: string | null;
+  evidence_issuer?: string | null;
+  evidence_document_type?: string | null;
+  evidence_document_title?: string | null;
+  evidence_dates?: string[];
+  evidence_period?: string | null;
+  evidence_expiry_date?: string | null;
+  evidence_document_hash_short?: string | null;
+  evidence_uploaded_at?: string | null;
+  evidence_extraction_confidence?: number | null;
+  evidence_age_days?: number | null;
+  measurable?: boolean;
   auditor_reviewed?: boolean;
-  auditor_decision?: 'approve' | 'reject' | 'downgrade' | null;
+  auditor_decision?: AuditorDecision | null;
+  auditor_review_state?: AuditorReviewState;
+  auditor_decision_detail?: AuditorDecisionPayload | null;
+  evidence_request_message?: string | null;
+  active_evidence_request_id?: string | null;
+  evidence_version?: number;
   hotel?: { _id?: string; hotel_name?: string; city?: string; state?: string; account_type?: AccountType; role?: string };
+};
+
+export type AuditorDecision = 'approve' | 'approve_corrected' | 'downgrade' | 'request_more_evidence' | 'reject';
+export type AuditorReviewState = 'pending' | 'needs_evidence' | 'decided';
+export type AuditorChecklist = Record<string, boolean>;
+
+export type EvidenceRequestCategory =
+  | 'wrong_hotel' | 'expired' | 'unclear_value' | 'missing_issuer'
+  | 'contradiction' | 'duplicate_reused' | 'recent_bill'
+  | 'third_party_proof' | 'other';
+export type EvidenceRequestPriority = 'low' | 'normal' | 'high' | 'critical';
+export type EvidenceRequestStatus =
+  | 'open' | 'submitted' | 'under_review' | 'fulfilled'
+  | 'rejected' | 'expired' | 'cancelled';
+
+export type EvidenceSubmission = {
+  submission_id: string;
+  evidence_version: number;
+  document_id: string;
+  file_name: string;
+  document_hash_short?: string | null;
+  supersedes_document_id?: string | null;
+  hotel_note?: string | null;
+  submitted_at: string;
+  late?: boolean;
+  processing_status?: string;
+  claim_snapshot?: Record<string, unknown>;
+  comparison?: EvidenceComparison;
+  flags?: string[];
+};
+
+export type EvidenceComparison = {
+  before?: Record<string, unknown>;
+  after?: Record<string, unknown>;
+  changed_fields: { field: string; before: unknown; after: unknown }[];
+  points_delta: number;
+  value_changed: boolean;
+  document_changed: boolean;
+};
+
+export type EvidenceRequest = {
+  request_id: string;
+  claim_id: string;
+  claim_key: string;
+  indicator_id: string;
+  claim_label?: string;
+  hotel?: string | Hotel;
+  version: number;
+  supersedes_request_id?: string | null;
+  superseded_by_request_id?: string | null;
+  category: EvidenceRequestCategory;
+  category_label?: string;
+  requested_document: string;
+  hotel_message: string;
+  private_reason?: string;
+  priority: EvidenceRequestPriority;
+  deadline_days: 7 | 14 | 30;
+  due_at: string;
+  days_remaining?: number | null;
+  overdue?: boolean;
+  reminder_stage?: string | null;
+  credential_hold: boolean;
+  timeout_policy?: string;
+  status: EvidenceRequestStatus;
+  baseline_claim?: Record<string, unknown> | null;
+  submissions?: EvidenceSubmission[];
+  latest_comparison?: EvidenceComparison | null;
+  submitted_at?: string | null;
+  closed_at?: string | null;
+  closure_decision?: string | null;
+  audit_trail?: { event: string; at: string; status?: string; document_id?: string; evidence_version?: number }[];
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type AppNotification = {
+  notification_id: string;
+  type: string;
+  title: string;
+  message: string;
+  claim_id?: string | null;
+  evidence_request_id?: string | null;
+  read_at?: string | null;
+  created_at?: string;
+};
+
+export type AuditorDecisionPayload = {
+  decision: AuditorDecision;
+  reason: string;
+  checklist: AuditorChecklist;
+  override_reason?: string | null;
+  hotel_message?: string | null;
+  corrected_value?: number | null;
+  corrected_unit?: string | null;
+  downgrade_multiplier?: number | null;
+  request_category?: EvidenceRequestCategory;
+  requested_document?: string;
+  priority?: EvidenceRequestPriority;
+  deadline_days?: 7 | 14 | 30;
+  credential_hold?: boolean;
+};
+
+export type AuditorDecisionPreview = {
+  decision: AuditorDecision;
+  status: ClaimStatus;
+  measurable_value?: number | null;
+  measurable_unit?: string | null;
+  achievement: number;
+  evidence_multiplier: number;
+  verified_points: number;
+  points_delta: number;
+  review_state: AuditorReviewState;
+  score?: Score | null;
+  score_delta?: { performance_score: number; trust_score: number; green_trust_index: number };
+};
+
+export type AuditorReviewHistory = {
+  review_id: string;
+  auditor_email?: string;
+  decision: AuditorDecision;
+  reason?: string;
+  note?: string;
+  checklist?: AuditorChecklist;
+  failed_checks?: string[];
+  override_reason?: string | null;
+  hotel_message?: string | null;
+  corrected_value?: number | null;
+  corrected_unit?: string | null;
+  downgrade_multiplier?: number | null;
+  evidence_request_id?: string | null;
+  previous_claim?: Record<string, unknown> | null;
+  new_claim?: Record<string, unknown> | null;
+  score_before?: Partial<Score> | null;
+  score_after?: Partial<Score> | null;
+  created_at?: string;
+};
+
+export type AuditorWorkspace = {
+  claim: Claim;
+  hotel: Hotel | null;
+  checklist: { key: string; label: string }[];
+  current_score: Partial<Score> | null;
+  decision_previews: Record<AuditorDecision, AuditorDecisionPreview>;
+  history: AuditorReviewHistory[];
+  evidence_requests?: EvidenceRequest[];
+  active_evidence_request?: EvidenceRequest | null;
+  evidence_request_categories?: { value: EvidenceRequestCategory; label: string }[];
+  evidence_request_policy?: { timeout: string; credential_hold: string };
 };
 
 export type CrossDocumentCheck = {
@@ -564,6 +730,15 @@ const mockClaims: Claim[] = mockClaimSeeds.map((seed, index) => ({
   ai_routing: seed.status === 'VERIFIED' ? 'auto_accept_candidate' : 'auditor_review',
   ai_routing_reason: seed.status === 'VERIFIED' ? 'Auto-accept safety gates passed in demo data.' : 'Routed to auditor in demo data.',
   evidence_reference: 'page 1',
+  evidence_organization: 'Azure Mornings',
+  evidence_issuer: seed.source === 'independent' ? 'Independent sustainability auditor' : 'Third-party supplier / utility',
+  evidence_document_type: seed.file.toLowerCase().includes('certificate') ? 'certificate' : seed.file.toLowerCase().includes('invoice') ? 'invoice' : 'evidence document',
+  evidence_dates: ['2026-12-01T00:00:00.000Z'],
+  evidence_period: 'December 2026',
+  evidence_expiry_date: seed.file.toLowerCase().includes('certificate') ? '2027-12-01T00:00:00.000Z' : null,
+  evidence_document_hash_short: 'a1b2c3d4e5f6',
+  evidence_extraction_confidence: 0.92,
+  auditor_review_state: seed.status === 'VERIFIED' ? 'decided' : 'pending',
   ai_signals: {
     semantic_similarity: 0.48,
     classifier_probability: 0.95,
@@ -573,6 +748,8 @@ const mockClaims: Claim[] = mockClaimSeeds.map((seed, index) => ({
     entailment_backend: 'semantic-negation-fallback',
     llm_provider: 'off',
     llm_status: 'off',
+    source_quality: seed.source === 'independent' ? 1 : 0.9,
+    extraction_confidence: 0.92,
   },
 }));
 
@@ -676,6 +853,8 @@ export type AuditorHotelRow = {
   credential: Credential | null;
   pending_claims: number;
   total_claims: number;
+  open_evidence_requests?: number;
+  blocking_evidence_requests?: number;
 };
 
 export async function fetchAuditorHotels(): Promise<AuditorHotelRow[]> {
@@ -683,20 +862,55 @@ export async function fetchAuditorHotels(): Promise<AuditorHotelRow[]> {
   return data.hotels;
 }
 
-export async function fetchAuditorQueue(): Promise<Claim[]> {
-  const data = await apiFetch<{ claims: Claim[] }>('/auditor/queue');
+export async function fetchAuditorQueue(state: AuditorReviewState | 'all' = 'all'): Promise<Claim[]> {
+  const data = await apiFetch<{ claims: Claim[] }>(`/auditor/queue?state=${encodeURIComponent(state)}`);
   return data.claims;
 }
 
-export async function reviewClaim(claimId: string, decision: 'approve' | 'reject' | 'downgrade'): Promise<{ claim: Claim; score: Score; flags: ScoreFlag[]; cross_document_checks?: CrossDocumentCheck[]; mismatches?: CrossDocumentCheck[] }> {
+export async function fetchAuditorWorkspace(claimId: string): Promise<AuditorWorkspace> {
+  return apiFetch(`/auditor/claims/${encodeURIComponent(claimId)}/workspace`);
+}
+
+export async function reviewClaim(claimId: string, payload: AuditorDecisionPayload): Promise<{ claim: Claim; score: Score; flags: ScoreFlag[]; cross_document_checks?: CrossDocumentCheck[]; mismatches?: CrossDocumentCheck[]; review: AuditorReviewHistory; history: AuditorReviewHistory[]; evidence_request?: EvidenceRequest | null; evidence_requests?: EvidenceRequest[] }> {
   return apiFetch(`/claims/${claimId}/review`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ decision }),
+    body: JSON.stringify(payload),
   });
 }
 
-export async function issueCredential(hotelId: string): Promise<{ credential: Credential; verify_url: string }> {
+export async function fetchHotelEvidenceRequests(): Promise<EvidenceRequest[]> {
+  const data = await apiFetch<{ requests: EvidenceRequest[] }>('/hotel/evidence-requests');
+  return data.requests;
+}
+
+export async function uploadEvidenceForRequest(
+  requestId: string,
+  file: File,
+  hotelNote: string,
+): Promise<{ request: EvidenceRequest; claim: Claim; score: Score; message: string }> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('hotel_note', hotelNote);
+  return apiFetch(`/evidence-requests/${encodeURIComponent(requestId)}/upload`, {
+    method: 'POST',
+    body: formData,
+  });
+}
+
+export async function fetchNotifications(): Promise<{ notifications: AppNotification[]; unread_count: number }> {
+  return apiFetch('/notifications');
+}
+
+export async function markNotificationRead(notificationId: string): Promise<void> {
+  await apiFetch(`/notifications/${encodeURIComponent(notificationId)}/read`, { method: 'POST' });
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  await apiFetch('/notifications/read-all', { method: 'POST' });
+}
+
+export async function issueCredential(hotelId: string): Promise<{ credential: Credential; verify_url: string; provisional?: boolean; credential_hold_warning?: string | null; open_evidence_requests?: EvidenceRequest[] }> {
   return apiFetch(`/hotels/${hotelId}/credentials/issue`, { method: 'POST' });
 }
 
