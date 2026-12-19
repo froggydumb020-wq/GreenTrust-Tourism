@@ -1034,6 +1034,7 @@ class HybridAIEngine:
                     "safety_gates": decision["safety_gates"],
                     "source_type_hint": source_type,
                     "source_quality": source_quality,
+                    "extraction_confidence": _round(_clip(extraction_confidence)),
                     "_rank": combined + (0.25 if contradiction >= 0.55 else 0),
                 }
                 if indicator_id not in best or candidate["_rank"] > best[indicator_id]["_rank"]:
@@ -1108,6 +1109,7 @@ class HybridAIEngine:
                                  "ocr_noise": has_ocr_noise(snippet), "competing_margin": None},
                 "source_type_hint": source_type,
                 "source_quality": source_quality,
+                "extraction_confidence": _round(_clip(extraction_confidence)),
             })
 
         model_info = {**self.model_info, **llm_info}

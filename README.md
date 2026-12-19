@@ -227,7 +227,8 @@ Processed documents (Phase 1)
   → anti-greenwashing flags
   → cross-document mismatch / consistency checks
   → two scores + coverage (versioned rules: greentrust-scoring-v3)
-  → auditor review (approve / reject / downgrade)
+  → auditor decision workspace (evidence + checklist + reasoned decision)
+  → structured evidence-request lifecycle when proof is insufficient
   → credential issued (canonical JSON SHA-256 hash; local-mock chain by default)
   → guest scans QR → /verify/:slug public page in plain language
 ```
@@ -328,6 +329,122 @@ evidence; quantity relationships are checked only where the extracted text
 states both quantities reliably; and organisation matching can need auditor
 judgement for trading names or abbreviations. A mismatch is a request for
 human checking, not automatic proof of greenwashing.
+
+### Auditor decision workspace
+
+The auditor does not decide from Approve/Reject buttons alone. Opening a
+claim in **Auditor Review** shows the basis for the decision:
+
+- hotel, category, indicator, current status and review state;
+- highlighted evidence snippet and source document/reference;
+- extracted organisation, issuer, source type, document type, dates,
+  period, expiry, measurable value/unit and short document hash;
+- AI confidence, semantic match, classifier, entailment, contradiction,
+  neutral, extraction confidence, source quality, routing reason and
+  auto-accept safety gates;
+- flags, duplicate/identity/date warnings and cross-document mismatches;
+- current achievement × evidence multiplier × maximum-points calculation;
+- score-impact preview for every decision, including simulated hotel
+  performance/trust/index/level where live documents are available.
+
+Before saving, the auditor reviews an eight-point checklist: correct
+hotel, issuer independence, valid/recent date, evidence supports claim,
+measurable value clear, no unresolved contradiction/mismatch, no
+duplicate/reuse, and value plausible. A reason/note is mandatory for
+every decision. Approval is blocked when any checklist item fails unless
+the auditor records an explicit override reason.
+
+Decisions are:
+
+- **Approve** — Verified, evidence multiplier ×1.0.
+- **Approve with corrected value/unit** — auditor records the corrected
+  measurement; achievement and points are recalculated, then Verified ×1.0.
+- **Downgrade** — auditor chooses ×0.7, ×0.4 or ×0.2 with a reason.
+- **Request more evidence** — creates a structured evidence request with
+  category, exact document requested, hotel-visible instructions, private
+  auditor reason, priority, 7/14/30-day deadline (14 by default) and
+  credential-hold flag. The claim stays in `needs_evidence`; the hotel
+  never sees the private checklist/reason.
+- **Reject** — Contradicted, multiplier ×0.
+
+Every decision is persisted in the auditor-review audit trail with
+auditor, timestamp, checklist, failed checks, override/hotel message,
+corrected value or downgrade multiplier, previous/new claim status,
+value, multiplier and points, and score snapshot before/after. The queue
+can be filtered by **Pending**, **Needs evidence**, **Decided** and
+**All**. Hotels cannot access the auditor workspace/history APIs, an
+auditor cannot decide claims for their own account, and the public QR
+profile exposes no evidence snippets, checklist, auditor notes or private
+document details.
+
+Mentor explanation:
+
+> “Ma’am, the auditor is not asked to blindly press Approve. GreenTrust
+> shows the exact evidence sentence, document source and dates, AI
+> confidence and contradiction signals, mismatch warnings and score
+> impact. The auditor must complete a checklist and write a reason.
+> Approval is blocked if a check fails unless an override is justified,
+> and every decision is stored with before/after scores for auditability.”
+
+
+### Professional request-more-evidence workflow
+
+Requesting evidence is a full lifecycle, not a vague message:
+
+1. **Auditor creates a structured request.** Category is one of wrong
+   hotel, expired, unclear value, missing issuer, contradiction,
+   duplicate/reused, recent bill, third-party proof or other. The auditor
+   names the exact document, writes hotel-visible instructions, keeps a
+   private reason/checklist, chooses low/normal/high/critical priority,
+   a 7/14/30-day deadline (14 default), and whether credential issue is
+   held. High/critical priority automatically creates a credential hold.
+2. **Hotel evidence inbox.** The hotel sees claim, category, exact ask,
+   instructions, deadline/overdue state, priority, credential-hold state
+   and submitted versions. It uploads directly against that request with
+   an optional note; it cannot see the auditor's private reason/checklist.
+3. **Versioning and re-analysis.** Original evidence is preserved. The
+   first linked replacement is evidence version 2, the next is version 3,
+   and each records what it supersedes. Upload runs processor extraction,
+   hybrid AI claim analysis, duplicate checks and cross-document mismatch
+   checks again, then returns the claim to the auditor queue as
+   `under_review`.
+4. **Old-versus-new comparison.** The auditor workspace shows request
+   history, submissions, hotel note, late flag, baseline claim, new claim,
+   changed fields, value/document changes and points delta before deciding.
+5. **Closure.** Approve/approve-corrected fulfils the request;
+   downgrade/reject closes it as rejected. Requesting again cancels and
+   supersedes the previous active request and creates the next request
+   version, preserving the full audit trail.
+6. **Deadlines, reminders and timeout.** In-app notifications are created
+   for request creation, due-soon/due-today/overdue reminders, submission,
+   expiry and closure for the relevant hotel/auditor. After the deadline
+   an open request becomes `expired`; the score is **not** changed
+   automatically. The auditor must record a downgrade, rejection, or a new
+   request. Late linked upload is still accepted and marked late for
+   auditor review.
+7. **Credential hold policy.** Credential issue is blocked while a
+   credential-hold or high/critical request is active. A credential
+   upgrade is blocked while any request is active. If only low/normal
+   non-hold requests remain, an auditor may issue at the current or a
+   lower level; the API/UI mark it provisional and keep the open requests
+   visible. This prevents a hotel quietly upgrading while important proof
+   is outstanding, without making minor requests an indefinite block.
+
+Statuses are `open`, `submitted`, `under_review`, `fulfilled`,
+`rejected`, `expired` and `cancelled`. Every creation, reminder, expiry,
+submission, supersession and closure is stored in the request audit trail
+with actor and timestamp. Public QR output exposes none of the request,
+private reason, hotel note, document detail or comparison.
+
+Mentor explanation:
+
+> “Ma’am, if evidence is insufficient, the auditor does not just press a
+> button. GreenTrust creates a tracked request naming the exact document,
+> deadline and priority. The hotel uploads against that request, old
+> evidence is preserved as a version, AI re-analyses the new document,
+> and the auditor compares old versus new before approving. Important
+> open requests can hold credential issue or upgrade, so the credential
+> cannot quietly move ahead while proof is missing.”
 
 ### Hybrid AI architecture
 
@@ -489,9 +606,18 @@ only its best documents and hide the rest.
 | GET | `/api/hotels/:hotelId/claims` | Hotel owner / auditor | Active claims |
 | GET | `/api/hotels/:hotelId/score` | Hotel owner / auditor | Latest score + credential |
 | GET | `/api/auditor/hotels` | Auditor | Hotel accounts with latest score/credential |
-| GET | `/api/auditor/queue` | Auditor | Flagged / unverified claims |
-| POST | `/api/claims/:claimId/review` | Auditor | `approve` / `reject` / `downgrade`, then rescore and return updated cross-document checks |
-| POST | `/api/hotels/:hotelId/credentials/issue` | Auditor | Issue credential (supersedes previous active) |
+| GET | `/api/auditor/queue?state=pending\|needs_evidence\|decided\|all` | Auditor | Auditor queue filtered by decision state |
+| GET | `/api/auditor/claims/:claimId/workspace` | Auditor | Evidence basis, checklist, exact decision previews and history |
+| GET | `/api/auditor/claims/:claimId/history` | Auditor | Persisted decision audit trail |
+| POST | `/api/claims/:claimId/review` | Auditor | Reasoned decision; structured evidence request or request closure, then rescore |
+| GET | `/api/hotel/evidence-requests` | Hotel | Hotel evidence inbox without private auditor fields |
+| GET | `/api/auditor/evidence-requests` | Auditor | Evidence requests with status/hotel filters |
+| POST | `/api/evidence-requests/:requestId/upload` | Hotel owner | Linked versioned upload, processor extraction, AI re-analysis and auditor re-queue |
+| POST | `/api/evidence-requests/run-timeouts` | Auditor | Mark expired requests and create reminder notifications |
+| GET | `/api/notifications` | Hotel / auditor | Own in-app notifications and unread count |
+| POST | `/api/notifications/:notificationId/read` | Hotel / auditor | Mark one own notification read |
+| POST | `/api/notifications/read-all` | Hotel / auditor | Mark all own notifications read |
+| POST | `/api/hotels/:hotelId/credentials/issue` | Auditor | Issue credential unless evidence hold/upgrade policy blocks it; provisional warning for minor open requests |
 | POST | `/api/credentials/:credentialId/revoke` | Auditor | Revoke credential |
 | GET | `/api/public/verify/:slugOrCredentialId` | Public | Safe guest summary only |
 
@@ -535,7 +661,7 @@ Never commit secrets.
    **Sustainability Score → Analyse documents**.
 3. Set `AUDITOR_REGISTRATION_CODE` in `backend/.env`, restart the
    backend, sign out, register a separate **Auditor** account with the
-   invite code, review claims in **Auditor Review**, select the hotel in
+   invite code, open each claim in the **Auditor Review** decision workspace, complete the checklist and reason, select the hotel in
    **Hotels & Credentials**, then issue its credential and scan the QR.
 4. Sample fixtures for tests/demo: `backend/src/phase2/fixtures.js`
    (good Gold hotel, average hotel, expired/duplicate/mismatch hotel).

@@ -451,13 +451,33 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
       categoryAssessed += indicator.points;
       matches.sort((a, b) => b.verified_points - a.verified_points);
       const best = matches[0];
-      const decision = auditorDecisions[indicator.id];
+      const rawDecision = auditorDecisions[indicator.id];
+      const decisionDetail = typeof rawDecision === 'string' ? { decision: rawDecision } : (rawDecision || null);
+      const decision = decisionDetail?.decision || null;
       let { multiplier, status } = best;
+      let achievement = best.achievement;
+      let measurable = best.measurable;
+      let measurableValue = best.aiClaim?.measurable_value ?? best.legacy_value ?? null;
+      let measurableUnit = best.aiClaim?.unit ?? best.legacy_unit ?? null;
       let reviewed = false;
-      if (decision === 'approve') { multiplier = EVIDENCE_MULTIPLIERS.auditor; status = CLAIM_STATUS.VERIFIED; reviewed = true; }
-      if (decision === 'reject') { multiplier = EVIDENCE_MULTIPLIERS.contradicted; status = CLAIM_STATUS.CONTRADICTED; reviewed = true; }
-      if (decision === 'downgrade') { multiplier = EVIDENCE_MULTIPLIERS.self_declared; status = CLAIM_STATUS.SELF_DECLARED; reviewed = true; }
-      const verifiedPoints = round2(indicator.points * best.achievement * multiplier);
+      let reviewState = 'pending';
+      if (decision === 'approve') { multiplier = EVIDENCE_MULTIPLIERS.auditor; status = CLAIM_STATUS.VERIFIED; reviewed = true; reviewState = 'decided'; }
+      if (decision === 'approve_corrected') {
+        measurable = true;
+        measurableValue = Number(decisionDetail.corrected_value);
+        measurableUnit = decisionDetail.corrected_unit || measurableUnit;
+        achievement = achievementForClaim(indicator.id, measurableValue, measurableUnit, true);
+        multiplier = EVIDENCE_MULTIPLIERS.auditor; status = CLAIM_STATUS.VERIFIED; reviewed = true; reviewState = 'decided';
+      }
+      if (decision === 'reject') { multiplier = EVIDENCE_MULTIPLIERS.contradicted; status = CLAIM_STATUS.CONTRADICTED; reviewed = true; reviewState = 'decided'; }
+      if (decision === 'downgrade') {
+        multiplier = [0.7, 0.4, 0.2].includes(Number(decisionDetail.downgrade_multiplier))
+          ? Number(decisionDetail.downgrade_multiplier)
+          : EVIDENCE_MULTIPLIERS.self_declared;
+        status = CLAIM_STATUS.SELF_DECLARED; reviewed = true; reviewState = 'decided';
+      }
+      if (decision === 'request_more_evidence') { reviewState = 'needs_evidence'; }
+      const verifiedPoints = round2(indicator.points * achievement * multiplier);
       categoryPoints += verifiedPoints;
 
       if (best.vague) {
@@ -486,17 +506,32 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
         evidence_file_name: best.item.document.file_name,
         evidence_snippet: best.aiClaim?.evidence_snippet || snippetFor(best.item.text, best.keyword || ''),
         evidence_reference: best.aiClaim?.evidence_reference || null,
-        source_type: decision === 'approve' ? 'auditor' : best.item.evidence.source_type,
+        source_type: ['approve', 'approve_corrected'].includes(decision) ? 'auditor' : best.item.evidence.source_type,
         evidence_multiplier: multiplier,
-        achievement: best.achievement,
+        achievement,
         max_points: indicator.points,
         verified_points: verifiedPoints,
-        measurable: best.measurable,
-        measurable_value: best.aiClaim?.measurable_value ?? best.legacy_value ?? null,
-        measurable_unit: best.aiClaim?.unit ?? best.legacy_unit ?? null,
+        measurable,
+        measurable_value: measurableValue,
+        measurable_unit: measurableUnit,
         evidence_age_days: best.item.age_days,
+        evidence_organization: best.item.structured.organization || null,
+        evidence_issuer: best.item.structured.issuer || best.item.structured.key_data?.issuer || best.item.structured.key_data?.issued_by || best.item.structured.organization || null,
+        evidence_document_type: best.item.structured.document_type || best.item.document.file_type || null,
+        evidence_document_title: best.item.structured.title || null,
+        evidence_dates: (best.item.document_dates || []).map((date) => date.toISOString()),
+        evidence_period: best.period?.label || best.period?.key || extractPeriod(best.item.text)?.label || extractPeriod(best.item.text)?.key || null,
+        evidence_expiry_date: best.item.expiry_date ? best.item.expiry_date.toISOString() : null,
+        evidence_document_hash_short: best.item.document.document_hash ? String(best.item.document.document_hash).slice(0, 12) : null,
+        evidence_uploaded_at: best.item.document.uploaded_at || null,
+        evidence_extraction_confidence: best.aiClaim?.extraction_confidence ?? best.item.document.confidence ?? null,
         auditor_reviewed: reviewed,
         auditor_decision: decision || null,
+        auditor_review_state: reviewState,
+        auditor_decision_detail: decisionDetail,
+        evidence_request_message: decision === 'request_more_evidence' ? (decisionDetail.hotel_message || null) : null,
+        active_evidence_request_id: decision === 'request_more_evidence' ? (decisionDetail?.evidence_request_id || null) : null,
+        evidence_version: decisionDetail?.evidence_version || best.item.document.evidence_version || 1,
         ai_confidence: best.aiClaim ? Number(best.aiClaim.confidence ?? 0) : null,
         ai_routing: best.effectiveRouting || best.aiClaim?.routing || 'legacy_keyword_fallback',
         ai_routing_reason: best.routingReason || best.aiClaim?.routing_reason || null,
@@ -511,6 +546,7 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
           llm_provider: aiModelInfo.llm_provider || 'off',
           llm_status: aiModelInfo.llm_status || 'off',
           source_quality: best.aiClaim.source_quality ?? null,
+          extraction_confidence: best.aiClaim.extraction_confidence ?? best.item.document.confidence ?? null,
           routing_reason: best.routingReason || best.aiClaim.routing_reason || null,
           safety_gates: best.aiClaim.safety_gates || null,
           backend_safety_check: best.safety || null,
@@ -523,6 +559,7 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
           ...(best.vague ? ['VAGUE_CLAIM'] : []),
           ...(best.effectiveRouting === 'auditor_review' ? ['AUDITOR_REVIEW'] : []),
           ...(best.aiClaim?.routing === 'auto_accept_candidate' && best.effectiveRouting === 'auditor_review' ? ['AUTO_ACCEPT_SAFETY_DOWNGRADE'] : []),
+          ...(decision === 'request_more_evidence' ? ['NEEDS_EVIDENCE'] : []),
         ])],
       });
     }
