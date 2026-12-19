@@ -121,6 +121,13 @@ non-auto cases, auditor-review recall and insufficient-evidence accuracy.
 False auto-accept is the key safety metric: a weak, vague or contradictory
 claim should go to an auditor, not become verified automatically.
 
+Auto-accept safety v1 uses principled gates rather than memorizing held-out
+examples: independent/third-party source, confidence/classifier/entailment/
+semantic/source/extraction thresholds, neutral and contradiction ceilings,
+no vague/anomaly/adverse/contrastive cues, OCR-noise routing, and either a
+measurable value or very strong independent/third-party presence-only evidence. The
+backend repeats the safety check before a claim can become Verified.
+
 ### Measurement and calibration
 
 Measurement accuracy checks the primary claim's value within tolerance and its
@@ -143,15 +150,19 @@ machine-dependent.
 
 | Mode | Claim F1 | Entailment accuracy | Routing accuracy | False auto-accept | Measurement value+unit | Document flag F1 | Mean claim latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| TF-IDF hybrid | 0.7927 | 0.5796 | 0.6061 | 0.3333 | 0.7593 | 0.9533 | 3.78 ms |
+| TF-IDF hybrid | 0.7927 | 0.6167 | 0.6431 | 0.0000 | 0.7593 | 0.9533 | 3.97 ms |
 | Keyword baseline | 0.4245 | 0.3148 | 0.5017 | 0.0000 | 0.3704 | 0.8587 | 0.05 ms |
-| Transformer + NLI | 0.7432 | 0.4315 | 0.6195 | 0.5000 | 0.8333 | 0.7860 | 231.98 ms |
+| Transformer + NLI | 0.7432 | 0.4537 | 0.6296 | 0.0000 | 0.8333 | 0.7860 | 203.16 ms |
 
 Interpretation: TF-IDF is currently the best balanced/fast mode on this frozen
-set. Transformer embeddings improve claim recall and measurement attachment,
-but produce many more false-positive claims and flags, and the NLI entailment
-labels are weaker here. Routing safety still needs work: false auto-accepts
-must be reduced before auto-accept is trusted more broadly.
+set. Auto-accept safety v1 reduced specified-label false auto-accepts to zero
+for TF-IDF and transformer modes without changing claim detection F1. The
+trade-off is more auditor review: transformer mode auto-accepts only 2 of the
+specified auto-accept cases, while TF-IDF retains all 24. Transformer
+embeddings improve claim recall and measurement attachment, but produce many
+more false-positive claims and flags, and the NLI entailment labels are weaker
+here. Zero false auto-accepts on this synthetic set is not proof of real-world
+safety.
 
 ## Mentor-ready interpretation
 
@@ -176,4 +187,6 @@ Say:
   ranges and level bands are used instead.
 - Transformer/NLI results depend on optional heavy dependencies and model
   downloads.
-- The evaluation does not change production AI or scoring code.
+- Safety gates were designed from error categories and principled evidence
+  requirements, then measured on the frozen set; they were not tuned to exact
+  held-out sentences. Real independently labelled documents are still needed.

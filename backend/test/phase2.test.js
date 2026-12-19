@@ -233,3 +233,37 @@ test('auditor-routed AI claim credit stays capped until review', () => {
   assert.ok(claim.evidence_multiplier <= EVIDENCE_MULTIPLIERS.hotel_record);
   assert.notEqual(claim.status, CLAIM_STATUS.VERIFIED);
 });
+
+
+test('backend downgrades unsafe auto-accept payloads', () => {
+  const result = analyseDocuments(aiDocument([{
+    indicator_id: 'plastic_reduction',
+    evidence_snippet: 'Disposable plastic bottles are provided throughout the hotel.',
+    semantic_similarity: 0.41, semantic_calibrated: 0.99,
+    classifier_probability: 0.98,
+    entailment: { label: 'entailment', scores: { entailment: 0.94, neutral: 0.03, contradiction: 0.03 } },
+    confidence: 0.96, measurable_value: null, unit: null,
+    flags: ['AI_CONTRADICTION'], routing: 'auto_accept_candidate',
+    routing_reason: 'unsafe stale payload',
+    safety_gates: { version: 'auto-accept-safety-v1', passed: false, failures: ['adverse evidence'] },
+    source_quality: 0.95,
+  }], { file_name: 'independent-audit-report.pdf' }));
+  const claim = result.claims.find((c) => c.indicator_id === 'plastic_reduction');
+  assert.notEqual(claim.status, CLAIM_STATUS.VERIFIED);
+  assert.equal(claim.ai_routing, 'auditor_review');
+  assert.ok(claim.evidence_multiplier <= EVIDENCE_MULTIPLIERS.hotel_record);
+  assert.ok(claim.flags.includes('AUTO_ACCEPT_SAFETY_DOWNGRADE'));
+  assert.match(claim.ai_routing_reason, /backend auto-accept safety downgrade/);
+});
+
+test('legacy keyword fallback cannot auto-verify', () => {
+  const input = aiDocument([]);
+  delete input.documents[0].structured_data.ai_analysis;
+  input.documents[0].file_name = 'solar-invoice.pdf';
+  input.documents[0].extracted_text = 'Solar renewable energy supplied 62 percent of power.';
+  const result = analyseDocuments(input);
+  const claim = result.claims.find((c) => c.indicator_id === 'renewable_energy');
+  assert.equal(claim.ai_routing, 'legacy_keyword_fallback');
+  assert.notEqual(claim.status, CLAIM_STATUS.VERIFIED);
+  assert.ok(claim.evidence_multiplier <= EVIDENCE_MULTIPLIERS.hotel_record);
+});

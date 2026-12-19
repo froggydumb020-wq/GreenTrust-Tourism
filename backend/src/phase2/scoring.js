@@ -128,6 +128,51 @@ export const CATEGORIES = [
   },
 ];
 
+
+// Defence in depth: the backend re-checks processor auto-accept routing
+// before any claim can become VERIFIED.  A stale/unsafe processor payload
+// is downgraded to auditor review with capped credit.
+export function autoAcceptSafetyCheck(aiClaim, evidence) {
+  const failures = [];
+  const flags = Array.isArray(aiClaim?.flags) ? aiClaim.flags : [];
+  const scores = aiClaim?.entailment?.scores || {};
+  const measurable = aiClaim?.measurable_value !== null && aiClaim?.measurable_value !== undefined;
+  if (aiClaim?.routing !== 'auto_accept_candidate') failures.push('routing is not auto-accept');
+  if (!evidence || evidence.multiplier < 0.9) failures.push('evidence source is not independent/third-party');
+  if (Number(aiClaim?.confidence ?? 0) < 0.80) failures.push('confidence below 0.80');
+  if (Number(aiClaim?.classifier_probability ?? 0) < 0.75) failures.push('classifier probability below 0.75');
+  if (aiClaim?.entailment?.label !== 'entailment') failures.push('entailment label is not entailment');
+  if (Number(scores.entailment ?? 0) < 0.80) failures.push('entailment score below 0.80');
+  if (Number(scores.neutral ?? 1) > 0.20) failures.push('neutral score above 0.20');
+  if (Number(scores.contradiction ?? 1) > 0.10) failures.push('contradiction score above 0.10');
+  if (aiClaim?.semantic_calibrated !== null && aiClaim?.semantic_calibrated !== undefined
+      && Number(aiClaim.semantic_calibrated) < 0.50) failures.push('semantic match below 0.50');
+  if (aiClaim?.source_quality !== null && aiClaim?.source_quality !== undefined
+      && Number(aiClaim.source_quality) < 0.90) failures.push('source quality below 0.90');
+  if (flags.some((flag) => ['VAGUE_CLAIM', 'AI_CONTRADICTION', 'ANOMALY_REVIEW'].includes(flag))) {
+    failures.push('claim has vague/contradiction/anomaly flag');
+  }
+  if (aiClaim?.safety_gates && aiClaim.safety_gates.passed !== true) {
+    failures.push('processor safety gates did not pass');
+  }
+  if (!measurable) {
+    const strongPresence = (evidence?.source_type === 'independent'
+      && Number(aiClaim?.confidence ?? 0) >= 0.88
+      && Number(aiClaim?.classifier_probability ?? 0) >= 0.85
+      && Number(scores.entailment ?? 0) >= 0.85
+      && (aiClaim?.semantic_calibrated === null || aiClaim?.semantic_calibrated === undefined
+        || Number(aiClaim.semantic_calibrated) >= 0.70))
+      || (evidence?.source_type === 'third_party'
+        && Number(aiClaim?.confidence ?? 0) >= 0.93
+        && Number(aiClaim?.classifier_probability ?? 0) >= 0.93
+        && Number(scores.entailment ?? 0) >= 0.90
+        && (aiClaim?.semantic_calibrated === null || aiClaim?.semantic_calibrated === undefined
+          || Number(aiClaim.semantic_calibrated) >= 0.85));
+    if (!strongPresence) failures.push('presence-only evidence is not strong independent/third-party evidence');
+  }
+  return { passed: failures.length === 0, failures };
+}
+
 const VAGUE_PHRASES = ['eco-friendly', 'eco friendly', 'green hotel', 'environmentally friendly', 'sustainable hotel', 'we care for nature', 'best green practices'];
 const MEASUREMENT_RE = /(\d[\d,]*(?:\.\d+)?)\s*(%|per\s*cent|percent|percentage\s+points?|kwh|mwh|kw|mw|kl|kilolitres?|kiloliters?|m3|m³|cubic\s+metres?|cubic\s+meters?|litres?|liters?|kg|tonnes?|tons?|rooms?|staff|employees|suppliers|bins?)(?![a-z])/i;
 
@@ -297,17 +342,24 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
           const confidence = Number(aiClaim.confidence ?? 0);
           const contradictionScore = Number(aiClaim.entailment?.scores?.contradiction ?? 0);
           const contradicted = aiClaim.entailment?.label === 'contradiction' && contradictionScore >= 0.55;
+          const safety = autoAcceptSafetyCheck(aiClaim, item.evidence);
+          const effectiveRouting = aiClaim.routing === 'auto_accept_candidate' && !safety.passed
+            ? 'auditor_review'
+            : aiClaim.routing;
+          const routingReason = effectiveRouting !== aiClaim.routing
+            ? `Routed to auditor: backend auto-accept safety downgrade (${safety.failures.join('; ')}).`
+            : (aiClaim.routing_reason || null);
           let multiplier = item.evidence.multiplier;
-          let status = multiplier >= 0.9 && aiClaim.routing === 'auto_accept_candidate'
+          let status = safety.passed
             ? CLAIM_STATUS.VERIFIED
             : CLAIM_STATUS.SELF_DECLARED;
           if (contradicted) {
             multiplier = EVIDENCE_MULTIPLIERS.contradicted;
             status = CLAIM_STATUS.CONTRADICTED;
-          } else if (confidence < 0.5 || aiClaim.routing === 'insufficient_evidence') {
+          } else if (confidence < 0.5 || effectiveRouting === 'insufficient_evidence') {
             status = CLAIM_STATUS.NOT_ENOUGH_EVIDENCE;
             multiplier = Math.min(multiplier, EVIDENCE_MULTIPLIERS.self_declared);
-          } else if (aiClaim.routing === 'auditor_review') {
+          } else if (effectiveRouting === 'auditor_review') {
             // Human review required: cap credit until an auditor decides.
             multiplier = Math.min(multiplier, EVIDENCE_MULTIPLIERS.hotel_record);
             if (status === CLAIM_STATUS.VERIFIED) status = CLAIM_STATUS.SELF_DECLARED;
@@ -327,6 +379,7 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
           const achievement = achievementForClaim(indicator.id, aiClaim.measurable_value, aiClaim.unit, measurable);
           matches.push({
             item, keyword: null, aiClaim, measurable, vague, multiplier, status, achievement,
+            effectiveRouting, routingReason, safety,
             verified_points: indicator.points * achievement * multiplier,
           });
         }
@@ -340,8 +393,10 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
           const legacy = legacyMeasurement(item.text, keyword);
           const measurable = legacy.measurable || (item.structured.measurements || []).length > 0;
           const vague = !measurable && VAGUE_PHRASES.some((phrase) => item.lower.includes(phrase));
-          let multiplier = item.evidence.multiplier;
-          let status = multiplier >= 0.9 ? CLAIM_STATUS.VERIFIED : CLAIM_STATUS.SELF_DECLARED;
+          // Keyword fallback has no AI entailment/safety signals, so it can
+          // never auto-verify; credit is capped until auditor approval.
+          let multiplier = Math.min(item.evidence.multiplier, EVIDENCE_MULTIPLIERS.hotel_record);
+          let status = CLAIM_STATUS.SELF_DECLARED;
           if (item.expired) { multiplier = EVIDENCE_MULTIPLIERS.expired; status = CLAIM_STATUS.EXPIRED; }
           if (item.mismatch || item.duplicate) {
             if (status !== CLAIM_STATUS.EXPIRED) status = CLAIM_STATUS.NOT_ENOUGH_EVIDENCE;
@@ -355,6 +410,9 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
           matches.push({
             item, keyword, aiClaim: null, measurable, vague, multiplier, status, achievement,
             legacy_value: legacy.value, legacy_unit: legacy.unit,
+            effectiveRouting: 'legacy_keyword_fallback',
+            routingReason: 'Routed to auditor: legacy keyword fallback has no AI auto-accept safety signals.',
+            safety: { passed: false, failures: ['legacy keyword fallback'] },
             verified_points: indicator.points * achievement * multiplier,
           });
         }
@@ -412,7 +470,8 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
         auditor_reviewed: reviewed,
         auditor_decision: decision || null,
         ai_confidence: best.aiClaim ? Number(best.aiClaim.confidence ?? 0) : null,
-        ai_routing: best.aiClaim?.routing || 'legacy_keyword_fallback',
+        ai_routing: best.effectiveRouting || best.aiClaim?.routing || 'legacy_keyword_fallback',
+        ai_routing_reason: best.routingReason || best.aiClaim?.routing_reason || null,
         ai_signals: best.aiClaim ? {
           semantic_similarity: best.aiClaim.semantic_similarity ?? null,
           semantic_calibrated: best.aiClaim.semantic_calibrated ?? null,
@@ -423,6 +482,10 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
           entailment_backend: aiModelInfo.entailment_backend || best.aiClaim.entailment?.backend || null,
           llm_provider: aiModelInfo.llm_provider || 'off',
           llm_status: aiModelInfo.llm_status || 'off',
+          source_quality: best.aiClaim.source_quality ?? null,
+          routing_reason: best.routingReason || best.aiClaim.routing_reason || null,
+          safety_gates: best.aiClaim.safety_gates || null,
+          backend_safety_check: best.safety || null,
         } : null,
         flags: [...new Set([
           ...(best.aiClaim?.flags || []),
@@ -430,7 +493,8 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
           ...(best.item.duplicate ? ['DUPLICATE_DOCUMENT'] : []),
           ...(best.item.mismatch ? ['HOTEL_NAME_MISMATCH'] : []),
           ...(best.vague ? ['VAGUE_CLAIM'] : []),
-          ...(best.aiClaim?.routing === 'auditor_review' ? ['AUDITOR_REVIEW'] : []),
+          ...(best.effectiveRouting === 'auditor_review' ? ['AUDITOR_REVIEW'] : []),
+          ...(best.aiClaim?.routing === 'auto_accept_candidate' && best.effectiveRouting === 'auditor_review' ? ['AUTO_ACCEPT_SAFETY_DOWNGRADE'] : []),
         ])],
       });
     }

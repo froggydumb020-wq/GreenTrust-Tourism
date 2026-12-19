@@ -111,6 +111,18 @@
         "training_examples": 360,
         "training_data": "curated seed/synthetic examples; not real hotel documents",
         "calibration_version": "confidence-calibration-v2",
+        "auto_accept_safety_version": "auto-accept-safety-v1",
+        "auto_accept_gates": {
+          "min_confidence": 0.8,
+          "min_classifier": 0.75,
+          "min_entailment": 0.8,
+          "max_neutral": 0.2,
+          "max_contradiction": 0.1,
+          "min_semantic_calibrated": 0.5,
+          "min_source_quality": 0.9,
+          "min_extraction_confidence": 0.75,
+          "presence_only": "independent or very strong third-party source with stronger confidence/classifier/entailment/semantic thresholds"
+        },
         "confidence_weights": {
           "classifier": 0.36,
           "semantic_calibrated": 0.2,
@@ -136,7 +148,7 @@
         "entailment_model": null,
         "entailment_fallback_reason": null
       },
-      "model_load_seconds": 0.244,
+      "model_load_seconds": 0.254,
       "claims": {
         "examples": 540,
         "claim_detection": {
@@ -423,12 +435,12 @@
           }
         },
         "entailment": {
-          "accuracy": 0.5796,
+          "accuracy": 0.6167,
           "confusion": {
             "entailment": {
-              "entailment": 211,
-              "neutral": 147,
-              "contradiction": 20
+              "entailment": 206,
+              "neutral": 146,
+              "contradiction": 26
             },
             "neutral": {
               "entailment": 2,
@@ -436,23 +448,23 @@
               "contradiction": 0
             },
             "contradiction": {
-              "entailment": 27,
-              "neutral": 31,
-              "contradiction": 50
+              "entailment": 7,
+              "neutral": 26,
+              "contradiction": 75
             }
           },
           "contradiction": {
-            "tp": 50,
-            "fp": 20,
-            "fn": 58,
-            "precision": 0.7143,
-            "recall": 0.463,
-            "f1": 0.5618
+            "tp": 75,
+            "fp": 26,
+            "fn": 33,
+            "precision": 0.7426,
+            "recall": 0.6944,
+            "f1": 0.7177
           }
         },
         "routing": {
           "specified_examples": 297,
-          "accuracy": 0.6061,
+          "accuracy": 0.6431,
           "confusion": {
             "auto_accept_candidate": {
               "auto_accept_candidate": 24,
@@ -460,9 +472,9 @@
               "insufficient_evidence": 19
             },
             "auditor_review": {
-              "auto_accept_candidate": 12,
-              "auditor_review": 130,
-              "insufficient_evidence": 47
+              "auto_accept_candidate": 0,
+              "auditor_review": 141,
+              "insufficient_evidence": 48
             },
             "insufficient_evidence": {
               "auto_accept_candidate": 0,
@@ -470,11 +482,11 @@
               "insufficient_evidence": 26
             }
           },
-          "auto_accept_precision": 0.6667,
-          "false_auto_accept_rate": 0.3333,
-          "false_auto_accept_among_non_auto": 0.0556,
-          "predicted_auto_accept": 36,
-          "auditor_review_recall": 0.6878,
+          "auto_accept_precision": 1.0,
+          "false_auto_accept_rate": 0.0,
+          "false_auto_accept_among_non_auto": 0.0,
+          "predicted_auto_accept": 24,
+          "auditor_review_recall": 0.746,
           "insufficient_evidence_accuracy": 0.963
         },
         "measurement": {
@@ -748,8 +760,8 @@
         "calibration": {
           "definition": "Emitted primary-indicator claim confidence versus whether the primary indicator is an expected supported/contradicted claim candidate.",
           "examples": 384,
-          "brier_score": 0.1017,
-          "expected_calibration_error": 0.2631,
+          "brier_score": 0.1079,
+          "expected_calibration_error": 0.2746,
           "reliability_bins": [
             {
               "range": [
@@ -792,44 +804,44 @@
                 0.4,
                 0.5
               ],
-              "count": 22,
-              "mean_confidence": 0.4716,
-              "observed_rate": 0.9091
+              "count": 26,
+              "mean_confidence": 0.4745,
+              "observed_rate": 0.9231
             },
             {
               "range": [
                 0.5,
                 0.6
               ],
-              "count": 79,
-              "mean_confidence": 0.5491,
-              "observed_rate": 0.962
+              "count": 83,
+              "mean_confidence": 0.5517,
+              "observed_rate": 0.9639
             },
             {
               "range": [
                 0.6,
                 0.7
               ],
-              "count": 63,
-              "mean_confidence": 0.6598,
-              "observed_rate": 0.9841
+              "count": 71,
+              "mean_confidence": 0.6577,
+              "observed_rate": 0.9859
             },
             {
               "range": [
                 0.7,
                 0.8
               ],
-              "count": 94,
-              "mean_confidence": 0.7446,
-              "observed_rate": 0.9894
+              "count": 89,
+              "mean_confidence": 0.7426,
+              "observed_rate": 0.9888
             },
             {
               "range": [
                 0.8,
                 0.9
               ],
-              "count": 81,
-              "mean_confidence": 0.8515,
+              "count": 75,
+              "mean_confidence": 0.8491,
               "observed_rate": 1
             },
             {
@@ -837,18 +849,18 @@
                 0.9,
                 1.0
               ],
-              "count": 44,
-              "mean_confidence": 0.9318,
+              "count": 39,
+              "mean_confidence": 0.9306,
               "observed_rate": 1
             }
           ]
         },
         "latency": {
           "count": 540,
-          "mean_ms": 3.78,
-          "median_ms": 3.71,
-          "p95_ms": 4.25,
-          "max_ms": 7.9
+          "mean_ms": 3.97,
+          "median_ms": 3.78,
+          "p95_ms": 4.82,
+          "max_ms": 24.64
         },
         "predictions": [
           {
@@ -864,7 +876,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8304
           },
           {
@@ -1011,10 +1023,10 @@
               "renewable_energy"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7597
+            "confidence": 0.6035
           },
           {
             "id": "claim-renewable_energy-12",
@@ -1026,10 +1038,10 @@
               "renewable_energy"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7297
+            "confidence": 0.5818
           },
           {
             "id": "claim-renewable_energy-13",
@@ -1112,10 +1124,10 @@
               "renewable_energy"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "neutral",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.5288
+            "confidence": 0.4967
           },
           {
             "id": "claim-renewable_energy-19",
@@ -1445,7 +1457,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8022
           },
           {
@@ -1460,7 +1472,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8433
           },
           {
@@ -1589,10 +1601,10 @@
               "energy_efficiency"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "neutral",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.551
+            "confidence": 0.5035
           },
           {
             "id": "claim-energy_efficiency-12",
@@ -1604,10 +1616,10 @@
               "energy_efficiency"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "neutral",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.5173
+            "confidence": 0.4805
           },
           {
             "id": "claim-energy_efficiency-13",
@@ -2171,10 +2183,10 @@
               "low_carbon_transport"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.9494
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7443
           },
           {
             "id": "claim-low_carbon_transport-12",
@@ -2186,10 +2198,10 @@
               "low_carbon_transport"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.9365
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7333
           },
           {
             "id": "claim-low_carbon_transport-13",
@@ -2242,7 +2254,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8094
           },
           {
@@ -2431,7 +2443,7 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4789
           },
           {
@@ -2619,7 +2631,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8634
           },
           {
@@ -2821,7 +2833,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8932
           },
           {
@@ -2914,7 +2926,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.834
           },
           {
@@ -3047,10 +3059,10 @@
               "rainwater_harvesting"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "neutral",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.5048
+            "confidence": 0.4888
           },
           {
             "id": "claim-rainwater_harvesting-12",
@@ -3146,10 +3158,10 @@
               "rainwater_harvesting"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7606
+            "confidence": 0.6151
           },
           {
             "id": "claim-rainwater_harvesting-19",
@@ -3209,7 +3221,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8231
           },
           {
@@ -3593,10 +3605,10 @@
               "water_monitoring"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "contradiction",
+            "predicted_entailment": "entailment",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6476
+            "confidence": 0.8238
           },
           {
             "id": "claim-water_monitoring-10",
@@ -3608,10 +3620,10 @@
               "water_monitoring"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "contradiction",
+            "predicted_entailment": "entailment",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6445
+            "confidence": 0.8217
           },
           {
             "id": "claim-water_monitoring-11",
@@ -4357,10 +4369,10 @@
               "plastic_reduction"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "contradiction",
+            "predicted_entailment": "entailment",
             "expected_routing": null,
             "predicted_routing": "auditor_review",
-            "confidence": 0.7201
+            "confidence": 0.9204
           },
           {
             "id": "claim-plastic_reduction-03",
@@ -4460,10 +4472,10 @@
               "plastic_reduction"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.9683
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7604
           },
           {
             "id": "claim-plastic_reduction-10",
@@ -4475,10 +4487,10 @@
               "plastic_reduction"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.9456
+            "predicted_routing": "auditor_review",
+            "confidence": 0.74
           },
           {
             "id": "claim-plastic_reduction-11",
@@ -4490,10 +4502,10 @@
               "plastic_reduction"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8977
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7061
           },
           {
             "id": "claim-plastic_reduction-12",
@@ -4505,10 +4517,10 @@
               "plastic_reduction"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8714
+            "predicted_routing": "auditor_review",
+            "confidence": 0.6871
           },
           {
             "id": "claim-plastic_reduction-13",
@@ -4640,7 +4652,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8771
           },
           {
@@ -4943,7 +4955,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.843
           },
           {
@@ -4972,7 +4984,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8089
           },
           {
@@ -5328,10 +5340,10 @@
               "local_sourcing"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8439
+            "predicted_routing": "auditor_review",
+            "confidence": 0.6652
           },
           {
             "id": "claim-local_sourcing-10",
@@ -5343,10 +5355,10 @@
               "local_sourcing"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6895
+            "confidence": 0.5518
           },
           {
             "id": "claim-local_sourcing-11",
@@ -5359,10 +5371,10 @@
               "seasonal_menu"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7616
+            "confidence": 0.6084
           },
           {
             "id": "claim-local_sourcing-12",
@@ -5374,10 +5386,10 @@
               "local_sourcing"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "neutral",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.5796
+            "confidence": 0.5311
           },
           {
             "id": "claim-local_sourcing-13",
@@ -5457,10 +5469,10 @@
               "seasonal_menu"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7845
+            "confidence": 0.6291
           },
           {
             "id": "claim-local_sourcing-19",
@@ -5534,7 +5546,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8726
           },
           {
@@ -5650,10 +5662,10 @@
               "certified_products"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.9238
+            "predicted_routing": "auditor_review",
+            "confidence": 0.723
           },
           {
             "id": "claim-certified_products-12",
@@ -5665,10 +5677,10 @@
               "certified_products"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8823
+            "predicted_routing": "auditor_review",
+            "confidence": 0.6929
           },
           {
             "id": "claim-certified_products-13",
@@ -5800,7 +5812,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8932
           },
           {
@@ -5815,7 +5827,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8786
           },
           {
@@ -5945,10 +5957,10 @@
               "seasonal_menu"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8817
+            "predicted_routing": "auditor_review",
+            "confidence": 0.698
           },
           {
             "id": "claim-seasonal_menu-12",
@@ -5960,10 +5972,10 @@
               "seasonal_menu"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8491
+            "predicted_routing": "auditor_review",
+            "confidence": 0.6748
           },
           {
             "id": "claim-seasonal_menu-13",
@@ -6031,7 +6043,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8716
           },
           {
@@ -6046,10 +6058,10 @@
               "seasonal_menu"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7465
+            "confidence": 0.5987
           },
           {
             "id": "claim-seasonal_menu-19",
@@ -6106,7 +6118,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8274
           },
           {
@@ -6136,7 +6148,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8508
           },
           {
@@ -6294,7 +6306,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8916
           },
           {
@@ -6327,7 +6339,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8395
           },
           {
@@ -6389,7 +6401,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.9005
           },
           {
@@ -6536,10 +6548,10 @@
               "local_employment"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6716
+            "confidence": 0.5432
           },
           {
             "id": "claim-local_employment-12",
@@ -6551,10 +6563,10 @@
               "local_employment"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "neutral",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.5271
+            "confidence": 0.4951
           },
           {
             "id": "claim-local_employment-13",
@@ -6660,7 +6672,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.832
           },
           {
@@ -6705,7 +6717,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8779
           },
           {
@@ -6841,10 +6853,10 @@
               "staff_welfare"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7434
+            "confidence": 0.5922
           },
           {
             "id": "claim-staff_welfare-12",
@@ -6856,10 +6868,10 @@
               "staff_welfare"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6651
+            "confidence": 0.5352
           },
           {
             "id": "claim-staff_welfare-13",
@@ -7002,7 +7014,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8313
           },
           {
@@ -7133,10 +7145,10 @@
               "community_culture"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7936
+            "confidence": 0.6277
           },
           {
             "id": "claim-community_culture-12",
@@ -7148,10 +7160,10 @@
               "community_culture"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7497
+            "confidence": 0.5957
           },
           {
             "id": "claim-community_culture-13",
@@ -7221,7 +7233,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8463
           },
           {
@@ -7235,10 +7247,10 @@
               "community_culture"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.73
+            "confidence": 0.585
           },
           {
             "id": "claim-community_culture-19",
@@ -7590,7 +7602,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8351
           },
           {
@@ -7721,10 +7733,10 @@
               "legal_compliance"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8901
+            "predicted_routing": "auditor_review",
+            "confidence": 0.6971
           },
           {
             "id": "claim-legal_compliance-12",
@@ -7736,10 +7748,10 @@
               "legal_compliance"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.8209
+            "confidence": 0.6461
           },
           {
             "id": "claim-legal_compliance-13",
@@ -7807,7 +7819,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.837
           },
           {
@@ -7837,10 +7849,10 @@
               "legal_compliance"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.9025
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7063
           },
           {
             "id": "claim-legal_compliance-20",
@@ -7869,7 +7881,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8492
           },
           {
@@ -7884,7 +7896,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8281
           },
           {
@@ -8390,7 +8402,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8946
           },
           {
@@ -8716,10 +8728,10 @@
               "reporting_improvement"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": null,
             "predicted_routing": "auditor_review",
-            "confidence": 0.7377
+            "confidence": 0.602
           },
           {
             "id": "claim-reporting_improvement-20",
@@ -8832,27 +8844,27 @@
           },
           "index": {
             "cases": 60,
-            "midpoint_mae": 4.6142,
+            "midpoint_mae": 4.5832,
             "range_hit_rate": 1
           },
           "performance": {
             "cases": 60,
-            "midpoint_mae": 4.7797,
+            "midpoint_mae": 4.7482,
             "range_hit_rate": 1
           },
           "trust": {
             "cases": 60,
-            "midpoint_mae": 8.304,
+            "midpoint_mae": 7.9488,
             "range_hit_rate": 1
           }
         },
         "level_band_accuracy": 1,
         "ai_latency_per_document": {
           "count": 102,
-          "mean_ms": 5.08,
-          "median_ms": 4.69,
-          "p95_ms": 5.04,
-          "max_ms": 52.98
+          "mean_ms": 6.0,
+          "median_ms": 5.14,
+          "p95_ms": 7.09,
+          "max_ms": 46.78
         },
         "rows": [
           {
@@ -8942,10 +8954,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 77.01,
-              "trust": 85.65,
+              "performance": 76.64,
+              "trust": 85.46,
               "coverage": 98,
-              "index": 79.6
+              "index": 79.29
             }
           },
           {
@@ -9035,10 +9047,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 77.08,
-              "trust": 85.65,
+              "performance": 76.71,
+              "trust": 85.46,
               "coverage": 98,
-              "index": 79.65
+              "index": 79.33
             }
           },
           {
@@ -9128,10 +9140,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 77.16,
-              "trust": 85.65,
+              "performance": 76.79,
+              "trust": 85.46,
               "coverage": 98,
-              "index": 79.71
+              "index": 79.39
             }
           },
           {
@@ -9221,10 +9233,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 77.16,
-              "trust": 85.65,
+              "performance": 76.79,
+              "trust": 85.46,
               "coverage": 98,
-              "index": 79.71
+              "index": 79.39
             }
           },
           {
@@ -9314,10 +9326,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 77.23,
-              "trust": 85.65,
+              "performance": 76.86,
+              "trust": 85.46,
               "coverage": 98,
-              "index": 79.76
+              "index": 79.44
             }
           },
           {
@@ -9391,10 +9403,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 52.42,
-              "trust": 71.84,
+              "performance": 52.05,
+              "trust": 71.53,
               "coverage": 68,
-              "index": 58.25
+              "index": 57.89
             }
           },
           {
@@ -9457,10 +9469,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 38.22,
-              "trust": 66.73,
+              "performance": 37.05,
+              "trust": 65.82,
               "coverage": 50,
-              "index": 46.77
+              "index": 45.68
             }
           },
           {
@@ -9671,10 +9683,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 33.44,
-              "trust": 70.46,
+              "performance": 32.27,
+              "trust": 69.75,
               "coverage": 47,
-              "index": 44.55
+              "index": 43.51
             }
           },
           {
@@ -11441,10 +11453,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 0,
-              "trust": 22.5,
+              "performance": 2.45,
+              "trust": 36.25,
               "coverage": 10,
-              "index": 6.75
+              "index": 12.59
             }
           },
           {
@@ -11743,10 +11755,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 3.43,
-              "trust": 42.38,
+              "performance": 1.47,
+              "trust": 26.63,
               "coverage": 9,
-              "index": 15.12
+              "index": 9.02
             }
           },
           {
@@ -11902,10 +11914,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 18.66,
-              "trust": 58.25,
+              "performance": 17.49,
+              "trust": 56.58,
               "coverage": 25,
-              "index": 30.54
+              "index": 29.22
             }
           },
           {
@@ -12115,10 +12127,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 24.59,
-              "trust": 63.25,
+              "performance": 19.74,
+              "trust": 59.25,
               "coverage": 31,
-              "index": 36.19
+              "index": 31.59
             }
           },
           {
@@ -12220,10 +12232,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 4.75,
-              "trust": 51.5,
+              "performance": 3.95,
+              "trust": 49,
               "coverage": 6,
-              "index": 18.77
+              "index": 17.47
             }
           },
           {
@@ -13294,7 +13306,7 @@
           "mean_ms": 0.05,
           "median_ms": 0.05,
           "p95_ms": 0.06,
-          "max_ms": 0.4
+          "max_ms": 0.42
         },
         "predictions": [
           {
@@ -20737,17 +20749,17 @@
           },
           "index": {
             "cases": 60,
-            "midpoint_mae": 8.357,
+            "midpoint_mae": 9.8405,
             "range_hit_rate": 0.9167
           },
           "performance": {
             "cases": 60,
-            "midpoint_mae": 8.3997,
+            "midpoint_mae": 10.2552,
             "range_hit_rate": 0.9167
           },
           "trust": {
             "cases": 60,
-            "midpoint_mae": 11.6018,
+            "midpoint_mae": 10.3208,
             "range_hit_rate": 1
           }
         },
@@ -20830,10 +20842,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 53.89,
-              "trust": 79.17,
+              "performance": 41.31,
+              "trust": 73.5,
               "coverage": 64,
-              "index": 61.47
+              "index": 50.97
             }
           },
           {
@@ -20912,10 +20924,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 53.89,
-              "trust": 79.17,
+              "performance": 41.31,
+              "trust": 73.5,
               "coverage": 64,
-              "index": 61.47
+              "index": 50.97
             }
           },
           {
@@ -20994,10 +21006,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 53.89,
-              "trust": 79.17,
+              "performance": 41.31,
+              "trust": 73.5,
               "coverage": 64,
-              "index": 61.47
+              "index": 50.97
             }
           },
           {
@@ -21076,10 +21088,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 53.89,
-              "trust": 79.17,
+              "performance": 41.31,
+              "trust": 73.5,
               "coverage": 64,
-              "index": 61.47
+              "index": 50.97
             }
           },
           {
@@ -21158,10 +21170,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 53.89,
-              "trust": 79.17,
+              "performance": 41.31,
+              "trust": 73.5,
               "coverage": 64,
-              "index": 61.47
+              "index": 50.97
             }
           },
           {
@@ -21227,10 +21239,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 37.05,
-              "trust": 67.5,
+              "performance": 28.82,
+              "trust": 62.5,
               "coverage": 44,
-              "index": 46.18
+              "index": 38.92
             }
           },
           {
@@ -21288,10 +21300,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 25.39,
-              "trust": 64.5,
+              "performance": 19.75,
+              "trust": 59.5,
               "coverage": 32,
-              "index": 37.12
+              "index": 31.67
             }
           },
           {
@@ -21353,10 +21365,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 28.7,
-              "trust": 65.38,
+              "performance": 21.98,
+              "trust": 59.75,
               "coverage": 33,
-              "index": 39.7
+              "index": 33.31
             }
           },
           {
@@ -21418,10 +21430,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 23.74,
-              "trust": 64.58,
+              "performance": 18.2,
+              "trust": 58.75,
               "coverage": 29,
-              "index": 35.99
+              "index": 30.37
             }
           },
           {
@@ -21484,10 +21496,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 21.89,
-              "trust": 66.5,
+              "performance": 16.42,
+              "trust": 60.25,
               "coverage": 27,
-              "index": 35.27
+              "index": 29.57
             }
           },
           {
@@ -23178,10 +23190,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 3.5,
-              "trust": 56.25,
+              "performance": 2.45,
+              "trust": 48.75,
               "coverage": 5,
-              "index": 19.33
+              "index": 16.34
             }
           },
           {
@@ -23318,10 +23330,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 2.1,
-              "trust": 55.75,
+              "performance": 1.47,
+              "trust": 48.25,
               "coverage": 3,
-              "index": 18.19
+              "index": 15.5
             }
           },
           {
@@ -23412,10 +23424,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 2.1,
-              "trust": 55.75,
+              "performance": 1.47,
+              "trust": 48.25,
               "coverage": 3,
-              "index": 18.19
+              "index": 15.5
             }
           },
           {
@@ -23460,10 +23472,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 1.4,
-              "trust": 55.5,
+              "performance": 0.98,
+              "trust": 48,
               "coverage": 2,
-              "index": 17.63
+              "index": 15.09
             }
           },
           {
@@ -23557,10 +23569,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 11.34,
-              "trust": 56.25,
+              "performance": 8.82,
+              "trust": 51.25,
               "coverage": 15,
-              "index": 24.81
+              "index": 21.55
             }
           },
           {
@@ -23610,10 +23622,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 14.05,
-              "trust": 58.75,
+              "performance": 10.93,
+              "trust": 53.75,
               "coverage": 17,
-              "index": 27.46
+              "index": 23.78
             }
           },
           {
@@ -23663,10 +23675,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 15.26,
-              "trust": 56.75,
+              "performance": 11.87,
+              "trust": 51.75,
               "coverage": 17,
-              "index": 27.71
+              "index": 23.83
             }
           },
           {
@@ -23713,10 +23725,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 9,
-              "trust": 55,
+              "performance": 7,
+              "trust": 50,
               "coverage": 10,
-              "index": 22.8
+              "index": 19.9
             }
           },
           {
@@ -23762,10 +23774,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 4.44,
-              "trust": 56.5,
+              "performance": 3.11,
+              "trust": 49,
               "coverage": 6,
-              "index": 20.06
+              "index": 16.88
             }
           },
           {
@@ -23816,10 +23828,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 25.38,
-              "trust": 64.25,
+              "performance": 19.74,
+              "trust": 59.25,
               "coverage": 31,
-              "index": 37.04
+              "index": 31.59
             }
           },
           {
@@ -23869,10 +23881,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 16.11,
-              "trust": 57,
+              "performance": 12.53,
+              "trust": 52,
               "coverage": 18,
-              "index": 28.38
+              "index": 24.37
             }
           },
           {
@@ -23918,10 +23930,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 3.6,
-              "trust": 53.5,
+              "performance": 2.8,
+              "trust": 48.5,
               "coverage": 4,
-              "index": 18.57
+              "index": 16.51
             }
           },
           {
@@ -23969,10 +23981,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 13.5,
-              "trust": 56.25,
+              "performance": 10.5,
+              "trust": 51.25,
               "coverage": 15,
-              "index": 26.33
+              "index": 22.73
             }
           },
           {
@@ -24040,6 +24052,18 @@
         "training_examples": 360,
         "training_data": "curated seed/synthetic examples; not real hotel documents",
         "calibration_version": "confidence-calibration-v2",
+        "auto_accept_safety_version": "auto-accept-safety-v1",
+        "auto_accept_gates": {
+          "min_confidence": 0.8,
+          "min_classifier": 0.75,
+          "min_entailment": 0.8,
+          "max_neutral": 0.2,
+          "max_contradiction": 0.1,
+          "min_semantic_calibrated": 0.5,
+          "min_source_quality": 0.9,
+          "min_extraction_confidence": 0.75,
+          "presence_only": "independent or very strong third-party source with stronger confidence/classifier/entailment/semantic thresholds"
+        },
         "confidence_weights": {
           "classifier": 0.36,
           "semantic_calibrated": 0.2,
@@ -24065,7 +24089,7 @@
         "entailment_model": "cross-encoder/nli-MiniLM2-L6-H768",
         "entailment_fallback_reason": null
       },
-      "model_load_seconds": 24.27,
+      "model_load_seconds": 23.406,
       "claims": {
         "examples": 540,
         "claim_detection": {
@@ -24352,12 +24376,12 @@
           }
         },
         "entailment": {
-          "accuracy": 0.4315,
+          "accuracy": 0.4537,
           "confusion": {
             "entailment": {
-              "entailment": 133,
+              "entailment": 130,
               "neutral": 208,
-              "contradiction": 37
+              "contradiction": 40
             },
             "neutral": {
               "entailment": 3,
@@ -24365,33 +24389,33 @@
               "contradiction": 4
             },
             "contradiction": {
-              "entailment": 25,
-              "neutral": 30,
-              "contradiction": 53
+              "entailment": 13,
+              "neutral": 27,
+              "contradiction": 68
             }
           },
           "contradiction": {
-            "tp": 53,
-            "fp": 41,
-            "fn": 55,
-            "precision": 0.5638,
-            "recall": 0.4907,
-            "f1": 0.5248
+            "tp": 68,
+            "fp": 44,
+            "fn": 40,
+            "precision": 0.6071,
+            "recall": 0.6296,
+            "f1": 0.6182
           }
         },
         "routing": {
           "specified_examples": 297,
-          "accuracy": 0.6195,
+          "accuracy": 0.6296,
           "confusion": {
             "auto_accept_candidate": {
-              "auto_accept_candidate": 8,
-              "auditor_review": 60,
+              "auto_accept_candidate": 2,
+              "auditor_review": 66,
               "insufficient_evidence": 13
             },
             "auditor_review": {
-              "auto_accept_candidate": 8,
-              "auditor_review": 151,
-              "insufficient_evidence": 30
+              "auto_accept_candidate": 0,
+              "auditor_review": 160,
+              "insufficient_evidence": 29
             },
             "insufficient_evidence": {
               "auto_accept_candidate": 0,
@@ -24399,11 +24423,11 @@
               "insufficient_evidence": 25
             }
           },
-          "auto_accept_precision": 0.5,
-          "false_auto_accept_rate": 0.5,
-          "false_auto_accept_among_non_auto": 0.037,
-          "predicted_auto_accept": 16,
-          "auditor_review_recall": 0.7989,
+          "auto_accept_precision": 1.0,
+          "false_auto_accept_rate": 0.0,
+          "false_auto_accept_among_non_auto": 0.0,
+          "predicted_auto_accept": 2,
+          "auditor_review_recall": 0.8466,
           "insufficient_evidence_accuracy": 0.9259
         },
         "measurement": {
@@ -24597,8 +24621,8 @@
         "calibration": {
           "definition": "Emitted primary-indicator claim confidence versus whether the primary indicator is an expected supported/contradicted claim candidate.",
           "examples": 450,
-          "brier_score": 0.1215,
-          "expected_calibration_error": 0.287,
+          "brier_score": 0.1245,
+          "expected_calibration_error": 0.2923,
           "reliability_bins": [
             {
               "range": [
@@ -24641,27 +24665,27 @@
                 0.4,
                 0.5
               ],
-              "count": 56,
-              "mean_confidence": 0.4626,
-              "observed_rate": 0.8214
+              "count": 57,
+              "mean_confidence": 0.4631,
+              "observed_rate": 0.8246
             },
             {
               "range": [
                 0.5,
                 0.6
               ],
-              "count": 61,
-              "mean_confidence": 0.5499,
-              "observed_rate": 0.9016
+              "count": 65,
+              "mean_confidence": 0.5508,
+              "observed_rate": 0.9077
             },
             {
               "range": [
                 0.6,
                 0.7
               ],
-              "count": 127,
-              "mean_confidence": 0.6497,
-              "observed_rate": 0.9921
+              "count": 132,
+              "mean_confidence": 0.6496,
+              "observed_rate": 0.9924
             },
             {
               "range": [
@@ -24669,7 +24693,7 @@
                 0.8
               ],
               "count": 118,
-              "mean_confidence": 0.7462,
+              "mean_confidence": 0.747,
               "observed_rate": 1
             },
             {
@@ -24677,8 +24701,8 @@
                 0.8,
                 0.9
               ],
-              "count": 81,
-              "mean_confidence": 0.8394,
+              "count": 72,
+              "mean_confidence": 0.839,
               "observed_rate": 1
             },
             {
@@ -24686,18 +24710,18 @@
                 0.9,
                 1.0
               ],
-              "count": 5,
-              "mean_confidence": 0.9192,
+              "count": 4,
+              "mean_confidence": 0.9152,
               "observed_rate": 1
             }
           ]
         },
         "latency": {
           "count": 540,
-          "mean_ms": 231.98,
-          "median_ms": 199.81,
-          "p95_ms": 509.66,
-          "max_ms": 884.59
+          "mean_ms": 203.16,
+          "median_ms": 192.74,
+          "p95_ms": 415.59,
+          "max_ms": 794.28
         },
         "predictions": [
           {
@@ -24869,7 +24893,7 @@
             "predicted_entailment": "neutral",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6433
+            "confidence": 0.5709
           },
           {
             "id": "claim-renewable_energy-12",
@@ -24882,10 +24906,10 @@
               "renewable_energy"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "neutral",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6379
+            "confidence": 0.5653
           },
           {
             "id": "claim-renewable_energy-13",
@@ -24974,7 +24998,7 @@
             "predicted_entailment": "entailment",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7078
+            "confidence": 0.6372
           },
           {
             "id": "claim-renewable_energy-19",
@@ -25315,7 +25339,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": "auto_accept_candidate",
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8162
           },
           {
@@ -25332,7 +25356,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8036
           },
           {
@@ -25347,7 +25371,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8317
           },
           {
@@ -25480,7 +25504,7 @@
             "predicted_entailment": "entailment",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.5551
+            "confidence": 0.5412
           },
           {
             "id": "claim-energy_efficiency-12",
@@ -25761,7 +25785,7 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4802
           },
           {
@@ -25776,7 +25800,7 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4926
           },
           {
@@ -25791,7 +25815,7 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "neutral",
             "expected_routing": "auditor_review",
-            "predicted_routing": "insufficient_evidence",
+            "predicted_routing": "auditor_review",
             "confidence": 0.4434
           },
           {
@@ -25832,7 +25856,7 @@
             "expected_entailment": "neutral",
             "predicted_entailment": "contradiction",
             "expected_routing": null,
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.487
           },
           {
@@ -26086,10 +26110,10 @@
               "low_carbon_transport"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8447
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7427
           },
           {
             "id": "claim-low_carbon_transport-12",
@@ -26104,7 +26128,7 @@
             "predicted_entailment": "neutral",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.8325
+            "confidence": 0.7315
           },
           {
             "id": "claim-low_carbon_transport-13",
@@ -26189,7 +26213,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "neutral",
             "expected_routing": "auditor_review",
-            "predicted_routing": "insufficient_evidence",
+            "predicted_routing": "auditor_review",
             "confidence": 0.4718
           },
           {
@@ -26345,7 +26369,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4625
           },
           {
@@ -26379,7 +26403,7 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4548
           },
           {
@@ -26550,7 +26574,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8591
           },
           {
@@ -26565,7 +26589,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8526
           },
           {
@@ -26581,7 +26605,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8857
           },
           {
@@ -26627,7 +26651,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": "auto_accept_candidate",
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8384
           },
           {
@@ -26776,7 +26800,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8134
           },
           {
@@ -26794,7 +26818,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8442
           },
           {
@@ -26872,7 +26896,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.813
           },
           {
@@ -27008,10 +27032,10 @@
               "rainwater_harvesting"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6568
+            "confidence": 0.5823
           },
           {
             "id": "claim-rainwater_harvesting-12",
@@ -27024,10 +27048,10 @@
               "water_monitoring"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.5936
+            "confidence": 0.5283
           },
           {
             "id": "claim-rainwater_harvesting-13",
@@ -27115,10 +27139,10 @@
               "rainwater_harvesting"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8009
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7035
           },
           {
             "id": "claim-rainwater_harvesting-19",
@@ -27162,7 +27186,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8603
           },
           {
@@ -27399,7 +27423,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8442
           },
           {
@@ -27581,10 +27605,10 @@
               "water_monitoring"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "contradiction",
+            "predicted_entailment": "entailment",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6412
+            "confidence": 0.7288
           },
           {
             "id": "claim-water_monitoring-10",
@@ -27600,7 +27624,7 @@
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6399
+            "confidence": 0.7285
           },
           {
             "id": "claim-water_monitoring-11",
@@ -27625,10 +27649,10 @@
               "water_monitoring"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "neutral",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.518
+            "confidence": 0.4979
           },
           {
             "id": "claim-water_monitoring-13",
@@ -27701,7 +27725,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.9117
           },
           {
@@ -27799,7 +27823,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8398
           },
           {
@@ -28075,7 +28099,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.854
           },
           {
@@ -28091,7 +28115,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8398
           },
           {
@@ -28315,7 +28339,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8274
           },
           {
@@ -28377,7 +28401,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8735
           },
           {
@@ -28390,10 +28414,10 @@
               "plastic_reduction"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "contradiction",
+            "predicted_entailment": "entailment",
             "expected_routing": null,
             "predicted_routing": "auditor_review",
-            "confidence": 0.7561
+            "confidence": 0.8584
           },
           {
             "id": "claim-plastic_reduction-03",
@@ -28423,7 +28447,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8634
           },
           {
@@ -28485,7 +28509,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4925
           },
           {
@@ -28501,7 +28525,7 @@
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.866
+            "confidence": 0.7624
           },
           {
             "id": "claim-plastic_reduction-10",
@@ -28516,7 +28540,7 @@
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.845
+            "confidence": 0.7423
           },
           {
             "id": "claim-plastic_reduction-11",
@@ -28530,8 +28554,8 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "entailment",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8786
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7875
           },
           {
             "id": "claim-plastic_reduction-12",
@@ -28545,8 +28569,8 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "entailment",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8633
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7733
           },
           {
             "id": "claim-plastic_reduction-13",
@@ -28618,7 +28642,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8803
           },
           {
@@ -28651,7 +28675,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "contradiction",
             "expected_routing": null,
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4377
           },
           {
@@ -28681,7 +28705,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8337
           },
           {
@@ -28874,7 +28898,7 @@
             "expected_entailment": "neutral",
             "predicted_entailment": "contradiction",
             "expected_routing": null,
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4612
           },
           {
@@ -28904,7 +28928,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "contradiction",
             "expected_routing": null,
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4418
           },
           {
@@ -28985,7 +29009,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8608
           },
           {
@@ -29233,7 +29257,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8492
           },
           {
@@ -29294,7 +29318,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8659
           },
           {
@@ -29325,7 +29349,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "contradiction",
             "expected_routing": null,
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4884
           },
           {
@@ -29357,7 +29381,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": "auto_accept_candidate",
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8117
           },
           {
@@ -29417,10 +29441,10 @@
               "local_sourcing"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7765
+            "confidence": 0.6832
           },
           {
             "id": "claim-local_sourcing-10",
@@ -29433,10 +29457,10 @@
               "supplier_policy"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.658
+            "confidence": 0.5811
           },
           {
             "id": "claim-local_sourcing-11",
@@ -29449,10 +29473,10 @@
               "seasonal_menu"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7551
+            "confidence": 0.6678
           },
           {
             "id": "claim-local_sourcing-12",
@@ -29465,10 +29489,10 @@
               "seasonal_menu"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7019
+            "confidence": 0.6284
           },
           {
             "id": "claim-local_sourcing-13",
@@ -29492,7 +29516,7 @@
             "expected_entailment": "neutral",
             "predicted_entailment": "contradiction",
             "expected_routing": null,
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4686
           },
           {
@@ -29523,7 +29547,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "contradiction",
             "expected_routing": null,
-            "predicted_routing": "auditor_review",
+            "predicted_routing": "insufficient_evidence",
             "confidence": 0.4828
           },
           {
@@ -29540,7 +29564,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8716
           },
           {
@@ -29555,10 +29579,10 @@
               "seasonal_menu"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7506
+            "confidence": 0.6643
           },
           {
             "id": "claim-local_sourcing-19",
@@ -29619,7 +29643,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.845
           },
           {
@@ -29634,7 +29658,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.895
           },
           {
@@ -29756,10 +29780,10 @@
               "certified_products"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8372
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7371
           },
           {
             "id": "claim-certified_products-12",
@@ -29771,10 +29795,10 @@
               "certified_products"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8111
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7172
           },
           {
             "id": "claim-certified_products-13",
@@ -29828,7 +29852,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8377
           },
           {
@@ -29924,7 +29948,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8141
           },
           {
@@ -29986,7 +30010,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": "auto_accept_candidate",
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8153
           },
           {
@@ -30060,10 +30084,10 @@
               "seasonal_menu"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8789
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7758
           },
           {
             "id": "claim-seasonal_menu-12",
@@ -30078,8 +30102,8 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "entailment",
             "expected_routing": "auditor_review",
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.9355
+            "predicted_routing": "auditor_review",
+            "confidence": 0.834
           },
           {
             "id": "claim-seasonal_menu-13",
@@ -30166,10 +30190,10 @@
               "seasonal_menu"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7533
+            "confidence": 0.6661
           },
           {
             "id": "claim-seasonal_menu-19",
@@ -30211,7 +30235,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.873
           },
           {
@@ -30277,7 +30301,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": "auto_accept_candidate",
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8624
           },
           {
@@ -30424,7 +30448,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8151
           },
           {
@@ -30456,7 +30480,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.801
           },
           {
@@ -30593,7 +30617,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": "auto_accept_candidate",
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8309
           },
           {
@@ -30666,10 +30690,10 @@
               "local_employment"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7174
+            "confidence": 0.6454
           },
           {
             "id": "claim-local_employment-12",
@@ -30684,7 +30708,7 @@
             "predicted_entailment": "entailment",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6291
+            "confidence": 0.6044
           },
           {
             "id": "claim-local_employment-13",
@@ -30973,10 +30997,10 @@
               "staff_welfare"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "neutral",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.5452
+            "confidence": 0.5222
           },
           {
             "id": "claim-staff_welfare-12",
@@ -30988,10 +31012,10 @@
               "staff_welfare"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "neutral",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
-            "predicted_routing": "insufficient_evidence",
-            "confidence": 0.4573
+            "predicted_routing": "auditor_review",
+            "confidence": 0.4504
           },
           {
             "id": "claim-staff_welfare-13",
@@ -31120,7 +31144,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.9054
           },
           {
@@ -31267,10 +31291,10 @@
               "community_culture"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "neutral",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7005
+            "confidence": 0.6218
           },
           {
             "id": "claim-community_culture-12",
@@ -31282,10 +31306,10 @@
               "community_culture"
             ],
             "expected_entailment": "contradiction",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.6549
+            "confidence": 0.5842
           },
           {
             "id": "claim-community_culture-13",
@@ -31353,7 +31377,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8719
           },
           {
@@ -31371,7 +31395,7 @@
             "predicted_entailment": "neutral",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7062
+            "confidence": 0.624
           },
           {
             "id": "claim-community_culture-19",
@@ -31415,7 +31439,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8821
           },
           {
@@ -31445,7 +31469,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8166
           },
           {
@@ -31581,7 +31605,7 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "neutral",
             "expected_routing": "auditor_review",
-            "predicted_routing": "insufficient_evidence",
+            "predicted_routing": "auditor_review",
             "confidence": 0.4698
           },
           {
@@ -31712,7 +31736,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8563
           },
           {
@@ -31865,7 +31889,7 @@
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7854
+            "confidence": 0.6904
           },
           {
             "id": "claim-legal_compliance-12",
@@ -31880,7 +31904,7 @@
             "predicted_entailment": "contradiction",
             "expected_routing": "auditor_review",
             "predicted_routing": "auditor_review",
-            "confidence": 0.7143
+            "confidence": 0.6299
           },
           {
             "id": "claim-legal_compliance-13",
@@ -31950,7 +31974,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8106
           },
           {
@@ -31981,10 +32005,10 @@
               "sustainability_policy"
             ],
             "expected_entailment": "entailment",
-            "predicted_entailment": "entailment",
+            "predicted_entailment": "contradiction",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
-            "confidence": 0.8139
+            "predicted_routing": "auditor_review",
+            "confidence": 0.7156
           },
           {
             "id": "claim-legal_compliance-20",
@@ -32184,7 +32208,7 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "neutral",
             "expected_routing": "auditor_review",
-            "predicted_routing": "insufficient_evidence",
+            "predicted_routing": "auditor_review",
             "confidence": 0.4836
           },
           {
@@ -32317,7 +32341,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8526
           },
           {
@@ -32463,7 +32487,7 @@
             "expected_entailment": "contradiction",
             "predicted_entailment": "neutral",
             "expected_routing": "auditor_review",
-            "predicted_routing": "insufficient_evidence",
+            "predicted_routing": "auditor_review",
             "confidence": 0.4906
           },
           {
@@ -32547,7 +32571,7 @@
             "expected_entailment": "entailment",
             "predicted_entailment": "entailment",
             "expected_routing": null,
-            "predicted_routing": "auto_accept_candidate",
+            "predicted_routing": "auditor_review",
             "confidence": 0.8165
           },
           {
@@ -32880,7 +32904,7 @@
             "predicted_entailment": "neutral",
             "expected_routing": null,
             "predicted_routing": "auditor_review",
-            "confidence": 0.7214
+            "confidence": 0.6405
           },
           {
             "id": "claim-reporting_improvement-20",
@@ -32993,27 +33017,27 @@
           },
           "index": {
             "cases": 60,
-            "midpoint_mae": 4.994,
-            "range_hit_rate": 1
+            "midpoint_mae": 5.2607,
+            "range_hit_rate": 0.9167
           },
           "performance": {
             "cases": 60,
-            "midpoint_mae": 5.0708,
-            "range_hit_rate": 1
+            "midpoint_mae": 5.3718,
+            "range_hit_rate": 0.9167
           },
           "trust": {
             "cases": 60,
-            "midpoint_mae": 6.804,
+            "midpoint_mae": 6.9982,
             "range_hit_rate": 1
           }
         },
-        "level_band_accuracy": 1,
+        "level_band_accuracy": 0.9167,
         "ai_latency_per_document": {
           "count": 102,
-          "mean_ms": 1135.02,
-          "median_ms": 1094.8,
-          "p95_ms": 2112.0,
-          "max_ms": 3453.78
+          "mean_ms": 878.54,
+          "median_ms": 915.42,
+          "p95_ms": 1389.14,
+          "max_ms": 1500.69
         },
         "rows": [
           {
@@ -33085,8 +33109,8 @@
               "Silver",
               "Gold"
             ],
-            "predicted_level": "Silver",
-            "level_in_band": true,
+            "predicted_level": "Bronze",
+            "level_in_band": false,
             "expected_score_ranges": {
               "performance": [
                 65,
@@ -33106,10 +33130,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 66.04,
-              "trust": 76.38,
+              "performance": 63.87,
+              "trust": 75.71,
               "coverage": 98,
-              "index": 69.14
+              "index": 67.42
             }
           },
           {
@@ -33181,8 +33205,8 @@
               "Silver",
               "Gold"
             ],
-            "predicted_level": "Silver",
-            "level_in_band": true,
+            "predicted_level": "Bronze",
+            "level_in_band": false,
             "expected_score_ranges": {
               "performance": [
                 65,
@@ -33202,10 +33226,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 66.09,
-              "trust": 76.38,
+              "performance": 63.92,
+              "trust": 75.71,
               "coverage": 98,
-              "index": 69.18
+              "index": 67.46
             }
           },
           {
@@ -33277,8 +33301,8 @@
               "Silver",
               "Gold"
             ],
-            "predicted_level": "Silver",
-            "level_in_band": true,
+            "predicted_level": "Bronze",
+            "level_in_band": false,
             "expected_score_ranges": {
               "performance": [
                 65,
@@ -33298,10 +33322,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 66.15,
-              "trust": 76.38,
+              "performance": 63.98,
+              "trust": 75.71,
               "coverage": 98,
-              "index": 69.22
+              "index": 67.5
             }
           },
           {
@@ -33373,8 +33397,8 @@
               "Silver",
               "Gold"
             ],
-            "predicted_level": "Silver",
-            "level_in_band": true,
+            "predicted_level": "Bronze",
+            "level_in_band": false,
             "expected_score_ranges": {
               "performance": [
                 65,
@@ -33394,10 +33418,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 66.15,
-              "trust": 76.38,
+              "performance": 63.98,
+              "trust": 75.71,
               "coverage": 98,
-              "index": 69.22
+              "index": 67.5
             }
           },
           {
@@ -33469,8 +33493,8 @@
               "Silver",
               "Gold"
             ],
-            "predicted_level": "Silver",
-            "level_in_band": true,
+            "predicted_level": "Bronze",
+            "level_in_band": false,
             "expected_score_ranges": {
               "performance": [
                 65,
@@ -33490,10 +33514,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 66.2,
-              "trust": 76.38,
+              "performance": 64.03,
+              "trust": 75.71,
               "coverage": 98,
-              "index": 69.25
+              "index": 67.53
             }
           },
           {
@@ -33705,10 +33729,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 33.12,
-              "trust": 66.02,
+              "performance": 31.37,
+              "trust": 65.25,
               "coverage": 47,
-              "index": 42.99
+              "index": 41.53
             }
           },
           {
@@ -33780,10 +33804,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 34.71,
-              "trust": 60.96,
+              "performance": 32.54,
+              "trust": 59.71,
               "coverage": 51,
-              "index": 42.59
+              "index": 40.69
             }
           },
           {
@@ -33855,10 +33879,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 33.4,
-              "trust": 58.06,
+              "performance": 32.98,
+              "trust": 57.59,
               "coverage": 58,
-              "index": 40.8
+              "index": 40.36
             }
           },
           {
@@ -35671,10 +35695,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 1.4,
-              "trust": 27.08,
+              "performance": 3.85,
+              "trust": 36.92,
               "coverage": 15,
-              "index": 9.1
+              "index": 13.77
             }
           },
           {
@@ -35724,10 +35748,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 7.56,
-              "trust": 41.25,
+              "performance": 6.93,
+              "trust": 39.38,
               "coverage": 15,
-              "index": 17.67
+              "index": 16.67
             }
           },
           {
@@ -35827,10 +35851,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 2.24,
-              "trust": 27.83,
+              "performance": 0,
+              "trust": 24.5,
               "coverage": 18,
-              "index": 9.92
+              "index": 7.35
             }
           },
           {
@@ -35978,10 +36002,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 1.96,
-              "trust": 33.17,
+              "performance": 0,
+              "trust": 21.5,
               "coverage": 6,
-              "index": 11.32
+              "index": 6.45
             }
           },
           {
@@ -36251,10 +36275,10 @@
               ]
             },
             "actual_scores": {
-              "performance": 13.04,
-              "trust": 48.5,
+              "performance": 11.29,
+              "trust": 46.5,
               "coverage": 18,
-              "index": 23.68
+              "index": 21.85
             }
           },
           {

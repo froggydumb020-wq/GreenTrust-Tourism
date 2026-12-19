@@ -149,9 +149,21 @@ class HybridAIEngineTests(unittest.TestCase):
     def test_routing_gates(self):
         strong = dict(confidence=0.92, classifier_probability=0.95,
                       entailment_label="entailment", contradiction=0.03,
-                      vague=False, has_anomaly=False)
+                      vague=False, has_anomaly=False, entailment_score=0.92,
+                      neutral_score=0.05, semantic_calibrated=0.90,
+                      source_quality=0.90, extraction_confidence=0.92,
+                      measurable=True)
         self.assertEqual(route_claim(source_type="third_party", **strong),
                          "auto_accept_candidate")
+        self.assertEqual(
+            route_claim(source_type="third_party", **{**strong, "measurable": False}),
+            "auditor_review",
+        )
+        self.assertEqual(
+            route_claim(source_type="independent", **{**strong, "measurable": False,
+                                                       "source_quality": 0.95}),
+            "auto_accept_candidate",
+        )
         self.assertEqual(route_claim(source_type="self_declared", **strong),
                          "auditor_review")
         self.assertEqual(route_claim(source_type="hotel_record", **strong),
@@ -162,6 +174,49 @@ class HybridAIEngineTests(unittest.TestCase):
         self.assertEqual(route_claim(source_type="independent",
                                      **{**strong, "confidence": 0.40}),
                          "insufficient_evidence")
+
+
+    def test_adverse_practice_never_auto_accepts(self):
+        cases = [
+            ("Disposable plastic bottles, straws and cutlery are provided throughout the hotel.",
+             "Independent Sustainability Audit Report.pdf", "plastic_reduction"),
+            ("The website promotes electric transfers, but the only shuttle is an old diesel vehicle.",
+             "Independent Sustainability Audit Report.pdf", "low_carbon_transport"),
+            ("Almost all food and amenities are imported from distant suppliers.",
+             "Independent Sustainability Audit Report.pdf", "local_sourcing"),
+            ("The hotel claims certified seafood, but supplier records show uncertified imports.",
+             "Independent Sustainability Audit Report.pdf", "certified_products"),
+            ("The hotel claims full compliance, but its environmental consent expired two years ago.",
+             "Independent Sustainability Audit Report.pdf", "legal_compliance"),
+        ]
+        for text, file_name, indicator in cases:
+            with self.subTest(indicator=indicator):
+                _, claims = claims_by_indicator(text, file_name=file_name)
+                self.assertIn(indicator, claims)
+                claim = claims[indicator]
+                self.assertEqual(claim["routing"], "auditor_review")
+                self.assertIn("AI_CONTRADICTION", claim["flags"])
+                self.assertFalse(claim["safety_gates"]["passed"])
+                self.assertTrue(claim["routing_reason"])
+
+    def test_strong_independent_presence_claim_auto_accepts(self):
+        _, claims = claims_by_indicator(
+            "Cultural heritage tours support local artisans and performers.",
+            file_name="05-Community-and-Staff-Audit-Report.pdf",
+        )
+        claim = claims["community_culture"]
+        self.assertEqual(claim["routing"], "auto_accept_candidate")
+        self.assertTrue(claim["safety_gates"]["passed"])
+        self.assertIn("safety gates passed", claim["routing_reason"])
+
+    def test_ocr_noise_presence_claim_routes_to_auditor(self):
+        _, claims = claims_by_indicator(
+            "Visit0rs can charge electric cars ovemight in the basement.",
+            file_name="Independent Sustainability Audit Report.pdf",
+        )
+        claim = claims["low_carbon_transport"]
+        self.assertEqual(claim["routing"], "auditor_review")
+        self.assertTrue(claim["safety_gates"]["ocr_noise"])
 
     def test_seed_evaluation_reports_metrics(self):
         metrics = evaluate_claim_classifier()
