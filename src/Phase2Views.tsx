@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   AlertTriangle, Award, BadgeCheck, Check, ClipboardCheck, ExternalLink,
-  Leaf, Loader2, QrCode, RefreshCw, ShieldCheck, X,
+  ChevronDown, Leaf, Loader2, QrCode, RefreshCw, ShieldCheck, X,
 } from 'lucide-react';
 import {
   CLAIM_STATUS_LABELS,
@@ -114,7 +114,7 @@ export function usePhase2(account: Hotel, backendOnline: boolean, targetHotelId?
           ...item,
           status: decision === 'approve' ? 'VERIFIED' : decision === 'reject' ? 'CONTRADICTED' : 'SELF_DECLARED',
           evidence_multiplier: decision === 'approve' ? 1 : decision === 'reject' ? 0 : 0.4,
-          verified_points: decision === 'reject' ? 0 : Math.round(item.max_points * (decision === 'approve' ? 1 : 0.4) * 100) / 100,
+          verified_points: decision === 'reject' ? 0 : Math.round(item.max_points * (item.achievement ?? 0.7) * (decision === 'approve' ? 1 : 0.4) * 100) / 100,
           auditor_reviewed: true,
           auditor_decision: decision,
         };
@@ -237,8 +237,115 @@ function AiSignals({ claim }: { claim: Claim }) {
   );
 }
 
+function formatPoints(value: number): string {
+  return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0$/, '');
+}
+
+function sourceLabel(claim: Claim): string {
+  switch (claim.source_type) {
+    case 'independent': return 'Independent evidence';
+    case 'auditor': return 'Auditor-approved evidence';
+    case 'third_party': return 'Third-party bill / invoice / vendor record';
+    case 'hotel_record': return 'Hotel record';
+    case 'self_declared': return 'Self-declared by hotel';
+    default: return (claim.source_type || 'Evidence source not recorded').replace(/_/g, ' ');
+  }
+}
+
+function measuredLabel(claim: Claim): string | null {
+  if (claim.measurable_value === null || claim.measurable_value === undefined) return null;
+  return claim.measurable_unit === 'percent'
+    ? `${claim.measurable_value}%`
+    : `${claim.measurable_value.toLocaleString()} ${claim.measurable_unit || ''}`.trim();
+}
+
+function whyPointsLost(claim: Claim): string {
+  const achievement = claim.achievement ?? 0;
+  if (claim.status === 'CONTRADICTED' || claim.evidence_multiplier === 0) {
+    return 'No points: the evidence contradicts the claim or the auditor rejected it.';
+  }
+  if (claim.status === 'EXPIRED') {
+    return 'Points are heavily reduced because the evidence is expired.';
+  }
+  const reasons: string[] = [];
+  if (achievement < 1) {
+    reasons.push(measuredLabel(claim)
+      ? `achievement is ${percent(achievement)} because the measured result has not reached the full target`
+      : `achievement is ${percent(achievement)} because this is presence-only evidence without a measurable result`);
+  }
+  if (claim.evidence_multiplier < 1) {
+    reasons.push(`evidence multiplier is ×${claim.evidence_multiplier} because the proof is ${sourceLabel(claim).toLowerCase()}, not independent/auditor-approved proof`);
+  }
+  if (!reasons.length) return 'Full points: target achievement and strongest evidence are both present.';
+  return `Points lost because ${reasons.join(' and ')}.`;
+}
+
+function improvementSuggestion(claim: Claim): string {
+  if (claim.status === 'CONTRADICTED') return 'Correct the practice, upload fresh supporting evidence, and ask for auditor re-review.';
+  if (claim.status === 'EXPIRED') return 'Renew the document/certificate and upload the current version.';
+  if (claim.status === 'SELF_DECLARED' || claim.ai_routing === 'auditor_review') {
+    return 'Ask the auditor to approve this claim, or upload stronger third-party/independent proof.';
+  }
+  if ((claim.achievement ?? 0) < 1 && measuredLabel(claim)) {
+    return 'Improve the measured result towards the target and upload updated evidence.';
+  }
+  if ((claim.achievement ?? 0) < 1) {
+    return 'Add a measurable value, such as a percentage, quantity, date or completion rate.';
+  }
+  if (claim.evidence_multiplier < 1) {
+    return 'Get independent verification or auditor approval to raise the evidence multiplier to ×1.';
+  }
+  return 'Maintain this practice and keep evidence current.';
+}
+
+function ClaimScoreExplanation({ claim }: { claim: Claim }) {
+  const achievement = claim.achievement;
+  const lost = Math.max(0, Math.round((claim.max_points - claim.verified_points) * 100) / 100);
+  const measured = measuredLabel(claim);
+  return (
+    <article className="score-claim-explanation">
+      <div className="score-claim-heading">
+        <div>
+          <h3>{claim.label}</h3>
+          <p>{claim.evidence_snippet || claim.claim_text || 'Evidence snippet not available.'}</p>
+          <small>{claim.evidence_file_name || 'Evidence file not recorded'}{claim.evidence_reference ? ` · ${claim.evidence_reference}` : ''}</small>
+        </div>
+        <div className="score-claim-side">
+          <ClaimStatusPill status={claim.status} />
+          <strong>{formatPoints(claim.verified_points)}/{formatPoints(claim.max_points)} pts</strong>
+          <span>{lost > 0 ? `${formatPoints(lost)} pts lost` : 'No points lost'}</span>
+        </div>
+      </div>
+
+      <div className="score-formula" aria-label={`Calculation for ${claim.label}`}>
+        <span>Maximum <strong>{formatPoints(claim.max_points)}</strong></span>
+        <b>×</b>
+        <span>Achievement <strong>{achievement === undefined ? 'not recorded' : percent(achievement)}</strong></span>
+        <b>×</b>
+        <span>Evidence <strong>×{claim.evidence_multiplier}</strong></span>
+        <b>=</b>
+        <span>Earned <strong>{formatPoints(claim.verified_points)} pts</strong></span>
+      </div>
+
+      <dl className="score-claim-facts">
+        <div><dt>Status</dt><dd>{claim.status_label || CLAIM_STATUS_LABELS[claim.status]}</dd></div>
+        <div><dt>Evidence source</dt><dd>{sourceLabel(claim)}</dd></div>
+        {measured && <div><dt>Measured value</dt><dd>{measured}</dd></div>}
+        <div><dt>Why points were lost</dt><dd>{whyPointsLost(claim)}</dd></div>
+        <div><dt>How to improve</dt><dd>{improvementSuggestion(claim)}</dd></div>
+      </dl>
+    </article>
+  );
+}
+
 export function ScoreView({ phase2 }: { phase2: ReturnType<typeof usePhase2> }) {
   const { score, flags, busy, analyse } = phase2;
+  const [openCategory, setOpenCategory] = useState<string | null>(score.category_breakdown[0]?.category || null);
+  const categoryClaimTotal = (category: string) => Math.round(
+    phase2.claims.filter((claim) => claim.category === category)
+      .reduce((sum, claim) => sum + claim.verified_points, 0) * 100,
+  ) / 100;
+
   return <>
     <Phase2Header
       eyebrow="PHASE 2 · VERIFICATION"
@@ -252,20 +359,60 @@ export function ScoreView({ phase2 }: { phase2: ReturnType<typeof usePhase2> }) 
         <span>Green Trust Index</span><strong>{score.green_trust_index}</strong>
         <small>{score.credential_level} level · {score.scoring_version}</small>
       </div>
-      <div className="score-card"><Leaf size={20} /><span>Sustainability performance</span><strong>{score.performance_score}/100</strong><small>Verified points after evidence multipliers</small></div>
+      <div className="score-card"><Leaf size={20} /><span>Sustainability performance</span><strong>{score.performance_score}/100</strong><small>Sum of earned category points</small></div>
       <div className="score-card"><ShieldCheck size={20} /><span>Evidence trust</span><strong>{score.trust_score}/100</strong><small>Completeness, source, recency, consistency, auditor</small></div>
-      <div className="score-card"><ClipboardCheck size={20} /><span>Evidence coverage</span><strong>{score.coverage_percent}%</strong><small>Missing evidence cannot be hidden</small></div>
+      <div className="score-card"><ClipboardCheck size={20} /><span>Evidence coverage</span><strong>{score.coverage_percent}%</strong><small>How much of the checklist was assessed</small></div>
+    </section>
+
+    <section className="score-explainer" aria-label="How to read the score">
+      <h2>How to read this score</h2>
+      <p><strong>Assessed / found = coverage.</strong> It means evidence was found for that indicator. It does not mean full marks.</p>
+      <p><strong>Earned points = maximum points × achievement × evidence strength.</strong> A hotel loses points when the result is below target or the proof is weak.</p>
+      <p><strong>Performance is the sum of earned category points.</strong> Tap any category below to see every indicator calculation.</p>
     </section>
 
     <section className="section-heading"><div><p className="eyebrow">CATEGORY BREAKDOWN</p><h2>Where points came from</h2></div></section>
     <div className="category-list">
-      {score.category_breakdown.map((item) => (
-        <div className="category-row" key={item.category}>
-          <div><strong>{item.label}</strong><span>{item.claims_found}/{item.indicators_total} indicators found · assessed {item.assessed_weight}/{item.weight}</span></div>
-          <div className="progress-track"><i style={{ width: `${Math.min(100, item.weight ? item.verified_points / item.weight * 100 : 0)}%` }} /></div>
-          <b>{item.verified_points}/{item.weight}</b>
-        </div>
-      ))}
+      {score.category_breakdown.map((item) => {
+        const claims = phase2.claims.filter((claim) => claim.category === item.category);
+        const expanded = openCategory === item.category;
+        const detailTotal = categoryClaimTotal(item.category);
+        const panelId = `score-category-${item.category}`;
+        return (
+          <section className={`category-panel ${expanded ? 'expanded' : ''}`} key={item.category}>
+            <button
+              type="button"
+              className="category-row category-toggle"
+              aria-expanded={expanded}
+              aria-controls={panelId}
+              onClick={() => setOpenCategory(expanded ? null : item.category)}
+            >
+              <span className="category-title">
+                <strong>{item.label}</strong>
+                <span>{item.claims_found}/{item.indicators_total} indicators found · assessed {item.assessed_weight}/{item.weight} · tap to {expanded ? 'hide' : 'see'} calculation</span>
+              </span>
+              <span className="progress-track" aria-hidden="true"><i style={{ width: `${Math.min(100, item.weight ? item.verified_points / item.weight * 100 : 0)}%` }} /></span>
+              <b>{formatPoints(item.verified_points)}/{item.weight}</b>
+              <ChevronDown className="category-chevron" size={18} aria-hidden="true" />
+            </button>
+            {expanded && (
+              <div className="category-details" id={panelId}>
+                <p className="category-total-check">
+                  Category earned points: <strong>{formatPoints(item.verified_points)}/{item.weight}</strong>
+                  {claims.length > 0 && <> · Indicator detail total: <strong>{formatPoints(detailTotal)} pts</strong></>}
+                </p>
+                {claims.length ? claims.map((claim) => (
+                  <ClaimScoreExplanation claim={claim} key={claim.claim_id} />
+                )) : (
+                  <div className="empty-state">
+                    No indicator claim detail is available for this category yet. Run analysis again after uploading processed documents.
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        );
+      })}
     </div>
 
     <section className="section-heading"><div><p className="eyebrow">ANTI-GREENWASHING</p><h2>Flags to fix</h2></div></section>
