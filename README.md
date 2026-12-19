@@ -225,7 +225,8 @@ Processed documents (Phase 1)
   → hybrid AI claim extraction (semantic retrieval + ML classifier + entailment)
   → confidence routing (auto-accept candidate / auditor review / insufficient)
   → anti-greenwashing flags
-  → two scores + coverage (versioned rules: greentrust-scoring-v2)
+  → cross-document mismatch / consistency checks
+  → two scores + coverage (versioned rules: greentrust-scoring-v3)
   → auditor review (approve / reject / downgrade)
   → credential issued (canonical JSON SHA-256 hash; local-mock chain by default)
   → guest scans QR → /verify/:slug public page in plain language
@@ -239,6 +240,94 @@ Anti-greenwashing flags: expired evidence, duplicate document hash
 organisation mismatch, vague claim without a measurable value,
 AI-detected contradiction, low AI confidence, anomalous measurements, and
 missing category evidence.
+
+### Cross-document mismatch / consistency checking
+
+GreenTrust does not check each document alone. After AI claim extraction, the
+backend compares evidence **across documents for the same hotel** in
+`backend/src/phase2/cross-document.js` (policy
+`cross-document-mismatch-v1`, scoring `greentrust-scoring-v3`).
+
+Mentor explanation:
+
+> “Ma’am, one document can look correct by itself but disagree with another
+> document. GreenTrust compares the same sustainability claim across the
+> hotel’s documents. If the values, dates, hotel identity or quantities do
+> not agree, the claim is not silently verified using the highest value. It
+> receives conservative capped credit, the trust score is reduced, and an
+> auditor must resolve which document is correct.”
+
+Synthetic examples:
+
+- A solar invoice says renewable energy is **62%**, while the sustainability
+  report for the same period says **20%** →
+  `CROSS_DOCUMENT_VALUE_MISMATCH`. The claim uses the conservative **20%**
+  achievement, its evidence multiplier is capped at **×0.7**, and it is routed
+  to the auditor.
+- A policy says the hotel is plastic-free, while a guest-feedback audit says
+  disposable plastic bottles are provided in every room →
+  `CROSS_DOCUMENT_CONTRADICTION`. Credit is capped at **×0.4**, the claim is
+  not Verified, and an auditor decides.
+- Evidence names a different hotel from the registered account, or documents
+  name different organisations → `CROSS_DOCUMENT_IDENTITY_MISMATCH`.
+- Duplicate SHA-256 evidence is also shown in the cross-document report as
+  `CROSS_DOCUMENT_DUPLICATE_EVIDENCE`, with no extra trust penalty because the
+  existing duplicate penalty already applies.
+- Expired and current evidence for the same indicator, future-dated evidence,
+  a document dated after its expiry, or certificate/licence validity dates
+  disagreeing by more than 30 days → `DATE_PERIOD_MISMATCH`.
+- A percentage below 0% or above 100% → `IMPOSSIBLE_VALUE` (×0.4 cap).
+- Renewable generation above total energy consumption, reused water above
+  total water use, recycled/composted plus landfill waste above total waste,
+  or mutually exclusive shares totalling more than 102% →
+  `QUANTITY_INCONSISTENCY` (×0.7 cap).
+
+Tolerances and period handling:
+
+- Percentage values mismatch only when they differ by **more than 10
+  percentage points and more than 15% relatively**. For example, 62% versus
+  65% is not flagged; 62% versus 20% is.
+- Absolute values mismatch when the relative difference is **more than 20%**
+  after unit conversion. For example, 4.2 MWh versus 4,200 kWh is the same
+  value and is not flagged; 4.2 MWh versus 3,000 kWh is flagged.
+- Units are normalised before comparison: Wh/kWh/MWh, litres/kilolitres/m³,
+  kg/tonnes, employees/staff and rooms. Denominators such as “per guest-night”
+  are preserved, so unlike denominators are not compared as if they were the
+  same measure.
+- Explicit periods are compared where available (`2026-12`, “December 2026”,
+  quarter and financial year). Values for different explicit periods are not
+  treated as a mismatch merely because they changed over time.
+- Quantity relationships allow a 2% rounding tolerance.
+
+Scoring and auditor policy:
+
+- Value mismatch: conservative lower achievement + multiplier cap ×0.7.
+- Quantity/date mismatch: multiplier cap ×0.7 unless a stricter existing cap
+  applies.
+- Contradiction/impossible value: multiplier cap ×0.4 and not Verified.
+- Affected claims receive mismatch flags, a routing reason naming the
+  documents/values, and enter the auditor queue.
+- Trust consistency penalties are shown per check and the total
+  cross-document penalty is capped at **12 points** to avoid excessive
+  double-counting. Duplicate and identity issues already penalised by existing
+  flags do not receive a second full penalty.
+- Auditor approval resolves the claim to Verified with multiplier ×1.0 and the
+  original/best achievement. The historical cross-document check remains
+  visible for auditability, but the reviewed claim leaves the auditor queue.
+  Rejection/downgrade keeps the existing auditor-decision behaviour.
+- The Score page shows “Do the documents agree?” with type, severity,
+  indicator, files, values, snippets, explanation, auditor action and scoring
+  policy. Claims and Auditor Review show the same details on affected claim
+  cards in a stacked, phone-clean layout.
+- The public QR page never exposes private file names, snippets, hashes or
+  contact details. It only uses safe plain language such as “documents do not
+  fully agree yet, so this needs auditor checking.”
+
+Limitations: period extraction depends on dates/periods being stated in the
+evidence; quantity relationships are checked only where the extracted text
+states both quantities reliably; and organisation matching can need auditor
+judgement for trading names or abbreviations. A mismatch is a request for
+human checking, not automatic proof of greenwashing.
 
 ### Hybrid AI architecture
 
@@ -368,7 +457,7 @@ small and curated — not real-world hotel-document accuracy.
 
 `Verified indicator points = max points × achievement × evidence multiplier`
 
-Achievement (scoring v2) uses the measurable value where present: a
+Achievement (scoring v3) uses the measurable value where present: a
 percentage claim is scored against a documented target share
 (`achievement = 0.30 + 0.70 × min(value / target, 1)`; e.g. renewable
 energy target 80%, so 62% earns 0.84 achievement and 10% earns 0.39).
@@ -396,12 +485,12 @@ only its best documents and hide the rest.
 
 | Method | Route | Auth | Description |
 |---|---|---|---|
-| POST | `/api/hotels/:hotelId/analyse` | Hotel owner / auditor | Extract claims, flags and score snapshot |
+| POST | `/api/hotels/:hotelId/analyse` | Hotel owner / auditor | Extract claims, flags, `cross_document_checks`/`mismatches` and score snapshot |
 | GET | `/api/hotels/:hotelId/claims` | Hotel owner / auditor | Active claims |
 | GET | `/api/hotels/:hotelId/score` | Hotel owner / auditor | Latest score + credential |
 | GET | `/api/auditor/hotels` | Auditor | Hotel accounts with latest score/credential |
 | GET | `/api/auditor/queue` | Auditor | Flagged / unverified claims |
-| POST | `/api/claims/:claimId/review` | Auditor | `approve` / `reject` / `downgrade`, then rescore |
+| POST | `/api/claims/:claimId/review` | Auditor | `approve` / `reject` / `downgrade`, then rescore and return updated cross-document checks |
 | POST | `/api/hotels/:hotelId/credentials/issue` | Auditor | Issue credential (supersedes previous active) |
 | POST | `/api/credentials/:credentialId/revoke` | Auditor | Revoke credential |
 | GET | `/api/public/verify/:slugOrCredentialId` | Public | Safe guest summary only |
@@ -512,5 +601,5 @@ synthetic and the chain adapter was `local-mock`.
   only makes the issued credential tamper-evident, expirable and
   revocable.
 - Initial weights/benchmarks are configurable and versioned
-  (`greentrust-scoring-v2`); validate them with auditor comparisons and
+  (`greentrust-scoring-v3`); validate them with auditor comparisons and
   sensitivity analysis before claiming scientific calibration.

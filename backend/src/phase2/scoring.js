@@ -1,8 +1,11 @@
 import crypto from 'node:crypto';
+import { buildCrossDocumentChecks, extractPeriod, hasAdverseCue, normalizeMeasurement, CROSS_DOCUMENT_POLICY } from './cross-document.js';
 
-export const SCORING_VERSION = 'greentrust-scoring-v2';
+export { CROSS_DOCUMENT_POLICY };
 
-// Deterministic achievement benchmarks (scoring v2).  A percentage claim is
+export const SCORING_VERSION = 'greentrust-scoring-v3';
+
+// Deterministic achievement benchmarks (scoring v3; cross-document policy v1).  A percentage claim is
 // scored against a documented target share, so 62% renewable energy earns
 // more than 10%: achievement = 0.30 + 0.70 * min(value / target, 1).
 // Presence-only evidence (no measurable value) earns 0.70 achievement;
@@ -304,6 +307,9 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
     const mismatch = !namesMatch(hotel?.hotel_name, structured.organization);
     const evidence = classifyEvidence({ ...document, extracted_text: text });
     const aiAnalysis = structured.ai_analysis || null;
+    const expiry = expiryDate(text, structured);
+    const documentDates = dates.filter((date) => !expiry || Math.abs(date - expiry) > 86400000);
+    const futureDates = documentDates.filter((date) => date > new Date(now.getTime() + 86400000));
     for (const anomaly of aiAnalysis?.document_ai?.anomaly_flags || []) {
       flags.push({
         code: 'ANOMALY_REVIEW', severity: anomaly.severity || 'minor',
@@ -314,11 +320,13 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
     if (expired) flags.push({ code: 'EXPIRED_EVIDENCE', severity: 'major', document_id: document.document_id, message: `${document.file_name} appears expired or too old.` });
     if (duplicate) flags.push({ code: 'DUPLICATE_DOCUMENT', severity: 'major', document_id: document.document_id, message: `${document.file_name} has the same hash as another submitted document.` });
     if (mismatch) flags.push({ code: 'HOTEL_NAME_MISMATCH', severity: 'major', document_id: document.document_id, message: `${document.file_name} names “${structured.organization}”, which does not match ${hotel?.hotel_name}.` });
-    return { document, structured, text, lower: text.toLowerCase(), dates, expired, duplicate, mismatch, evidence, aiAnalysis, age_days: evidenceAgeDays(document, dates, now) };
+    return { document, structured, text, lower: text.toLowerCase(), dates, document_dates: documentDates, future_dates: futureDates, expiry_date: expiry, expired, duplicate, mismatch, evidence, aiAnalysis, age_days: evidenceAgeDays(document, dates, now) };
   });
 
   const claims = [];
   const categoryBreakdown = [];
+  const observationsByIndicator = new Map();
+  const matchesByIndicator = new Map();
 
   for (const category of CATEGORIES) {
     let categoryPoints = 0;
@@ -377,9 +385,17 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
             multiplier = Math.min(multiplier, EVIDENCE_MULTIPLIERS.self_declared);
           }
           const achievement = achievementForClaim(indicator.id, aiClaim.measurable_value, aiClaim.unit, measurable);
+          const snippet = aiClaim.evidence_snippet || '';
+          const adverse = contradicted || (aiClaim.safety_gates?.adverse_cues || []).length > 0 || hasAdverseCue(snippet);
           matches.push({
             item, keyword: null, aiClaim, measurable, vague, multiplier, status, achievement,
-            effectiveRouting, routingReason, safety,
+            effectiveRouting, routingReason, safety, snippet,
+            value: aiClaim.measurable_value ?? null, unit: aiClaim.unit ?? null,
+            normalized: normalizeMeasurement(aiClaim.measurable_value, aiClaim.unit),
+            period: extractPeriod(snippet) || extractPeriod(item.text),
+            date: item.document_dates?.at(-1) || (item.document.uploaded_at ? new Date(item.document.uploaded_at) : null),
+            positive: !adverse && confidence >= 0.5 && effectiveRouting !== 'insufficient_evidence',
+            adverse,
             verified_points: indicator.points * achievement * multiplier,
           });
         }
@@ -407,9 +423,17 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
             multiplier = Math.min(multiplier, EVIDENCE_MULTIPLIERS.self_declared);
           }
           const achievement = achievementForClaim(indicator.id, legacy.value, legacy.unit, measurable);
+          const snippet = snippetFor(item.text, keyword);
+          const adverse = hasAdverseCue(snippet);
           matches.push({
             item, keyword, aiClaim: null, measurable, vague, multiplier, status, achievement,
-            legacy_value: legacy.value, legacy_unit: legacy.unit,
+            legacy_value: legacy.value, legacy_unit: legacy.unit, snippet,
+            value: legacy.value, unit: legacy.unit,
+            normalized: normalizeMeasurement(legacy.value, legacy.unit),
+            period: extractPeriod(snippet) || extractPeriod(item.text),
+            date: item.document_dates?.at(-1) || (item.document.uploaded_at ? new Date(item.document.uploaded_at) : null),
+            positive: !adverse && !vague,
+            adverse,
             effectiveRouting: 'legacy_keyword_fallback',
             routingReason: 'Routed to auditor: legacy keyword fallback has no AI auto-accept safety signals.',
             safety: { passed: false, failures: ['legacy keyword fallback'] },
@@ -418,6 +442,10 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
         }
       }
 
+      if (matches.length) {
+        observationsByIndicator.set(indicator.id, matches);
+        matchesByIndicator.set(indicator.id, { category, indicator, matches });
+      }
       if (!matches.length) continue;
       foundInCategory += 1;
       categoryAssessed += indicator.points;
@@ -513,8 +541,104 @@ export function analyseDocuments({ hotel, documents = [], otherHotelDocumentHash
     });
   }
 
+  const crossDocumentChecks = buildCrossDocumentChecks({
+    hotel, prepared, observationsByIndicator, categories: CATEGORIES, now, namesMatch,
+  });
+  for (const check of crossDocumentChecks) {
+    flags.push({
+      code: check.code,
+      type: check.type,
+      severity: check.severity,
+      category: check.category,
+      indicator_id: check.indicator_id,
+      document_id: check.documents[0]?.document_id || null,
+      documents: check.documents,
+      files: check.files,
+      values: check.values,
+      snippets: check.snippets,
+      message: check.message,
+      explanation: check.explanation,
+      auditor_action: check.auditor_action,
+      penalty_points: check.penalty_points,
+      scoring_policy: check.scoring_policy,
+      cross_document: true,
+      cross_document_check_id: check.id,
+    });
+  }
+
+  for (const claim of claims) {
+    const relevantChecks = crossDocumentChecks.filter((check) => (
+      check.indicator_id === claim.indicator_id
+      || (['CROSS_DOCUMENT_IDENTITY_MISMATCH', 'CROSS_DOCUMENT_DUPLICATE_EVIDENCE', 'DATE_PERIOD_MISMATCH'].includes(check.code)
+        && check.documents.some((doc) => doc.document_id && doc.document_id === claim.evidence_document_id))
+    ));
+    claim.cross_document_checks = relevantChecks;
+    claim.cross_document_mismatch = relevantChecks.length > 0;
+    if (!relevantChecks.length) continue;
+    claim.flags = [...new Set([...(claim.flags || []), ...relevantChecks.map((check) => check.code)])];
+
+    const indicatorChecks = relevantChecks.filter((check) => check.indicator_id === claim.indicator_id);
+    if (!indicatorChecks.length || claim.auditor_reviewed) continue;
+
+    const codes = new Set(indicatorChecks.map((check) => check.code));
+    let cap = 1;
+    if (codes.has('CROSS_DOCUMENT_VALUE_MISMATCH')) cap = Math.min(cap, CROSS_DOCUMENT_POLICY.value_mismatch_multiplier_cap);
+    if (codes.has('QUANTITY_INCONSISTENCY') || codes.has('DATE_PERIOD_MISMATCH')) cap = Math.min(cap, CROSS_DOCUMENT_POLICY.quantity_multiplier_cap);
+    if (codes.has('CROSS_DOCUMENT_CONTRADICTION')) cap = Math.min(cap, CROSS_DOCUMENT_POLICY.contradiction_multiplier_cap);
+    if (codes.has('IMPOSSIBLE_VALUE')) cap = Math.min(cap, CROSS_DOCUMENT_POLICY.impossible_multiplier_cap);
+    claim.evidence_multiplier = Math.min(claim.evidence_multiplier, cap);
+    claim.ai_routing = 'auditor_review';
+    const crossReason = `Routed to auditor: cross-document mismatch (${[...codes].join(', ')}). ${indicatorChecks.map((check) => check.explanation).join(' ')}`;
+    claim.ai_routing_reason = claim.ai_routing_reason ? `${claim.ai_routing_reason} ${crossReason}` : crossReason;
+    if (claim.ai_signals) claim.ai_signals.routing_reason = claim.ai_routing_reason;
+    if (![CLAIM_STATUS.EXPIRED, CLAIM_STATUS.CONTRADICTED].includes(claim.status)) {
+      claim.status = (codes.has('CROSS_DOCUMENT_CONTRADICTION') || codes.has('IMPOSSIBLE_VALUE'))
+        ? CLAIM_STATUS.NOT_ENOUGH_EVIDENCE
+        : CLAIM_STATUS.SELF_DECLARED;
+      claim.status_label = CLAIM_STATUS_LABELS[claim.status];
+    }
+
+    const valueCheck = indicatorChecks.find((check) => check.code === 'CROSS_DOCUMENT_VALUE_MISMATCH');
+    if (valueCheck) {
+      const matches = matchesByIndicator.get(claim.indicator_id)?.matches || [];
+      const conservative = matches
+        .filter((match) => match.positive && match.normalized && valueCheck.values.some((value) => value.unit === match.normalized.unit))
+        .sort((a, b) => a.normalized.value - b.normalized.value)[0];
+      if (conservative) {
+        claim.achievement = conservative.achievement;
+        claim.measurable = conservative.measurable;
+        claim.measurable_value = conservative.value;
+        claim.measurable_unit = conservative.unit;
+        claim.evidence_document_id = conservative.item.document.document_id;
+        claim.evidence_file_name = conservative.item.document.file_name;
+        claim.evidence_snippet = conservative.snippet;
+        claim.claim_text = conservative.snippet || claim.claim_text;
+        claim.source_type = conservative.item.evidence.source_type;
+        claim.evidence_age_days = conservative.item.age_days;
+        claim.ai_confidence = conservative.aiClaim ? Number(conservative.aiClaim.confidence ?? 0) : null;
+        if (!conservative.aiClaim) claim.ai_signals = null;
+      }
+    }
+    claim.verified_points = round2(claim.max_points * claim.achievement * claim.evidence_multiplier);
+    claim.flags = [...new Set([...claim.flags, 'AUDITOR_REVIEW', 'CROSS_DOCUMENT_MISMATCH'])];
+  }
+
+  for (const category of categoryBreakdown) {
+    const total = claims.filter((claim) => claim.category === category.category)
+      .reduce((sum, claim) => sum + claim.verified_points, 0);
+    category.verified_points = round2(Math.min(category.weight, total));
+  }
+
   const score = scoreClaims({ claims, categoryBreakdown, flags });
-  return { claims, flags, score, scoring_version: SCORING_VERSION, analysed_at: now.toISOString() };
+  return {
+    claims,
+    flags,
+    cross_document_checks: crossDocumentChecks,
+    mismatches: crossDocumentChecks,
+    score: { ...score, cross_document_checks: crossDocumentChecks },
+    scoring_version: SCORING_VERSION,
+    analysed_at: now.toISOString(),
+  };
 }
 
 export function credentialLevel(performance, trust, coverage) {
@@ -546,7 +670,14 @@ export function scoreClaims({ claims = [], categoryBreakdown = [], flags = [] })
   });
   const recency = recencyValues.length ? recencyValues.reduce((a, b) => a + b, 0) / recencyValues.length * 20 : 0;
   const penaltyByCode = { DUPLICATE_DOCUMENT: 5, HOTEL_NAME_MISMATCH: 5, AI_CONTRADICTION: 5, EXPIRED_EVIDENCE: 3, MISSING_CATEGORY_EVIDENCE: 2, ANOMALY_REVIEW: 2, VAGUE_CLAIM: 1, LOW_AI_CONFIDENCE: 1, AUDITOR_REVIEW: 0 };
-  const consistencyPenalty = flags.reduce((sum, flag) => sum + (penaltyByCode[flag.code] || 1), 0);
+  const crossPenalty = Math.min(
+    CROSS_DOCUMENT_POLICY.max_trust_consistency_penalty,
+    flags.filter((flag) => flag.cross_document)
+      .reduce((sum, flag) => sum + Number(flag.penalty_points || 0), 0),
+  );
+  const consistencyPenalty = crossPenalty + flags
+    .filter((flag) => !flag.cross_document)
+    .reduce((sum, flag) => sum + (penaltyByCode[flag.code] ?? 1), 0);
   const consistency = Math.max(0, 20 - consistencyPenalty);
   const auditorVerification = claims.length
     ? claims.filter((claim) => claim.auditor_reviewed).length / claims.length * 10
@@ -566,6 +697,8 @@ export function scoreClaims({ claims = [], categoryBreakdown = [], flags = [] })
       source_independence: round2(sourceIndependence),
       recency: round2(recency),
       consistency: round2(consistency),
+      consistency_penalty: round2(consistencyPenalty),
+      cross_document_penalty: round2(crossPenalty),
       auditor_verification: round2(auditorVerification),
     },
     scoring_version: SCORING_VERSION,

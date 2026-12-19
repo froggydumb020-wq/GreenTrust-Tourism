@@ -461,7 +461,14 @@ def evaluate_documents(engine, cases: list[dict], use_ai: bool) -> dict:
         claim_counts[0] += len(expected_claims & predicted_claims)
         claim_counts[1] += len(predicted_claims - expected_claims)
         claim_counts[2] += len(expected_claims - predicted_claims)
-        predicted_flags = {flag["code"] for flag in result["flags"]}
+        # Cross-document duplicate/identity entries are report aliases for the
+        # already-labelled DUPLICATE_DOCUMENT / HOTEL_NAME_MISMATCH issues.
+        # Canonicalise them so one underlying issue is not counted twice.
+        flag_aliases = {
+            "CROSS_DOCUMENT_DUPLICATE_EVIDENCE": "DUPLICATE_DOCUMENT",
+            "CROSS_DOCUMENT_IDENTITY_MISMATCH": "HOTEL_NAME_MISMATCH",
+        }
+        predicted_flags = {flag_aliases.get(flag["code"], flag["code"]) for flag in result["flags"]}
         expected_flags = set(case["expected_flags"])
         for flag in expected_flags | predicted_flags:
             if flag in expected_flags and flag in predicted_flags:

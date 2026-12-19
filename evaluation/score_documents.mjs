@@ -47,6 +47,7 @@ const results = (payload.cases || []).map((item) => {
       flags: claim.flags,
     })),
     flags: result.flags,
+    cross_document_checks: result.cross_document_checks || [],
     score: result.score,
     scoring_version: result.scoring_version,
   };
