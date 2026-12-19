@@ -1,3 +1,23 @@
+# GreenTrust Evaluation
+
+## Phase 2 AI evaluation
+
+For the held-out Phase 2 AI dataset and metrics, see
+[`AI_EVALUATION.md`](AI_EVALUATION.md).
+
+Quick start from the project root:
+
+```bash
+python evaluation/validate_ai_evaluation_dataset.py
+python evaluation/run_ai_evaluation.py
+```
+
+This runs the TF-IDF hybrid AI and keyword baseline on 540 held-out claim
+examples and 60 document cases, writing JSON and Markdown results under
+`evaluation/results/`.
+
+---
+
 # GreenTrust Module 1 — Quantitative Evaluation
 
 Evaluates ONLY the ACTUAL OUTPUT produced by the existing Module 1 processor. Does NOT re-process documents to create results, does NOT modify Module 1, the frontend, backend, authentication, MongoDB, or the `/process/document` API.
