@@ -1,0 +1,4591 @@
+{
+  "version": "greentrust-ai-evaluation-v1",
+  "kind": "held_out_document_evaluation",
+  "warning": "Curated/synthetic document cases; expected score ranges and level bands are intentionally used where exact trust/performance would be brittle.",
+  "cases": [
+    {
+      "id": "document-01",
+      "case_type": "good_full",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 58% of electricity. Electricity consumption was 39000 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "bf33e2d411dc759a760a446ccf6453460675da966c45b86e8a89e570fa97a66d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b75d855641956a95fafe250b257cecad18d5f3c3a8e285c19d59da38a0aec94e",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6120c0ec29422c00ab9077f392d91e3b846499fc41bdad20b45609004dffbd99",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "90dc2fd1be41177aa8ca0e668a59ded27c8d7752aa4f38519ee557ea3655e42d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "9be0f82594b0be95b6fd7ed027e8acdf5a113be631d687f024e87ed3227cd932",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Certification Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings certification audit. A board-approved environmental policy assigns annual objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Guest participation in sustainability activities reached 58%. Improvement-plan actions completed reached 74%. Certificate valid until 2027-11-30.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Certification Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ba22f301a4e98b986ab8a1a6c80299f0b445f78ca98fdc1b62061b659a26d14d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport",
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring",
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste",
+        "safe_waste_disposal",
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu",
+        "supplier_policy",
+        "local_employment",
+        "staff_welfare",
+        "community_culture",
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training",
+        "guest_engagement",
+        "reporting_improvement"
+      ],
+      "expected_flags": [],
+      "expected_level_band": [
+        "Silver",
+        "Gold"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          65,
+          92
+        ],
+        "trust": [
+          70,
+          96
+        ],
+        "coverage": [
+          100,
+          100
+        ],
+        "index": [
+          68,
+          92
+        ]
+      },
+      "group_id": "document:good_full:1"
+    },
+    {
+      "id": "document-02",
+      "case_type": "good_full",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 59% of electricity. Electricity consumption was 40700 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "5edfecf997085623996e71571a51eaa32c219fa25a6bc4c23cbb11d519f669cf",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b75d855641956a95fafe250b257cecad18d5f3c3a8e285c19d59da38a0aec94e",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6120c0ec29422c00ab9077f392d91e3b846499fc41bdad20b45609004dffbd99",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "90dc2fd1be41177aa8ca0e668a59ded27c8d7752aa4f38519ee557ea3655e42d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "9be0f82594b0be95b6fd7ed027e8acdf5a113be631d687f024e87ed3227cd932",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Certification Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings certification audit. A board-approved environmental policy assigns annual objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Guest participation in sustainability activities reached 58%. Improvement-plan actions completed reached 74%. Certificate valid until 2027-11-30.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Certification Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ba22f301a4e98b986ab8a1a6c80299f0b445f78ca98fdc1b62061b659a26d14d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport",
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring",
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste",
+        "safe_waste_disposal",
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu",
+        "supplier_policy",
+        "local_employment",
+        "staff_welfare",
+        "community_culture",
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training",
+        "guest_engagement",
+        "reporting_improvement"
+      ],
+      "expected_flags": [],
+      "expected_level_band": [
+        "Silver",
+        "Gold"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          65,
+          92
+        ],
+        "trust": [
+          70,
+          96
+        ],
+        "coverage": [
+          100,
+          100
+        ],
+        "index": [
+          68,
+          92
+        ]
+      },
+      "group_id": "document:good_full:2"
+    },
+    {
+      "id": "document-03",
+      "case_type": "good_full",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 60% of electricity. Electricity consumption was 42400 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "c1eb3ae9ae45025774256ba54761d06b27b9ec02e1e5ea56e487bf563cfd21ee",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b75d855641956a95fafe250b257cecad18d5f3c3a8e285c19d59da38a0aec94e",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6120c0ec29422c00ab9077f392d91e3b846499fc41bdad20b45609004dffbd99",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "90dc2fd1be41177aa8ca0e668a59ded27c8d7752aa4f38519ee557ea3655e42d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "9be0f82594b0be95b6fd7ed027e8acdf5a113be631d687f024e87ed3227cd932",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Certification Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings certification audit. A board-approved environmental policy assigns annual objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Guest participation in sustainability activities reached 58%. Improvement-plan actions completed reached 74%. Certificate valid until 2027-11-30.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Certification Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ba22f301a4e98b986ab8a1a6c80299f0b445f78ca98fdc1b62061b659a26d14d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport",
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring",
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste",
+        "safe_waste_disposal",
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu",
+        "supplier_policy",
+        "local_employment",
+        "staff_welfare",
+        "community_culture",
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training",
+        "guest_engagement",
+        "reporting_improvement"
+      ],
+      "expected_flags": [],
+      "expected_level_band": [
+        "Silver",
+        "Gold"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          65,
+          92
+        ],
+        "trust": [
+          70,
+          96
+        ],
+        "coverage": [
+          100,
+          100
+        ],
+        "index": [
+          68,
+          92
+        ]
+      },
+      "group_id": "document:good_full:3"
+    },
+    {
+      "id": "document-04",
+      "case_type": "good_full",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 61% of electricity. Electricity consumption was 44100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "c6814c2ea5e2850d1c1067a29b577285bf00d89d4008aadedc3930cc06a6a976",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b75d855641956a95fafe250b257cecad18d5f3c3a8e285c19d59da38a0aec94e",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6120c0ec29422c00ab9077f392d91e3b846499fc41bdad20b45609004dffbd99",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "90dc2fd1be41177aa8ca0e668a59ded27c8d7752aa4f38519ee557ea3655e42d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "9be0f82594b0be95b6fd7ed027e8acdf5a113be631d687f024e87ed3227cd932",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Certification Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings certification audit. A board-approved environmental policy assigns annual objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Guest participation in sustainability activities reached 58%. Improvement-plan actions completed reached 74%. Certificate valid until 2027-11-30.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Certification Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ba22f301a4e98b986ab8a1a6c80299f0b445f78ca98fdc1b62061b659a26d14d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport",
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring",
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste",
+        "safe_waste_disposal",
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu",
+        "supplier_policy",
+        "local_employment",
+        "staff_welfare",
+        "community_culture",
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training",
+        "guest_engagement",
+        "reporting_improvement"
+      ],
+      "expected_flags": [],
+      "expected_level_band": [
+        "Silver",
+        "Gold"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          65,
+          92
+        ],
+        "trust": [
+          70,
+          96
+        ],
+        "coverage": [
+          100,
+          100
+        ],
+        "index": [
+          68,
+          92
+        ]
+      },
+      "group_id": "document:good_full:4"
+    },
+    {
+      "id": "document-05",
+      "case_type": "good_full",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 62% of electricity. Electricity consumption was 45800 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "cac44f8690cc53cb383e1c527293c4e19a2756d401de533e92614e72553b52f4",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b75d855641956a95fafe250b257cecad18d5f3c3a8e285c19d59da38a0aec94e",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6120c0ec29422c00ab9077f392d91e3b846499fc41bdad20b45609004dffbd99",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "90dc2fd1be41177aa8ca0e668a59ded27c8d7752aa4f38519ee557ea3655e42d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "9be0f82594b0be95b6fd7ed027e8acdf5a113be631d687f024e87ed3227cd932",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Certification Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings certification audit. A board-approved environmental policy assigns annual objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Guest participation in sustainability activities reached 58%. Improvement-plan actions completed reached 74%. Certificate valid until 2027-11-30.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Certification Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ba22f301a4e98b986ab8a1a6c80299f0b445f78ca98fdc1b62061b659a26d14d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport",
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring",
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste",
+        "safe_waste_disposal",
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu",
+        "supplier_policy",
+        "local_employment",
+        "staff_welfare",
+        "community_culture",
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training",
+        "guest_engagement",
+        "reporting_improvement"
+      ],
+      "expected_flags": [],
+      "expected_level_band": [
+        "Silver",
+        "Gold"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          65,
+          92
+        ],
+        "trust": [
+          70,
+          96
+        ],
+        "coverage": [
+          100,
+          100
+        ],
+        "index": [
+          68,
+          92
+        ]
+      },
+      "group_id": "document:good_full:5"
+    },
+    {
+      "id": "document-06",
+      "case_type": "average_partial",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 64% of electricity. Electricity consumption was 42100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "958be97f627920c63d6b51e7572dc66f0b5ddbcfadcde81fe2b8531420f01e73",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b75d855641956a95fafe250b257cecad18d5f3c3a8e285c19d59da38a0aec94e",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6120c0ec29422c00ab9077f392d91e3b846499fc41bdad20b45609004dffbd99",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport",
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring",
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste",
+        "safe_waste_disposal"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          15,
+          65
+        ],
+        "trust": [
+          25,
+          85
+        ],
+        "coverage": [
+          25,
+          75
+        ],
+        "index": [
+          20,
+          70
+        ]
+      },
+      "group_id": "document:average_partial:6"
+    },
+    {
+      "id": "document-07",
+      "case_type": "average_partial",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 64% of electricity. Electricity consumption was 42100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "958be97f627920c63d6b51e7572dc66f0b5ddbcfadcde81fe2b8531420f01e73",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b75d855641956a95fafe250b257cecad18d5f3c3a8e285c19d59da38a0aec94e",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport",
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          15,
+          65
+        ],
+        "trust": [
+          25,
+          85
+        ],
+        "coverage": [
+          25,
+          75
+        ],
+        "index": [
+          20,
+          70
+        ]
+      },
+      "group_id": "document:average_partial:7"
+    },
+    {
+      "id": "document-08",
+      "case_type": "average_partial",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6120c0ec29422c00ab9077f392d91e3b846499fc41bdad20b45609004dffbd99",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "90dc2fd1be41177aa8ca0e668a59ded27c8d7752aa4f38519ee557ea3655e42d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "9be0f82594b0be95b6fd7ed027e8acdf5a113be631d687f024e87ed3227cd932",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste",
+        "safe_waste_disposal",
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu",
+        "supplier_policy",
+        "local_employment",
+        "staff_welfare",
+        "community_culture"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          15,
+          65
+        ],
+        "trust": [
+          25,
+          85
+        ],
+        "coverage": [
+          25,
+          75
+        ],
+        "index": [
+          20,
+          70
+        ]
+      },
+      "group_id": "document:average_partial:8"
+    },
+    {
+      "id": "document-09",
+      "case_type": "average_partial",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 64% of electricity. Electricity consumption was 42100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "958be97f627920c63d6b51e7572dc66f0b5ddbcfadcde81fe2b8531420f01e73",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "90dc2fd1be41177aa8ca0e668a59ded27c8d7752aa4f38519ee557ea3655e42d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Certification Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings certification audit. A board-approved environmental policy assigns annual objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Guest participation in sustainability activities reached 58%. Improvement-plan actions completed reached 74%. Certificate valid until 2027-11-30.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Certification Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ba22f301a4e98b986ab8a1a6c80299f0b445f78ca98fdc1b62061b659a26d14d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport",
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu",
+        "supplier_policy",
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training",
+        "guest_engagement",
+        "reporting_improvement"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          15,
+          65
+        ],
+        "trust": [
+          25,
+          85
+        ],
+        "coverage": [
+          25,
+          75
+        ],
+        "index": [
+          20,
+          70
+        ]
+      },
+      "group_id": "document:average_partial:9"
+    },
+    {
+      "id": "document-10",
+      "case_type": "average_partial",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b75d855641956a95fafe250b257cecad18d5f3c3a8e285c19d59da38a0aec94e",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "9be0f82594b0be95b6fd7ed027e8acdf5a113be631d687f024e87ed3227cd932",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Certification Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings certification audit. A board-approved environmental policy assigns annual objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Guest participation in sustainability activities reached 58%. Improvement-plan actions completed reached 74%. Certificate valid until 2027-11-30.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Certification Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ba22f301a4e98b986ab8a1a6c80299f0b445f78ca98fdc1b62061b659a26d14d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring",
+        "local_employment",
+        "staff_welfare",
+        "community_culture",
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training",
+        "guest_engagement",
+        "reporting_improvement"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          15,
+          65
+        ],
+        "trust": [
+          25,
+          85
+        ],
+        "coverage": [
+          25,
+          75
+        ],
+        "index": [
+          20,
+          70
+        ]
+      },
+      "group_id": "document:average_partial:10"
+    },
+    {
+      "id": "document-11",
+      "case_type": "vague",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Marketing Brochure.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings brochure. Our eco-friendly property cherishes the natural world.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "marketing brochure",
+            "title": "Marketing Brochure",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "dfaf996ab1b0ff5be0c7335a0fc236aae64cc980173242aac7bf6d45dc654f5d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy"
+      ],
+      "expected_flags": [
+        "VAGUE_CLAIM",
+        "LOW_AI_CONFIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          5
+        ],
+        "trust": [
+          0,
+          55
+        ],
+        "coverage": [
+          0,
+          10
+        ],
+        "index": [
+          0,
+          20
+        ]
+      },
+      "group_id": "document:vague:11"
+    },
+    {
+      "id": "document-12",
+      "case_type": "vague",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Marketing Brochure.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings brochure. Our truly sustainable property loves the planet and follows best green practices.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "marketing brochure",
+            "title": "Marketing Brochure",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "d3d061a9e6431d857f65cb75e89e61100bb7e44e4b1dde385b5fa41e9eb12512",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy"
+      ],
+      "expected_flags": [
+        "VAGUE_CLAIM",
+        "LOW_AI_CONFIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          5
+        ],
+        "trust": [
+          0,
+          55
+        ],
+        "coverage": [
+          0,
+          10
+        ],
+        "index": [
+          0,
+          20
+        ]
+      },
+      "group_id": "document:vague:12"
+    },
+    {
+      "id": "document-13",
+      "case_type": "vague",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Marketing Brochure.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings brochure. A nature friendly stay with wonderful green practices for every guest.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "marketing brochure",
+            "title": "Marketing Brochure",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "da3487124562e9ff3934cef2ad98f82156a8bdb7762a957bd937cca8c616577e",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy"
+      ],
+      "expected_flags": [
+        "VAGUE_CLAIM",
+        "LOW_AI_CONFIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          5
+        ],
+        "trust": [
+          0,
+          55
+        ],
+        "coverage": [
+          0,
+          10
+        ],
+        "index": [
+          0,
+          20
+        ]
+      },
+      "group_id": "document:vague:13"
+    },
+    {
+      "id": "document-14",
+      "case_type": "vague",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Marketing Brochure.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings brochure. We protect Mother Nature and always do our best for the environment.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "marketing brochure",
+            "title": "Marketing Brochure",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "d23063caf2914df6971a95068b386323f6774eb4abec9886f1006364c8375d46",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy"
+      ],
+      "expected_flags": [
+        "VAGUE_CLAIM",
+        "LOW_AI_CONFIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          5
+        ],
+        "trust": [
+          0,
+          55
+        ],
+        "coverage": [
+          0,
+          10
+        ],
+        "index": [
+          0,
+          20
+        ]
+      },
+      "group_id": "document:vague:14"
+    },
+    {
+      "id": "document-15",
+      "case_type": "vague",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Marketing Brochure.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings brochure. The best green hotel experience, naturally responsible and caring.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "marketing brochure",
+            "title": "Marketing Brochure",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6e1f6ac5d0cdd25ac363db59b849baa9aec85bf2b2d8ad25c935d6c4812391ba",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy"
+      ],
+      "expected_flags": [
+        "VAGUE_CLAIM",
+        "LOW_AI_CONFIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          5
+        ],
+        "trust": [
+          0,
+          55
+        ],
+        "coverage": [
+          0,
+          10
+        ],
+        "index": [
+          0,
+          20
+        ]
+      },
+      "group_id": "document:vague:15"
+    },
+    {
+      "id": "document-16",
+      "case_type": "vague",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Marketing Brochure.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings brochure. Our environmentally friendly team believes in a greener tomorrow.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "marketing brochure",
+            "title": "Marketing Brochure",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "7b5232818b98f88e9e26516c5fb199a28b9491af11289f2da607dd0294c5cbdc",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy"
+      ],
+      "expected_flags": [
+        "VAGUE_CLAIM",
+        "LOW_AI_CONFIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          5
+        ],
+        "trust": [
+          0,
+          55
+        ],
+        "coverage": [
+          0,
+          10
+        ],
+        "index": [
+          0,
+          20
+        ]
+      },
+      "group_id": "document:vague:16"
+    },
+    {
+      "id": "document-17",
+      "case_type": "vague",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Marketing Brochure.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings brochure. Sustainable luxury, green values and love for nature in every corner.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "marketing brochure",
+            "title": "Marketing Brochure",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b4af949c88f41adde2fb5bfaa6e03e5565b3f93e1bb6db3148ac4c9087fd6bc3",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy"
+      ],
+      "expected_flags": [
+        "VAGUE_CLAIM",
+        "LOW_AI_CONFIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          5
+        ],
+        "trust": [
+          0,
+          55
+        ],
+        "coverage": [
+          0,
+          10
+        ],
+        "index": [
+          0,
+          20
+        ]
+      },
+      "group_id": "document:vague:17"
+    },
+    {
+      "id": "document-18",
+      "case_type": "vague",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Marketing Brochure.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings brochure. We are a green hotel with best practices for planet and people.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "marketing brochure",
+            "title": "Marketing Brochure",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "be620c76a52299235693571188cea9e0b12986cf6493b672d75f7ec1c7dccfb9",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy"
+      ],
+      "expected_flags": [
+        "VAGUE_CLAIM",
+        "LOW_AI_CONFIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          5
+        ],
+        "trust": [
+          0,
+          55
+        ],
+        "coverage": [
+          0,
+          10
+        ],
+        "index": [
+          0,
+          20
+        ]
+      },
+      "group_id": "document:vague:18"
+    },
+    {
+      "id": "document-19",
+      "case_type": "expired",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Sustainability Certificate.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings sustainability certificate 1. A board-approved environmental policy assigns objectives. Required licences verified as current reached 100%. Sustainability training reached 88% of staff. Certificate valid until 2023-12-31.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "certificate",
+            "title": "Sustainability Certificate",
+            "dates": [
+              "2023-12-31"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "d8f83c2d6b1d51c0711ed1d53e228c84e5e908294145fd6054dfa9064fa68871",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training"
+      ],
+      "expected_flags": [
+        "EXPIRED_EVIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          8
+        ],
+        "trust": [
+          0,
+          60
+        ],
+        "coverage": [
+          0,
+          15
+        ],
+        "index": [
+          0,
+          25
+        ]
+      },
+      "group_id": "document:expired:19"
+    },
+    {
+      "id": "document-20",
+      "case_type": "expired",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Sustainability Certificate.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings sustainability certificate 2. A board-approved environmental policy assigns objectives. Required licences verified as current reached 100%. Sustainability training reached 89% of staff. Certificate valid until 2023-12-31.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "certificate",
+            "title": "Sustainability Certificate",
+            "dates": [
+              "2023-12-31"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "9c83258e6fecd6a2931338961ec4cfa078fc124910e64b6cb5900be6c8c3d664",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training"
+      ],
+      "expected_flags": [
+        "EXPIRED_EVIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          8
+        ],
+        "trust": [
+          0,
+          60
+        ],
+        "coverage": [
+          0,
+          15
+        ],
+        "index": [
+          0,
+          25
+        ]
+      },
+      "group_id": "document:expired:20"
+    },
+    {
+      "id": "document-21",
+      "case_type": "expired",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Sustainability Certificate.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings sustainability certificate 3. A board-approved environmental policy assigns objectives. Required licences verified as current reached 100%. Sustainability training reached 90% of staff. Certificate valid until 2023-12-31.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "certificate",
+            "title": "Sustainability Certificate",
+            "dates": [
+              "2023-12-31"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "bbab5ae5d2b3217c674f12d5ae775325c039e1182509c4879e0c7072c330718d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training"
+      ],
+      "expected_flags": [
+        "EXPIRED_EVIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          8
+        ],
+        "trust": [
+          0,
+          60
+        ],
+        "coverage": [
+          0,
+          15
+        ],
+        "index": [
+          0,
+          25
+        ]
+      },
+      "group_id": "document:expired:21"
+    },
+    {
+      "id": "document-22",
+      "case_type": "expired",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Sustainability Certificate.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings sustainability certificate 4. A board-approved environmental policy assigns objectives. Required licences verified as current reached 100%. Sustainability training reached 91% of staff. Certificate valid until 2023-12-31.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "certificate",
+            "title": "Sustainability Certificate",
+            "dates": [
+              "2023-12-31"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "74680a31cdb86322ec7ff9f84a30b47bc71b051b1e6fdda627fc28dd2c825373",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training"
+      ],
+      "expected_flags": [
+        "EXPIRED_EVIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          8
+        ],
+        "trust": [
+          0,
+          60
+        ],
+        "coverage": [
+          0,
+          15
+        ],
+        "index": [
+          0,
+          25
+        ]
+      },
+      "group_id": "document:expired:22"
+    },
+    {
+      "id": "document-23",
+      "case_type": "expired",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Sustainability Certificate.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings sustainability certificate 5. A board-approved environmental policy assigns objectives. Required licences verified as current reached 100%. Sustainability training reached 92% of staff. Certificate valid until 2023-12-31.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "certificate",
+            "title": "Sustainability Certificate",
+            "dates": [
+              "2023-12-31"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ba2e4ebb5452b50ca503df15c1c019930af2bfa846566466686b407f5278cdd8",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training"
+      ],
+      "expected_flags": [
+        "EXPIRED_EVIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          8
+        ],
+        "trust": [
+          0,
+          60
+        ],
+        "coverage": [
+          0,
+          15
+        ],
+        "index": [
+          0,
+          25
+        ]
+      },
+      "group_id": "document:expired:23"
+    },
+    {
+      "id": "document-24",
+      "case_type": "expired",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Sustainability Certificate.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings sustainability certificate 6. A board-approved environmental policy assigns objectives. Required licences verified as current reached 100%. Sustainability training reached 93% of staff. Certificate valid until 2023-12-31.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "certificate",
+            "title": "Sustainability Certificate",
+            "dates": [
+              "2023-12-31"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6b65f49fdf944bc73a126b10a63c5f0e5d5f99d297818b51cf2f777d355ce99b",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training"
+      ],
+      "expected_flags": [
+        "EXPIRED_EVIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          8
+        ],
+        "trust": [
+          0,
+          60
+        ],
+        "coverage": [
+          0,
+          15
+        ],
+        "index": [
+          0,
+          25
+        ]
+      },
+      "group_id": "document:expired:24"
+    },
+    {
+      "id": "document-25",
+      "case_type": "expired",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Sustainability Certificate.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings sustainability certificate 7. A board-approved environmental policy assigns objectives. Required licences verified as current reached 100%. Sustainability training reached 94% of staff. Certificate valid until 2023-12-31.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "certificate",
+            "title": "Sustainability Certificate",
+            "dates": [
+              "2023-12-31"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "d6f0df5e3e0a17ec6e2efc670cff7ee0d5d309250f24ccf13ccf86f3f573f3c4",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training"
+      ],
+      "expected_flags": [
+        "EXPIRED_EVIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          8
+        ],
+        "trust": [
+          0,
+          60
+        ],
+        "coverage": [
+          0,
+          15
+        ],
+        "index": [
+          0,
+          25
+        ]
+      },
+      "group_id": "document:expired:25"
+    },
+    {
+      "id": "document-26",
+      "case_type": "expired",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Sustainability Certificate.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings sustainability certificate 8. A board-approved environmental policy assigns objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Certificate valid until 2023-12-31.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "certificate",
+            "title": "Sustainability Certificate",
+            "dates": [
+              "2023-12-31"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "5c7d32e9f60e0d854b7ab7b4153b417ba42901400b532bd46c34ce84204d7c7c",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training"
+      ],
+      "expected_flags": [
+        "EXPIRED_EVIDENCE",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          8
+        ],
+        "trust": [
+          0,
+          60
+        ],
+        "coverage": [
+          0,
+          15
+        ],
+        "index": [
+          0,
+          25
+        ]
+      },
+      "group_id": "document:expired:26"
+    },
+    {
+      "id": "document-27",
+      "case_type": "duplicate",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 64% of electricity. Electricity consumption was 42100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ae39010c7e520bd160b3136d600f5e1748c50f40169594d6cc6058470a6a4011",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 64% of electricity. Electricity consumption was 42100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ae39010c7e520bd160b3136d600f5e1748c50f40169594d6cc6058470a6a4011",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport"
+      ],
+      "expected_flags": [
+        "DUPLICATE_DOCUMENT",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:duplicate:27"
+    },
+    {
+      "id": "document-28",
+      "case_type": "duplicate",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e724c625653f404f53b70996060772f5911c6d2f457587eb917e37cf6fab83b1",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e724c625653f404f53b70996060772f5911c6d2f457587eb917e37cf6fab83b1",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring"
+      ],
+      "expected_flags": [
+        "DUPLICATE_DOCUMENT",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:duplicate:28"
+    },
+    {
+      "id": "document-29",
+      "case_type": "duplicate",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e19b2403e0735c8ef1cbb32af47c9f85847b0c82d90b67b6dc80feb1c947739f",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e19b2403e0735c8ef1cbb32af47c9f85847b0c82d90b67b6dc80feb1c947739f",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste",
+        "safe_waste_disposal"
+      ],
+      "expected_flags": [
+        "DUPLICATE_DOCUMENT",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:duplicate:29"
+    },
+    {
+      "id": "document-30",
+      "case_type": "duplicate",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "842e13d749f19c4d8cf07381141ebf1ed8e9087a0e3473aa290d7f4e6c2093a7",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "842e13d749f19c4d8cf07381141ebf1ed8e9087a0e3473aa290d7f4e6c2093a7",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu",
+        "supplier_policy"
+      ],
+      "expected_flags": [
+        "DUPLICATE_DOCUMENT",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:duplicate:30"
+    },
+    {
+      "id": "document-31",
+      "case_type": "duplicate",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "1ce57d4cf1798dd6efc10a466e79da46ec8304a057c549fee905eda7d2dae137",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "1ce57d4cf1798dd6efc10a466e79da46ec8304a057c549fee905eda7d2dae137",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "local_employment",
+        "staff_welfare",
+        "community_culture"
+      ],
+      "expected_flags": [
+        "DUPLICATE_DOCUMENT",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:duplicate:31"
+    },
+    {
+      "id": "document-32",
+      "case_type": "duplicate",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Certification Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings certification audit. A board-approved environmental policy assigns annual objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Guest participation in sustainability activities reached 58%. Improvement-plan actions completed reached 74%. Certificate valid until 2027-11-30.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Certification Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e2fa6eb4e0598a2b51d8e9195227aac6cdb6ecf4bd7a39374a3bcc2a4a8b1f71",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Certification Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings certification audit. A board-approved environmental policy assigns annual objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Guest participation in sustainability activities reached 58%. Improvement-plan actions completed reached 74%. Certificate valid until 2027-11-30.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Certification Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e2fa6eb4e0598a2b51d8e9195227aac6cdb6ecf4bd7a39374a3bcc2a4a8b1f71",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training",
+        "guest_engagement",
+        "reporting_improvement"
+      ],
+      "expected_flags": [
+        "DUPLICATE_DOCUMENT",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:duplicate:32"
+    },
+    {
+      "id": "document-33",
+      "case_type": "duplicate",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 64% of electricity. Electricity consumption was 42100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "3f9867b5be9d2d97bd1385036f1de964726497ddb7a213409fca3c48b90c5d93",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 64% of electricity. Electricity consumption was 42100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "3f9867b5be9d2d97bd1385036f1de964726497ddb7a213409fca3c48b90c5d93",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport"
+      ],
+      "expected_flags": [
+        "DUPLICATE_DOCUMENT",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:duplicate:33"
+    },
+    {
+      "id": "document-34",
+      "case_type": "duplicate",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e908a18be113b9b8b99a4dbb61975377e5cea130cf0c46998d83c60f28019299",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e908a18be113b9b8b99a4dbb61975377e5cea130cf0c46998d83c60f28019299",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring"
+      ],
+      "expected_flags": [
+        "DUPLICATE_DOCUMENT",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:duplicate:34"
+    },
+    {
+      "id": "document-35",
+      "case_type": "wrong_hotel",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Coral Bay Resort solar invoice. Rooftop panels supplied 64% of electricity. Electricity consumption was 42100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Coral Bay Resort",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e81d96b20eb4a206ca450b1bf98f235eea0565ef27d260e66131f60f74dbecd2",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport"
+      ],
+      "expected_flags": [
+        "HOTEL_NAME_MISMATCH",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:wrong_hotel:35"
+    },
+    {
+      "id": "document-36",
+      "case_type": "wrong_hotel",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Coral Bay Resort water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Coral Bay Resort",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "f4e896b4282f1192a9cb78193ca2c451b2f87de4824dbd584da180244ac84775",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring"
+      ],
+      "expected_flags": [
+        "HOTEL_NAME_MISMATCH",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:wrong_hotel:36"
+    },
+    {
+      "id": "document-37",
+      "case_type": "wrong_hotel",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Coral Bay Resort waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Coral Bay Resort",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ea1a1c3630be63657791a54b54994b2cee53a3bc0d924a5e6f9fb5c6f078b11d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste",
+        "safe_waste_disposal"
+      ],
+      "expected_flags": [
+        "HOTEL_NAME_MISMATCH",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:wrong_hotel:37"
+    },
+    {
+      "id": "document-38",
+      "case_type": "wrong_hotel",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Coral Bay Resort supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Coral Bay Resort",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "ed1250135aa2e877f31c25efcb69adc06a9e6bf4ccdf11ff267c52dbab8769fa",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu",
+        "supplier_policy"
+      ],
+      "expected_flags": [
+        "HOTEL_NAME_MISMATCH",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:wrong_hotel:38"
+    },
+    {
+      "id": "document-39",
+      "case_type": "wrong_hotel",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Coral Bay Resort independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Coral Bay Resort",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "0e7810f4d7cc6caaa946fe516b35c200556ddd74b52e876368c5d23982886ca3",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "local_employment",
+        "staff_welfare",
+        "community_culture"
+      ],
+      "expected_flags": [
+        "HOTEL_NAME_MISMATCH",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:wrong_hotel:39"
+    },
+    {
+      "id": "document-40",
+      "case_type": "wrong_hotel",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Certification Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Coral Bay Resort certification audit. A board-approved environmental policy assigns annual objectives. Required licences verified as current reached 100%. Sustainability training reached 95% of staff. Guest participation in sustainability activities reached 58%. Improvement-plan actions completed reached 74%. Certificate valid until 2027-11-30.",
+          "structured_data": {
+            "organization": "Coral Bay Resort",
+            "document_type": "evidence",
+            "title": "Certification Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "2c39ce9e504605c7d064ee73bb0912840afeece0d537a2d1a6d6ff3d958b9154",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "sustainability_policy",
+        "legal_compliance",
+        "management_training",
+        "guest_engagement",
+        "reporting_improvement"
+      ],
+      "expected_flags": [
+        "HOTEL_NAME_MISMATCH",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:wrong_hotel:40"
+    },
+    {
+      "id": "document-41",
+      "case_type": "wrong_hotel",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Coral Bay Resort solar invoice. Rooftop panels supplied 64% of electricity. Electricity consumption was 42100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Coral Bay Resort",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e81d96b20eb4a206ca450b1bf98f235eea0565ef27d260e66131f60f74dbecd2",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport"
+      ],
+      "expected_flags": [
+        "HOTEL_NAME_MISMATCH",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:wrong_hotel:41"
+    },
+    {
+      "id": "document-42",
+      "case_type": "wrong_hotel",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Coral Bay Resort water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Coral Bay Resort",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "f4e896b4282f1192a9cb78193ca2c451b2f87de4824dbd584da180244ac84775",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring"
+      ],
+      "expected_flags": [
+        "HOTEL_NAME_MISMATCH",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          30
+        ],
+        "trust": [
+          0,
+          75
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          0,
+          45
+        ]
+      },
+      "group_id": "document:wrong_hotel:42"
+    },
+    {
+      "id": "document-43",
+      "case_type": "contradictory",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Guest Feedback Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings audit. The hotel claims plastic-free rooms, but single-use plastic bottles are provided in every room. No waste is segregated; kitchen, plastic and glass waste go into one container.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "audit report",
+            "title": "Guest Feedback Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "db907dd9a74da2b3aef524c6ece25fdc706c49a062f6a35b061c36410a845ec9",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "plastic_reduction",
+        "waste_segregation"
+      ],
+      "expected_flags": [
+        "AI_CONTRADICTION",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          12
+        ],
+        "trust": [
+          0,
+          65
+        ],
+        "coverage": [
+          0,
+          25
+        ],
+        "index": [
+          0,
+          30
+        ]
+      },
+      "group_id": "document:contradictory:43"
+    },
+    {
+      "id": "document-44",
+      "case_type": "contradictory",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Waste Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste audit. The hotel does not recycle glass, metal or paper and mixes all waste together. Edible buffet food is thrown away every night.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "audit report",
+            "title": "Waste Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "a47b4c539da2cccde3bf0c992b260fbb21f8f2cb107b885d60de8ad5a66ee9f9",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "recycling_composting",
+        "food_waste"
+      ],
+      "expected_flags": [
+        "AI_CONTRADICTION",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          12
+        ],
+        "trust": [
+          0,
+          65
+        ],
+        "coverage": [
+          0,
+          25
+        ],
+        "index": [
+          0,
+          30
+        ]
+      },
+      "group_id": "document:contradictory:44"
+    },
+    {
+      "id": "document-45",
+      "case_type": "contradictory",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Inspection Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings inspection. Untreated sewage is discharged directly into the stream. Rain runs off the roof into drains and is not captured.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "audit report",
+            "title": "Inspection Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "fd778c4bd442c3dbda7d03e51a97fe1c4a89f9485464096de24c97e9b8bbf958",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "water_recycling",
+        "rainwater_harvesting"
+      ],
+      "expected_flags": [
+        "AI_CONTRADICTION",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          12
+        ],
+        "trust": [
+          0,
+          65
+        ],
+        "coverage": [
+          0,
+          25
+        ],
+        "index": [
+          0,
+          30
+        ]
+      },
+      "group_id": "document:contradictory:45"
+    },
+    {
+      "id": "document-46",
+      "case_type": "contradictory",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Energy Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings energy audit. Every unit consumed came from diesel generators and the grid. Nobody records electricity use and there are no meter readings.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "audit report",
+            "title": "Energy Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "1d313d89d5884d2df7b7e7cc3d421f1a2fee4518fdde384057961cc0c7908f86",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption"
+      ],
+      "expected_flags": [
+        "AI_CONTRADICTION",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          12
+        ],
+        "trust": [
+          0,
+          65
+        ],
+        "coverage": [
+          0,
+          25
+        ],
+        "index": [
+          0,
+          30
+        ]
+      },
+      "group_id": "document:contradictory:46"
+    },
+    {
+      "id": "document-47",
+      "case_type": "contradictory",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings staff audit. Payroll shows repeated late and incomplete wage payments. Staff are recruited almost entirely from distant cities.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "audit report",
+            "title": "Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e42d9f2aa11edf4957a9f1c8427cf97a5f9d7b8bda1208629dfa23af11ff9ac1",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "staff_welfare",
+        "local_employment"
+      ],
+      "expected_flags": [
+        "AI_CONTRADICTION",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          12
+        ],
+        "trust": [
+          0,
+          65
+        ],
+        "coverage": [
+          0,
+          25
+        ],
+        "index": [
+          0,
+          30
+        ]
+      },
+      "group_id": "document:contradictory:47"
+    },
+    {
+      "id": "document-48",
+      "case_type": "contradictory",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Supplier Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier audit. Invoices show nearly all produce came from overseas distributors. No vendor has signed the ethical supplier code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "audit report",
+            "title": "Supplier Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "7a4aae7a3aa67c74698d37b3d69242062202e7ae2dc6799d17291befe4a05e6b",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "local_sourcing",
+        "supplier_policy"
+      ],
+      "expected_flags": [
+        "AI_CONTRADICTION",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          12
+        ],
+        "trust": [
+          0,
+          65
+        ],
+        "coverage": [
+          0,
+          25
+        ],
+        "index": [
+          0,
+          30
+        ]
+      },
+      "group_id": "document:contradictory:48"
+    },
+    {
+      "id": "document-49",
+      "case_type": "contradictory",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Compliance Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings compliance audit. The environmental consent expired two years ago. No sustainability report or target review has been produced.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "audit report",
+            "title": "Compliance Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b62e4f0765a5780eb01985764ab1120645bb1c981cb97781f119753ef9d02e45",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "legal_compliance",
+        "reporting_improvement"
+      ],
+      "expected_flags": [
+        "AI_CONTRADICTION",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          12
+        ],
+        "trust": [
+          0,
+          65
+        ],
+        "coverage": [
+          0,
+          25
+        ],
+        "index": [
+          0,
+          30
+        ]
+      },
+      "group_id": "document:contradictory:49"
+    },
+    {
+      "id": "document-50",
+      "case_type": "contradictory",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Housekeeping Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings housekeeping audit. High-flow showers are used and towels are replaced after every use. Guests receive no sustainability information.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "audit report",
+            "title": "Housekeeping Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "424523c0a5d82f07688b90e8fa60e106d566307e81dfc938d0ec3a68ffc3fbb0",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "water_efficiency",
+        "guest_engagement"
+      ],
+      "expected_flags": [
+        "AI_CONTRADICTION",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          12
+        ],
+        "trust": [
+          0,
+          65
+        ],
+        "coverage": [
+          0,
+          25
+        ],
+        "index": [
+          0,
+          30
+        ]
+      },
+      "group_id": "document:contradictory:50"
+    },
+    {
+      "id": "document-51",
+      "case_type": "missing_categories",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Solar Electricity Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings solar invoice. Rooftop panels supplied 64% of electricity. Electricity consumption was 42100 kWh. LED retrofits reduced lighting demand by 33%. Energy dashboards cover 89% of load. Electric shuttles completed 72% of guest transfers.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Solar Electricity Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "958be97f627920c63d6b51e7572dc66f0b5ddbcfadcde81fe2b8531420f01e73",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_efficiency",
+        "energy_monitoring",
+        "low_carbon_transport"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          3,
+          30
+        ],
+        "trust": [
+          15,
+          80
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          10,
+          50
+        ]
+      },
+      "group_id": "document:missing_categories:51"
+    },
+    {
+      "id": "document-52",
+      "case_type": "missing_categories",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Water Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water utility statement. Water consumption was 372 kilolitres. Recycled wastewater met 54% of non-potable demand. Rainwater harvesting supplied 46% of irrigation demand. Efficient fixtures reduced water demand by 30%. Water monitoring covers 88% of demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Water Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "b75d855641956a95fafe250b257cecad18d5f3c3a8e285c19d59da38a0aec94e",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "water_consumption",
+        "water_recycling",
+        "rainwater_harvesting",
+        "water_efficiency",
+        "water_monitoring"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          3,
+          30
+        ],
+        "trust": [
+          15,
+          80
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          10,
+          50
+        ]
+      },
+      "group_id": "document:missing_categories:52"
+    },
+    {
+      "id": "document-53",
+      "case_type": "missing_categories",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Waste Vendor Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings waste vendor receipt. Waste segregation reached 89%. Recycling and composting diverted 79% of waste. Single-use plastic fell by 91%. Food-waste measures cut discarded food by 61%. Authorised contractors handled 100% of hazardous waste.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Waste Vendor Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6120c0ec29422c00ab9077f392d91e3b846499fc41bdad20b45609004dffbd99",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste",
+        "safe_waste_disposal"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          3,
+          30
+        ],
+        "trust": [
+          15,
+          80
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          10,
+          50
+        ]
+      },
+      "group_id": "document:missing_categories:53"
+    },
+    {
+      "id": "document-54",
+      "case_type": "missing_categories",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supplier invoice. Local suppliers provided 80% of food purchases. Certified products represented 75% of procurement spend. Seasonal ingredients made up 69% of menu items. Suppliers representing 86% of spend signed the ethical procurement code.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "90dc2fd1be41177aa8ca0e668a59ded27c8d7752aa4f38519ee557ea3655e42d",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu",
+        "supplier_policy"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          3,
+          30
+        ],
+        "trust": [
+          15,
+          80
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          10,
+          50
+        ]
+      },
+      "group_id": "document:missing_categories:54"
+    },
+    {
+      "id": "document-55",
+      "case_type": "missing_categories",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Community Staff Audit Report.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings independent community audit. Local residents hold 83% of full-time positions. Staff welfare training reached 94% of employees. Local artisans lead cultural workshops and community programmes receive 13% of tour revenue.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Community Staff Audit Report",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "9be0f82594b0be95b6fd7ed027e8acdf5a113be631d687f024e87ed3227cd932",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "local_employment",
+        "staff_welfare",
+        "community_culture"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          3,
+          30
+        ],
+        "trust": [
+          15,
+          80
+        ],
+        "coverage": [
+          5,
+          30
+        ],
+        "index": [
+          10,
+          50
+        ]
+      },
+      "group_id": "document:missing_categories:55"
+    },
+    {
+      "id": "document-56",
+      "case_type": "table_scanned_anomaly",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Scanned Utility Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings scanned utility statement. Renewable energy | 61% | Solar generation. Electricity consumption | 43800 kWh. Water consumption | 381 kilolitres. Water recycling | 53%.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Scanned Utility Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "e146f487a304a76d1b06975f293b544bb9794b51c32773c9e25b033c91f108eb",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "water_consumption",
+        "water_recycling"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          35
+        ],
+        "trust": [
+          0,
+          85
+        ],
+        "coverage": [
+          5,
+          40
+        ],
+        "index": [
+          0,
+          55
+        ]
+      },
+      "group_id": "document:table_scanned_anomaly:56"
+    },
+    {
+      "id": "document-57",
+      "case_type": "table_scanned_anomaly",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Scanned Waste Receipt.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings scanned waste receipt. Waste segregation | 88%. Recycling composting | 80%. Plastic reduction | 90%. Food waste reduction | 59%.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Scanned Waste Receipt",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "47080abc69108be3b2286a5894b774f857a9efc3ff4c3f3055066b4ab35acbee",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "waste_segregation",
+        "recycling_composting",
+        "plastic_reduction",
+        "food_waste"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          35
+        ],
+        "trust": [
+          0,
+          85
+        ],
+        "coverage": [
+          5,
+          40
+        ],
+        "index": [
+          0,
+          55
+        ]
+      },
+      "group_id": "document:table_scanned_anomaly:57"
+    },
+    {
+      "id": "document-58",
+      "case_type": "table_scanned_anomaly",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "OCR Supplier Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings supp1ier invoice. Loca1 sourcing was 81% of purchases. Certified products were 76%. Seasona1 menu items were 67%.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "OCR Supplier Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "6ed92416b41dfce2bd69ad97dd0495573685af9a607029eb1fc09e2b7a030d79",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "local_sourcing",
+        "certified_products",
+        "seasonal_menu"
+      ],
+      "expected_flags": [
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          35
+        ],
+        "trust": [
+          0,
+          85
+        ],
+        "coverage": [
+          5,
+          40
+        ],
+        "index": [
+          0,
+          55
+        ]
+      },
+      "group_id": "document:table_scanned_anomaly:58"
+    },
+    {
+      "id": "document-59",
+      "case_type": "table_scanned_anomaly",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Anomaly Utility Invoice.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings utility invoice. Renewable energy supplied 140% of electricity. Electricity consumption was 41000 kWh. Energy dashboards cover 87% of load.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Anomaly Utility Invoice",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "433ae2b511652828488a0e405591f25f6d12161c9c6aa9a24b6b338ddc10e5d0",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "renewable_energy",
+        "energy_consumption",
+        "energy_monitoring"
+      ],
+      "expected_flags": [
+        "ANOMALY_REVIEW",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          35
+        ],
+        "trust": [
+          0,
+          85
+        ],
+        "coverage": [
+          5,
+          40
+        ],
+        "index": [
+          0,
+          55
+        ]
+      },
+      "group_id": "document:table_scanned_anomaly:59"
+    },
+    {
+      "id": "document-60",
+      "case_type": "table_scanned_anomaly",
+      "hotel_name": "Azure Mornings",
+      "now": "2026-12-01T00:00:00.000Z",
+      "documents": [
+        {
+          "file_name": "Anomaly Water Statement.pdf",
+          "file_type": "pdf",
+          "status": "PROCESSED",
+          "extracted_text": "Azure Mornings water statement. Water recycling reached 125%. Water consumption was 390 kilolitres. Rainwater harvesting supplied 45% of irrigation demand.",
+          "structured_data": {
+            "organization": "Azure Mornings",
+            "document_type": "evidence",
+            "title": "Anomaly Water Statement",
+            "dates": [
+              "2026-11-20"
+            ],
+            "measurements": [],
+            "key_commitments": [],
+            "key_excerpts": []
+          },
+          "document_hash": "1c9259347c4c0962602dd7bd39c49378ff879d0c0d62d9622d37dc51742dd502",
+          "uploaded_at": "2026-11-25T00:00:00.000Z"
+        }
+      ],
+      "other_hotel_document_hashes": [],
+      "expected_claims": [
+        "water_recycling",
+        "water_consumption",
+        "rainwater_harvesting"
+      ],
+      "expected_flags": [
+        "ANOMALY_REVIEW",
+        "MISSING_CATEGORY_EVIDENCE"
+      ],
+      "expected_level_band": [
+        "Incomplete",
+        "Provisional",
+        "Bronze"
+      ],
+      "expected_score_ranges": {
+        "performance": [
+          0,
+          35
+        ],
+        "trust": [
+          0,
+          85
+        ],
+        "coverage": [
+          5,
+          40
+        ],
+        "index": [
+          0,
+          55
+        ]
+      },
+      "group_id": "document:table_scanned_anomaly:60"
+    }
+  ]
+}
