@@ -381,7 +381,16 @@ async function publicProfile(credential) {
   const hotel = await Hotel.findById(credential.hotel).lean();
   if (!hotel) return null;
   const claims = await Claim.find({ hotel: hotel._id, active: true }).sort({ category: 1, label: 1 }).lean();
-  const status = credential.status === 'active' && credential.expires_at < new Date() ? 'expired' : credential.status;
+  let status = credential.status === 'active' && credential.expires_at < new Date() ? 'expired' : credential.status;
+  let onchain = null;
+  if (credential.chain?.mode === 'polygon-amoy') {
+    try {
+      onchain = await chain.verifyCredential(credential);
+      if (onchain.exists) status = onchain.status;
+    } catch (error) {
+      onchain = { mode: 'polygon-amoy', error: 'On-chain verification temporarily unavailable', detail: error.message };
+    }
+  }
   return {
     hotel: {
       name: hotel.hotel_name,
@@ -403,7 +412,12 @@ async function publicProfile(credential) {
       expires_at: credential.expires_at,
       last_verified_at: credential.issued_at,
       chain_mode: credential.chain?.mode || 'local-mock',
+      network: credential.chain?.network || 'local-mock',
+      contract_address: credential.chain?.contract_address || null,
+      contract_explorer_url: credential.chain?.contract_explorer_url || null,
       tx_hash: credential.chain?.tx_hash || null,
+      explorer_url: credential.chain?.explorer_url || null,
+      onchain,
     },
     claims: claims.map(publicClaim),
     disclaimer: 'GreenTrust is an evidence-based trust profile, not an official GSTC or government certification.',
@@ -1017,12 +1031,24 @@ export function registerPhase2Routes(app) {
       const credentialHash = canonicalHash(payload);
       const chainRecord = await chain.issueCredential({ ...payload, credential_hash: credentialHash });
 
+      // Life cycle: new credential is stored first (contract requires it
+      // Active), then each old Active credential is superseded on-chain,
+      // and only then is the database updated to match.
       const previous = await Credential.find({ hotel: hotel._id, status: 'active' });
+      const supersedeRecords = [];
       for (const old of previous) {
-        old.status = 'superseded';
-        old.superseded_by = credentialId;
-        await old.save();
-        await chain.supersedeCredential({ old_credential_id: old.credential_id, new_credential_id: credentialId });
+        // Credentials issued in another mode (e.g. local-mock before the
+        // Polygon switch) do not exist in this registry; supersede them
+        // in the database only.
+        supersedeRecords.push(old.chain?.mode && old.chain.mode !== chain.mode
+          ? { mode: chain.mode, skipped: `previous credential was issued in ${old.chain.mode} mode` }
+          : await chain.supersedeCredential({ old_credential_id: old.credential_id, new_credential_id: credentialId }));
+      }
+      for (let i = 0; i < previous.length; i += 1) {
+        previous[i].status = 'superseded';
+        previous[i].superseded_by = credentialId;
+        previous[i].chain = { ...previous[i].chain, supersede: supersedeRecords[i] };
+        await previous[i].save();
       }
 
       const credential = await Credential.create({
@@ -1058,10 +1084,15 @@ export function registerPhase2Routes(app) {
       const credential = await Credential.findOne({ credential_id: req.params.credentialId });
       if (!credential) return res.status(404).json({ error: 'Credential not found' });
       if (credential.status === 'revoked') return res.json({ credential });
+      const reason = String(req.body?.reason || 'Revoked by auditor').slice(0, 500);
+      // Chain first: database only claims Revoked after Polygon accepts it.
+      const revokeRecord = credential.chain?.mode && credential.chain.mode !== chain.mode
+        ? { mode: chain.mode, skipped: `credential was issued in ${credential.chain.mode} mode` }
+        : await chain.revokeCredential({ credential_id: credential.credential_id, reason });
       credential.status = 'revoked';
       credential.revoked_at = new Date();
-      credential.revoke_reason = String(req.body?.reason || 'Revoked by auditor').slice(0, 500);
-      credential.chain = { ...credential.chain, revoke: await chain.revokeCredential({ credential_id: credential.credential_id, reason: credential.revoke_reason }) };
+      credential.revoke_reason = reason;
+      credential.chain = { ...credential.chain, revoke: revokeRecord };
       await credential.save();
       res.json({ credential });
     } catch (error) { res.status(500).json({ error: error.message }); }

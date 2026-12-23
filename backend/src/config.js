@@ -14,6 +14,10 @@ export const config = {
   auditorEmails: (process.env.AUDITOR_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
   auditorRegistrationCode: process.env.AUDITOR_REGISTRATION_CODE || '',
   chainMode: process.env.CHAIN_MODE || 'local-mock',
+  polygonRpcUrl: process.env.POLYGON_RPC_URL || 'https://rpc-amoy.polygon.technology',
+  polygonMinPriorityFeeGwei: process.env.POLYGON_MIN_PRIORITY_FEE_GWEI || '30',
+  credentialContractAddress: process.env.CREDENTIAL_CONTRACT_ADDRESS || '',
+  issuerPrivateKey: process.env.ISSUER_PRIVATE_KEY || '',
   publicBaseUrl: process.env.PUBLIC_BASE_URL || process.env.FRONTEND_URL || 'http://localhost:5173',
 };
 
