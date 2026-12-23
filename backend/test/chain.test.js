@@ -66,12 +66,16 @@ test('polygon adapter stores, revokes, supersedes, verifies via contract', async
   const issueArgs = calls[0][1];
   assert.equal(issueArgs[1], `0x${'a'.repeat(64)}`);
   assert.deepEqual(issueArgs.slice(3, 6), [8304, 9194, 10000]);
+  // Amoy minimum priority fee is 25 gwei; default override must be 30 gwei.
+  assert.deepEqual(issueArgs[8], { maxPriorityFeePerGas: 30000000000n });
 
   const revoked = await chain.revokeCredential({ credential_id: payload.credential_id, reason: 'Evidence expired' });
   assert.equal(revoked.tx_hash, '0xrevoke');
+  assert.deepEqual(calls[1][1][2], { maxPriorityFeePerGas: 30000000000n });
 
   const superseded = await chain.supersedeCredential({ old_credential_id: 'cred-old', new_credential_id: 'cred-new' });
   assert.equal(superseded.tx_hash, '0xsupersede');
+  assert.deepEqual(calls[2][1][2], { maxPriorityFeePerGas: 30000000000n });
 
   const verified = await chain.verifyCredential(payload);
   assert.equal(verified.status, 'active');

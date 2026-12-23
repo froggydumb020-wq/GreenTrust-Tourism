@@ -28,7 +28,13 @@ In `backend/.env` set:
 ```
 ISSUER_PRIVATE_KEY=<paste here, never commit, never send to anyone>
 POLYGON_RPC_URL=https://rpc-amoy.polygon.technology
+POLYGON_MIN_PRIORITY_FEE_GWEI=30
 ```
+Use the official RPC above. Backup RPCs can be unstable
+("no available upstreams"); if a transaction fails that way, check
+Polygonscan before retrying — it may already have succeeded.
+Amoy rejects priority fees below 25 gwei ("gas tip cap 1, minimum
+needed 25000000000"), so deploy and backend writes default to 30 gwei.
 
 ## Step 4: Deploy the contract
 From the project root folder:
@@ -44,6 +50,8 @@ that page is your proof the registry exists on Polygon.
 In `backend/.env`:
 ```
 CHAIN_MODE=polygon-amoy
+POLYGON_RPC_URL=https://rpc-amoy.polygon.technology
+POLYGON_MIN_PRIORITY_FEE_GWEI=30
 CREDENTIAL_CONTRACT_ADDRESS=<address printed in Step 4>
 ```
 Restart backend, processor and frontend as usual.

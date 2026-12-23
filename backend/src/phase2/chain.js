@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { Contract, JsonRpcProvider, Wallet, getAddress, isAddress, keccak256, toUtf8Bytes } from 'ethers';
+import { Contract, JsonRpcProvider, Wallet, getAddress, isAddress, keccak256, parseUnits, toUtf8Bytes } from 'ethers';
 
 export const POLYGON_AMOY = {
   mode: 'polygon-amoy',
@@ -80,6 +80,11 @@ function polygonAdapter(config = {}) {
   const rpcUrl = config.polygonRpcUrl || process.env.POLYGON_RPC_URL || POLYGON_AMOY.rpcUrl;
   const contractAddressRaw = config.credentialContractAddress || process.env.CREDENTIAL_CONTRACT_ADDRESS || '';
   const privateKey = config.issuerPrivateKey || process.env.ISSUER_PRIVATE_KEY || '';
+  // Polygon Amoy rejects priority fees below 25 gwei (found live 23 Dec 2026:
+  // "gas tip cap 1, minimum needed 25000000000"). Default 30 gwei for every
+  // write transaction; override with POLYGON_MIN_PRIORITY_FEE_GWEI.
+  const priorityFeeGwei = config.polygonMinPriorityFeeGwei || process.env.POLYGON_MIN_PRIORITY_FEE_GWEI || '30';
+  const txOverrides = { maxPriorityFeePerGas: parseUnits(String(priorityFeeGwei), 'gwei') };
 
   // Injectable contract for unit tests (no live network).
   let contract = config.contract || null;
@@ -145,16 +150,17 @@ function polygonAdapter(config = {}) {
         toUnixSeconds(payload.expires_at, 'expires_at'),
       ];
       if (args[7] <= args[6]) throw new Error('expires_at must be after issued_at for Polygon credential storage');
-      return send('issueCredential', (c) => c.issueCredential(...args));
+      return send('issueCredential', (c) => c.issueCredential(...args, txOverrides));
     },
     async revokeCredential(payload) {
       const reason = String(payload.reason || 'REVOKED_BY_AUDITOR').slice(0, 120);
-      return send('revokeCredential', (c) => c.revokeCredential(toBytes32(payload.credential_id, 'credential_id'), reason));
+      return send('revokeCredential', (c) => c.revokeCredential(toBytes32(payload.credential_id, 'credential_id'), reason, txOverrides));
     },
     async supersedeCredential(payload) {
       return send('supersedeCredential', (c) => c.supersedeCredential(
         toBytes32(payload.old_credential_id, 'old_credential_id'),
         toBytes32(payload.new_credential_id, 'new_credential_id'),
+        txOverrides,
       ));
     },
     async verifyCredential(credential) {
