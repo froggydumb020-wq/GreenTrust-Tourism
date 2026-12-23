@@ -1298,8 +1298,10 @@ export function CredentialView({ phase2, hotelName, canManage = false }: { phase
           <div><dt>Credential hash</dt><dd className="mono">{credential?.credential_hash || '—'}</dd></div>
           <div><dt>Issued</dt><dd>{credential ? new Date(credential.issued_at).toLocaleDateString() : '—'}</dd></div>
           <div><dt>Expires</dt><dd>{credential ? new Date(credential.expires_at).toLocaleDateString() : '—'}</dd></div>
-          <div><dt>Chain mode</dt><dd>{credential?.chain?.mode || 'local-mock'}</dd></div>
+          <div><dt>Network</dt><dd>{credential?.chain?.network || credential?.chain?.mode || 'local-mock'}</dd></div>
+          <div><dt>Contract</dt><dd className="mono">{credential?.chain?.contract_address || '—'}</dd></div>
           <div><dt>Transaction</dt><dd className="mono">{credential?.chain?.tx_hash || '—'}</dd></div>
+          {credential?.chain?.explorer_url && <div><dt>Proof</dt><dd><a href={credential.chain.explorer_url} target="_blank" rel="noreferrer">View on Polygonscan <ExternalLink size={13} /></a></dd></div>}
         </dl>
         {canManage && credential?.status === 'active' && <button className="danger-button" onClick={phase2.revoke} disabled={phase2.busy}>Revoke credential</button>}
       </div>
@@ -1369,6 +1371,13 @@ export function PublicVerifyPage({ slug }: { slug: string }) {
         ))}
 
         <div className="hash-block"><span>Credential hash</span><strong>{profile.credential.credential_hash}</strong></div>
+        {profile.credential.network && profile.credential.network !== 'local-mock' && (
+          <div className="hash-block">
+            <span>Stored on {profile.credential.network}</span>
+            <strong>{profile.credential.contract_address || ''}</strong>
+            {profile.credential.explorer_url && <a href={profile.credential.explorer_url} target="_blank" rel="noreferrer">View on Polygonscan <ExternalLink size={13} /></a>}
+          </div>
+        )}
         <p className="disclaimer">{profile.disclaimer}</p>
       </section>
     </main>

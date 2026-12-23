@@ -641,7 +641,7 @@ export type Credential = {
   verifier?: string;
   issued_at: string;
   expires_at: string;
-  chain?: { mode?: string; network?: string; tx_hash?: string };
+  chain?: { mode?: string; network?: string; contract_address?: string | null; contract_explorer_url?: string | null; tx_hash?: string; explorer_url?: string | null };
 };
 
 export type PublicProfile = {
@@ -651,7 +651,7 @@ export type PublicProfile = {
     performance_score: number; trust_score: number; coverage_percent: number;
     green_trust_index: number; credential_hash: string; scoring_version: string;
     issued_at: string; expires_at: string; last_verified_at: string;
-    chain_mode?: string; tx_hash?: string | null;
+    chain_mode?: string; network?: string; contract_address?: string | null; contract_explorer_url?: string | null; tx_hash?: string | null; explorer_url?: string | null; onchain?: { status?: string; active?: boolean; error?: string } | null;
   };
   claims: { label: string; category: string; category_label?: string; status: ClaimStatus; status_label: string; plain_language: string }[];
   disclaimer: string;

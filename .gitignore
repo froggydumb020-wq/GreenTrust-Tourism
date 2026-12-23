@@ -30,3 +30,7 @@ processor/__pycache__/
 backend/uploads/
 processor/__pycache__/
 *.pyc
+
+# Hardhat
+cache/
+artifacts/
